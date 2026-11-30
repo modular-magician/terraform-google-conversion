@@ -47,6 +47,12 @@ func TestAccComputeAddress(t *testing.T) {
 			Skip: "fix later",
 		},
 		{
+			Name: "TestAccComputeAddress_addressWithNetworkAttachmentExample",
+		},
+		{
+			Name: "TestAccComputeAddress_addressWithNetworkAttachmentServiceClassExample",
+		},
+		{
 			Name: "TestAccComputeAddress_networkTier",
 		},
 		{
