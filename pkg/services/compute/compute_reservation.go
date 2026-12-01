@@ -336,6 +336,15 @@ consume this reservation. Otherwise, it can be consumed by VMs with
 affinity for any reservation. Defaults to false.`,
 				Default: false,
 			},
+			"advanced_deployment_control": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Advanced control for cluster management, applicable only to DENSE deployment
+type reservations.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"commitment": {
 				Type:     schema.TypeString,
 				Computed: true,
