@@ -267,7 +267,7 @@ and values are in the format tagValues/456.`,
 				Description: `Creation timestamp in RFC3339 text format.`,
 			},
 			"router_id": {
-				Type:        schema.TypeInt,
+				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The unique identifier number for the resource. This identifier is defined by the server.`,
 			},

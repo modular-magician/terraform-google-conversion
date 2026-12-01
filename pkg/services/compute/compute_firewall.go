@@ -403,7 +403,7 @@ instances on the specified network.`,
 				Description: `Creation timestamp in RFC3339 text format.`,
 			},
 			"firewall_id": {
-				Type:        schema.TypeInt,
+				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The unique identifier number for the resource. This identifier is defined by the server.`,
 			},

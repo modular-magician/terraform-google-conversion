@@ -262,7 +262,7 @@ updates of this resource.`,
 				},
 			},
 			"service_attachment_id": {
-				Type:        schema.TypeInt,
+				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The unique identifier number for the resource. This identifier is defined by the server.`,
 			},
