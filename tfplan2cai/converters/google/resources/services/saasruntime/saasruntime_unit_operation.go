@@ -112,17 +112,47 @@ func GetSaasRuntimeUnitOperationCaiObject(d tpgresource.TerraformResourceData, c
 
 func GetSaasRuntimeUnitOperationApiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	cancelProp, err := expandSaasRuntimeUnitOperationCancel(d.Get("cancel"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("cancel"); !tpgresource.IsEmptyValue(reflect.ValueOf(cancelProp)) && (ok || !reflect.DeepEqual(v, cancelProp)) {
+		obj["cancel"] = cancelProp
+	}
 	deprovisionProp, err := expandSaasRuntimeUnitOperationDeprovision(d.Get("deprovision"), d, config)
 	if err != nil {
 		return nil, err
 	} else if v, ok := d.GetOkExists("deprovision"); ok || (v != nil && !reflect.DeepEqual(v, deprovisionProp)) {
 		obj["deprovision"] = deprovisionProp
 	}
+	durationLimitsProp, err := expandSaasRuntimeUnitOperationDurationLimits(d.Get("duration_limits"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("duration_limits"); !tpgresource.IsEmptyValue(reflect.ValueOf(durationLimitsProp)) && (ok || !reflect.DeepEqual(v, durationLimitsProp)) {
+		obj["durationLimits"] = durationLimitsProp
+	}
+	parentUnitOperationProp, err := expandSaasRuntimeUnitOperationParentUnitOperation(d.Get("parent_unit_operation"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("parent_unit_operation"); !tpgresource.IsEmptyValue(reflect.ValueOf(parentUnitOperationProp)) && (ok || !reflect.DeepEqual(v, parentUnitOperationProp)) {
+		obj["parentUnitOperation"] = parentUnitOperationProp
+	}
 	provisionProp, err := expandSaasRuntimeUnitOperationProvision(d.Get("provision"), d, config)
 	if err != nil {
 		return nil, err
 	} else if v, ok := d.GetOkExists("provision"); !tpgresource.IsEmptyValue(reflect.ValueOf(provisionProp)) && (ok || !reflect.DeepEqual(v, provisionProp)) {
 		obj["provision"] = provisionProp
+	}
+	rolloutProp, err := expandSaasRuntimeUnitOperationRollout(d.Get("rollout"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("rollout"); !tpgresource.IsEmptyValue(reflect.ValueOf(rolloutProp)) && (ok || !reflect.DeepEqual(v, rolloutProp)) {
+		obj["rollout"] = rolloutProp
+	}
+	scheduleProp, err := expandSaasRuntimeUnitOperationSchedule(d.Get("schedule"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("schedule"); !tpgresource.IsEmptyValue(reflect.ValueOf(scheduleProp)) && (ok || !reflect.DeepEqual(v, scheduleProp)) {
+		obj["schedule"] = scheduleProp
 	}
 	unitProp, err := expandSaasRuntimeUnitOperationUnit(d.Get("unit"), d, config)
 	if err != nil {
@@ -152,6 +182,10 @@ func GetSaasRuntimeUnitOperationApiObject(d tpgresource.TerraformResourceData, c
 	return obj, nil
 }
 
+func expandSaasRuntimeUnitOperationCancel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandSaasRuntimeUnitOperationDeprovision(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -168,6 +202,36 @@ func expandSaasRuntimeUnitOperationDeprovision(v interface{}, d tpgresource.Terr
 	transformed := make(map[string]interface{})
 
 	return transformed, nil
+}
+
+func expandSaasRuntimeUnitOperationDurationLimits(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUnitOperationTimeout, err := expandSaasRuntimeUnitOperationDurationLimitsUnitOperationTimeout(original["unit_operation_timeout"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUnitOperationTimeout); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["unitOperationTimeout"] = transformedUnitOperationTimeout
+	}
+
+	return transformed, nil
+}
+
+func expandSaasRuntimeUnitOperationDurationLimitsUnitOperationTimeout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSaasRuntimeUnitOperationParentUnitOperation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandSaasRuntimeUnitOperationProvision(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -251,6 +315,36 @@ func expandSaasRuntimeUnitOperationProvisionInputVariablesVariable(v interface{}
 }
 
 func expandSaasRuntimeUnitOperationProvisionRelease(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSaasRuntimeUnitOperationRollout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSaasRuntimeUnitOperationSchedule(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedStartTime, err := expandSaasRuntimeUnitOperationScheduleStartTime(original["start_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStartTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["startTime"] = transformedStartTime
+	}
+
+	return transformed, nil
+}
+
+func expandSaasRuntimeUnitOperationScheduleStartTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
