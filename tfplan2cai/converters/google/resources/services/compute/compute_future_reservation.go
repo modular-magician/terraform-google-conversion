@@ -172,6 +172,12 @@ func GetComputeFutureReservationApiObject(d tpgresource.TerraformResourceData, c
 	} else if v, ok := d.GetOkExists("reservation_mode"); !tpgresource.IsEmptyValue(reflect.ValueOf(reservationModeProp)) && (ok || !reflect.DeepEqual(v, reservationModeProp)) {
 		obj["reservationMode"] = reservationModeProp
 	}
+	advancedDeploymentControlProp, err := expandComputeFutureReservationAdvancedDeploymentControl(d.Get("advanced_deployment_control"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("advanced_deployment_control"); !tpgresource.IsEmptyValue(reflect.ValueOf(advancedDeploymentControlProp)) && (ok || !reflect.DeepEqual(v, advancedDeploymentControlProp)) {
+		obj["advancedDeploymentControl"] = advancedDeploymentControlProp
+	}
 	commitmentInfoProp, err := expandComputeFutureReservationCommitmentInfo(d.Get("commitment_info"), d, config)
 	if err != nil {
 		return nil, err
@@ -413,6 +419,32 @@ func expandComputeFutureReservationDeploymentType(v interface{}, d tpgresource.T
 }
 
 func expandComputeFutureReservationReservationMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeFutureReservationAdvancedDeploymentControl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedReservationOperationalMode, err := expandComputeFutureReservationAdvancedDeploymentControlReservationOperationalMode(original["reservation_operational_mode"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedReservationOperationalMode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["reservationOperationalMode"] = transformedReservationOperationalMode
+	}
+
+	return transformed, nil
+}
+
+func expandComputeFutureReservationAdvancedDeploymentControlReservationOperationalMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
