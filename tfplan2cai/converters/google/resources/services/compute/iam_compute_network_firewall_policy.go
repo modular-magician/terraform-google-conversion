@@ -37,6 +37,18 @@ var (
 
 const ComputeNetworkFirewallPolicyApiVersion = "2026-11-01"
 
+// NewComputeNetworkFirewallPolicyIamBindingResource returns the google_compute_network_firewall_policy_iam_binding
+// managed resource. It is shared by the managed resource registration and the
+// list resource, so both stay in sync.
+func NewComputeNetworkFirewallPolicyIamBindingResource() *schema.Resource {
+	return tpgiamresource.ResourceIamBinding(
+		ComputeNetworkFirewallPolicyIamSchema,
+		ComputeNetworkFirewallPolicyIamUpdaterProducer,
+		ComputeNetworkFirewallPolicyIdParseFunc,
+		tpgiamresource.IamWithParentResourceIdentity(ComputeNetworkFirewallPolicyIamParentParentResourceIdentityParser),
+	)
+}
+
 // NewComputeNetworkFirewallPolicyIamMemberResource returns the google_compute_network_firewall_policy_iam_member
 // managed resource. It is shared by the managed resource registration and the
 // list resource, so both stay in sync.

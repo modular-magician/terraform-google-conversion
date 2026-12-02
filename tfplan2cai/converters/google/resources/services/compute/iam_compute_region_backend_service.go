@@ -37,6 +37,18 @@ var (
 
 const ComputeRegionBackendServiceApiVersion = "2026-11-01"
 
+// NewComputeRegionBackendServiceIamBindingResource returns the google_compute_region_backend_service_iam_binding
+// managed resource. It is shared by the managed resource registration and the
+// list resource, so both stay in sync.
+func NewComputeRegionBackendServiceIamBindingResource() *schema.Resource {
+	return tpgiamresource.ResourceIamBinding(
+		ComputeRegionBackendServiceIamSchema,
+		ComputeRegionBackendServiceIamUpdaterProducer,
+		ComputeRegionBackendServiceIdParseFunc,
+		tpgiamresource.IamWithParentResourceIdentity(ComputeRegionBackendServiceIamParentParentResourceIdentityParser),
+	)
+}
+
 // NewComputeRegionBackendServiceIamMemberResource returns the google_compute_region_backend_service_iam_member
 // managed resource. It is shared by the managed resource registration and the
 // list resource, so both stay in sync.
