@@ -133,13 +133,14 @@ func (c *FilestoreBackupCai2hclConverter) convertResourceData(asset caiasset.Ass
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"capacity_gb": struct{}{}, "create_time": struct{}{}, "download_bytes": struct{}{}, "effective_labels": struct{}{}, "kms_key_name": struct{}{}, "source_instance_tier": struct{}{}, "state": struct{}{}, "storage_bytes": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"capacity_gb": struct{}{}, "create_time": struct{}{}, "download_bytes": struct{}{}, "effective_labels": struct{}{}, "source_instance_tier": struct{}{}, "state": struct{}{}, "storage_bytes": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//file.googleapis.com/projects/{{project}}/locations/{{location}}/backups/{{name}}", outputFields, hclData)
 
 	hclData["description"] = flattenFilestoreBackupDescription(res["description"], d, config)
 	hclData["labels"] = flattenFilestoreBackupLabels(res["labels"], d, config)
 	hclData["source_instance"] = flattenFilestoreBackupSourceInstance(res["sourceInstance"], d, config)
 	hclData["source_file_share"] = flattenFilestoreBackupSourceFileShare(res["sourceFileShare"], d, config)
+	hclData["kms_key_name"] = flattenFilestoreBackupKmsKeyName(res["kmsKey"], d, config)
 	hclData["tags"] = flattenFilestoreBackupTags(res["tags"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
@@ -185,6 +186,10 @@ func flattenFilestoreBackupSourceFileShare(v interface{}, d *schema.ResourceData
 	if transformed == "" {
 		return "unknown"
 	}
+	return v
+}
+
+func flattenFilestoreBackupKmsKeyName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
