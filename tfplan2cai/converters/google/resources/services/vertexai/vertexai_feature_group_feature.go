@@ -124,6 +124,12 @@ func GetVertexAIFeatureGroupFeatureApiObject(d tpgresource.TerraformResourceData
 	} else if v, ok := d.GetOkExists("version_column_name"); !tpgresource.IsEmptyValue(reflect.ValueOf(versionColumnNameProp)) && (ok || !reflect.DeepEqual(v, versionColumnNameProp)) {
 		obj["versionColumnName"] = versionColumnNameProp
 	}
+	pointOfContactProp, err := expandVertexAIFeatureGroupFeaturePointOfContact(d.Get("point_of_contact"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("point_of_contact"); !tpgresource.IsEmptyValue(reflect.ValueOf(pointOfContactProp)) && (ok || !reflect.DeepEqual(v, pointOfContactProp)) {
+		obj["pointOfContact"] = pointOfContactProp
+	}
 	effectiveLabelsProp, err := expandVertexAIFeatureGroupFeatureEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -139,6 +145,10 @@ func expandVertexAIFeatureGroupFeatureDescription(v interface{}, d tpgresource.T
 }
 
 func expandVertexAIFeatureGroupFeatureVersionColumnName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIFeatureGroupFeaturePointOfContact(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
