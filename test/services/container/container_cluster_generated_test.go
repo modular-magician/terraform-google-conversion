@@ -712,6 +712,9 @@ func TestAccContainerCluster(t *testing.T) {
 			Name: "TestAccContainerCluster_desiredEmulatedVersion",
 		},
 		{
+			Name: "TestAccContainerCluster_rollbackSafeUpgradeRollback",
+		},
+		{
 			Name: "TestAccContainerCluster_desiredEmulatedVersionAutopilot",
 		},
 		{
