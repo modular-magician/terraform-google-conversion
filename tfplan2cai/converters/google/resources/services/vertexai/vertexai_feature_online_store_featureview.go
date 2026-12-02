@@ -136,6 +136,12 @@ func GetVertexAIFeatureOnlineStoreFeatureviewApiObject(d tpgresource.TerraformRe
 	} else if v, ok := d.GetOkExists("vector_search_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(vectorSearchConfigProp)) && (ok || !reflect.DeepEqual(v, vectorSearchConfigProp)) {
 		obj["vectorSearchConfig"] = vectorSearchConfigProp
 	}
+	serviceAgentTypeProp, err := expandVertexAIFeatureOnlineStoreFeatureviewServiceAgentType(d.Get("service_agent_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("service_agent_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(serviceAgentTypeProp)) && (ok || !reflect.DeepEqual(v, serviceAgentTypeProp)) {
+		obj["serviceAgentType"] = serviceAgentTypeProp
+	}
 	effectiveLabelsProp, err := expandVertexAIFeatureOnlineStoreFeatureviewEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -418,6 +424,10 @@ func expandVertexAIFeatureOnlineStoreFeatureviewVectorSearchConfigBruteForceConf
 }
 
 func expandVertexAIFeatureOnlineStoreFeatureviewVectorSearchConfigEmbeddingDimension(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIFeatureOnlineStoreFeatureviewServiceAgentType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
