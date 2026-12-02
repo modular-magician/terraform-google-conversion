@@ -196,6 +196,12 @@ func GetDesignCenterApplicationApiObject(d tpgresource.TerraformResourceData, co
 	} else if v, ok := d.GetOkExists("roles_apis_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(rolesApisConfigProp)) && (ok || !reflect.DeepEqual(v, rolesApisConfigProp)) {
 		obj["rolesApisConfig"] = rolesApisConfigProp
 	}
+	iacEngineConfigProp, err := expandDesignCenterApplicationIacEngineConfig(d.Get("iac_engine_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("iac_engine_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(iacEngineConfigProp)) && (ok || !reflect.DeepEqual(v, iacEngineConfigProp)) {
+		obj["iacEngineConfig"] = iacEngineConfigProp
+	}
 
 	return obj, nil
 }
@@ -1010,5 +1016,42 @@ func expandDesignCenterApplicationRolesApisConfigApisApi(v interface{}, d tpgres
 }
 
 func expandDesignCenterApplicationRolesApisConfigApisSystemProvided(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDesignCenterApplicationIacEngineConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEngine, err := expandDesignCenterApplicationIacEngineConfigEngine(original["engine"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEngine); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["engine"] = transformedEngine
+	}
+
+	transformedVersionConstraint, err := expandDesignCenterApplicationIacEngineConfigVersionConstraint(original["version_constraint"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedVersionConstraint); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["versionConstraint"] = transformedVersionConstraint
+	}
+
+	return transformed, nil
+}
+
+func expandDesignCenterApplicationIacEngineConfigEngine(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDesignCenterApplicationIacEngineConfigVersionConstraint(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
