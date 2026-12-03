@@ -202,6 +202,12 @@ func GetDesignCenterApplicationApiObject(d tpgresource.TerraformResourceData, co
 	} else if v, ok := d.GetOkExists("roles_apis_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(rolesApisConfigProp)) && (ok || !reflect.DeepEqual(v, rolesApisConfigProp)) {
 		obj["rolesApisConfig"] = rolesApisConfigProp
 	}
+	paramsUpdateStrategyProp, err := expandDesignCenterApplicationParamsUpdateStrategy(d.Get("params_update_strategy"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("params_update_strategy"); !tpgresource.IsEmptyValue(reflect.ValueOf(paramsUpdateStrategyProp)) && (ok || !reflect.DeepEqual(v, paramsUpdateStrategyProp)) {
+		obj["paramsUpdateStrategy"] = paramsUpdateStrategyProp
+	}
 	iacEngineConfigProp, err := expandDesignCenterApplicationIacEngineConfig(d.Get("iac_engine_config"), d, config)
 	if err != nil {
 		return nil, err
@@ -231,10 +237,21 @@ func expandDesignCenterApplicationSource(v interface{}, d tpgresource.TerraformR
 		transformed["applicationTemplateRevision"] = transformedApplicationTemplateRevision
 	}
 
+	transformedSharedTemplateRevisionUri, err := expandDesignCenterApplicationSourceSharedTemplateRevisionUri(original["shared_template_revision_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSharedTemplateRevisionUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sharedTemplateRevisionUri"] = transformedSharedTemplateRevisionUri
+	}
+
 	return transformed, nil
 }
 
 func expandDesignCenterApplicationSourceApplicationTemplateRevision(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDesignCenterApplicationSourceSharedTemplateRevisionUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -1125,6 +1142,10 @@ func expandDesignCenterApplicationRolesApisConfigApisApi(v interface{}, d tpgres
 }
 
 func expandDesignCenterApplicationRolesApisConfigApisSystemProvided(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDesignCenterApplicationParamsUpdateStrategy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
