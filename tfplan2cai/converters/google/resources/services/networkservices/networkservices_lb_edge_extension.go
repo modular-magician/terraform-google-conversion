@@ -243,11 +243,25 @@ func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensions(v interface{}
 			transformed["name"] = transformedName
 		}
 
+		transformedAuthority, err := expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsAuthority(original["authority"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAuthority); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["authority"] = transformedAuthority
+		}
+
 		transformedService, err := expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsService(original["service"], d, config)
 		if err != nil {
 			return nil, err
 		} else if val := reflect.ValueOf(transformedService); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 			transformed["service"] = transformedService
+		}
+
+		transformedTimeout, err := expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsTimeout(original["timeout"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedTimeout); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["timeout"] = transformedTimeout
 		}
 
 		transformedFailOpen, err := expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsFailOpen(original["fail_open"], d, config)
@@ -278,6 +292,13 @@ func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensions(v interface{}
 			transformed["forwardAttributes"] = transformedForwardAttributes
 		}
 
+		transformedMetadata, err := expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsMetadata(original["metadata"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedMetadata); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["metadata"] = transformedMetadata
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -287,7 +308,15 @@ func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsName(v interfa
 	return v, nil
 }
 
+func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsAuthority(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsService(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsTimeout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -305,6 +334,17 @@ func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsForwardHeaders
 
 func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsForwardAttributes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandNetworkServicesLbEdgeExtensionExtensionChainsExtensionsMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandNetworkServicesLbEdgeExtensionLoadBalancingScheme(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
