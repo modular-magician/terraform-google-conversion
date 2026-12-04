@@ -87,6 +87,9 @@ func TestAccSecretManagerRegionalRegionalSecret(t *testing.T) {
 		{
 			Name: "TestAccSecretManagerRegionalRegionalSecret_rotationWithoutTopicsError",
 		},
+		{
+			Name: "TestAccSecretManagerRegionalRegionalSecret_cloudSqlRotationUpdate",
+		},
 	}
 
 	for _, tt := range tests {
