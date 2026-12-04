@@ -192,6 +192,60 @@ all objects available on the source.`,
 							MaxItems:    1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
+									"excluded_object_configs": {
+										Type:     schema.TypeList,
+										Optional: true,
+										ForceNew: true,
+										Description: `The list of objects to be excluded from the migration. Should only
+be set when 'objects_selection_type' is 'SPECIFIED_OBJECTS' for
+PostgreSQL native logical migration jobs. Exclusion takes precedence
+over inclusion in 'object_configs'.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"object_identifier": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													ForceNew:    true,
+													Description: `The identifier of the migration job object to exclude.`,
+													MaxItems:    1,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"type": {
+																Type:         schema.TypeString,
+																Required:     true,
+																ForceNew:     true,
+																ValidateFunc: verify.ValidateEnum([]string{"DATABASE", "SCHEMA", "TABLE"}),
+																Description: `The category of the migration job object: 'DATABASE',
+'SCHEMA', or 'TABLE'. Note that 'DATABASE' level exclusion
+is not supported. Possible values: ["DATABASE", "SCHEMA", "TABLE"]`,
+															},
+															"database": {
+																Type:     schema.TypeString,
+																Optional: true,
+																ForceNew: true,
+																Description: `The database name. Required only if the object uses
+a database name as part of its unique identifier.`,
+															},
+															"schema": {
+																Type:     schema.TypeString,
+																Optional: true,
+																ForceNew: true,
+																Description: `The schema name. Required only if the object uses
+a schema name as part of its unique identifier.`,
+															},
+															"table": {
+																Type:     schema.TypeString,
+																Optional: true,
+																ForceNew: true,
+																Description: `The table name. Required only if the object is a level
+below database or schema.`,
+															},
+														},
+													},
+												},
+											},
+										},
+									},
 									"object_configs": {
 										Type:     schema.TypeList,
 										Optional: true,
