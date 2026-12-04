@@ -50,6 +50,45 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+const (
+	vertexAIFeatureOnlineStoreInternalOpErr         = "Error code 13, message: INTERNAL"
+	vertexAIFeatureOnlineStoreBeingCreated409Prefix = "Re-using the same name as a FeatureOnlineStore being created"
+)
+
+// IsVertexAIFeatureOnlineStoreCreateInternalError retries transient INTERNAL errors returned during
+// FeatureOnlineStore creation LRO execution (both polled and immediate done: true failures), as well
+// as the transient HTTP 409 conflict if an immediate retry hits the still-cleaning-up creation attempt.
+// Because MMv1 wires error_retry_predicates onto CRUD SendRequest, CheckDestroy, and IAM calls, this
+// predicate is narrowly scoped to Create LRO INTERNAL errors and 409 being-created conflicts.
+func IsVertexAIFeatureOnlineStoreCreateInternalError(err error) (bool, string) {
+	if err == nil {
+		return false, ""
+	}
+
+	if gerr, ok := err.(*googleapi.Error); ok {
+		if gerr == nil {
+			return false, ""
+		}
+		if gerr.Code == 409 &&
+			(strings.Contains(gerr.Message, vertexAIFeatureOnlineStoreBeingCreated409Prefix) ||
+				strings.Contains(gerr.Body, vertexAIFeatureOnlineStoreBeingCreated409Prefix)) {
+			return true, "Waiting for failed FeatureOnlineStore creation cleanup to finish"
+		}
+		return false, ""
+	}
+
+	errMsg := err.Error()
+	isCreateLRO := strings.Contains(errMsg, "Error waiting to create FeatureOnlineStore") ||
+		strings.Contains(errMsg, "Error waiting for Creating FeatureOnlineStore")
+	isBareInternal := strings.HasSuffix(errMsg, vertexAIFeatureOnlineStoreInternalOpErr) ||
+		strings.Contains(errMsg, vertexAIFeatureOnlineStoreInternalOpErr+"\nDetails:\n")
+	if isCreateLRO && isBareInternal {
+		return true, "Waiting for transient FeatureOnlineStore creation internal error to retry"
+	}
+
+	return false, ""
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
