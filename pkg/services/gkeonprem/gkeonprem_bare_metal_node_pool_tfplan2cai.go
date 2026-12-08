@@ -129,6 +129,12 @@ func GetGkeonpremBareMetalNodePoolCaiObject(d tpgresource.TerraformResourceData,
 	} else if v, ok := d.GetOkExists("node_pool_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(nodePoolConfigProp)) && (ok || !reflect.DeepEqual(v, nodePoolConfigProp)) {
 		obj["nodePoolConfig"] = nodePoolConfigProp
 	}
+	upgradePolicyProp, err := expandGkeonpremBareMetalNodePoolUpgradePolicy(d.Get("upgrade_policy"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("upgrade_policy"); !tpgresource.IsEmptyValue(reflect.ValueOf(upgradePolicyProp)) && (ok || !reflect.DeepEqual(v, upgradePolicyProp)) {
+		obj["upgradePolicy"] = upgradePolicyProp
+	}
 	effectiveAnnotationsProp, err := expandGkeonpremBareMetalNodePoolEffectiveAnnotations(d.Get("effective_annotations"), d, config)
 	if err != nil {
 		return nil, err
@@ -181,6 +187,13 @@ func expandGkeonpremBareMetalNodePoolNodePoolConfig(v interface{}, d tpgresource
 		return nil, err
 	} else if val := reflect.ValueOf(transformedLabels); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["labels"] = transformedLabels
+	}
+
+	transformedKubeletConfig, err := expandGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfig(original["kubelet_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKubeletConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kubeletConfig"] = transformedKubeletConfig
 	}
 
 	return transformed, nil
@@ -297,6 +310,146 @@ func expandGkeonpremBareMetalNodePoolNodePoolConfigLabels(v interface{}, d tpgre
 		m[k] = val.(string)
 	}
 	return m, nil
+}
+
+func expandGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedRegistryPullQps, err := expandGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigRegistryPullQps(original["registry_pull_qps"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["registryPullQps"] = transformedRegistryPullQps
+	}
+
+	transformedRegistryBurst, err := expandGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigRegistryBurst(original["registry_burst"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["registryBurst"] = transformedRegistryBurst
+	}
+
+	transformedSerializeImagePullsDisabled, err := expandGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigSerializeImagePullsDisabled(original["serialize_image_pulls_disabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["serializeImagePullsDisabled"] = transformedSerializeImagePullsDisabled
+	}
+
+	return transformed, nil
+}
+
+func expandGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigRegistryPullQps(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigRegistryBurst(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigSerializeImagePullsDisabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGkeonpremBareMetalNodePoolUpgradePolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedParallelUpgradeConfig, err := expandGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfig(original["parallel_upgrade_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedParallelUpgradeConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["parallelUpgradeConfig"] = transformedParallelUpgradeConfig
+	}
+
+	return transformed, nil
+}
+
+func expandGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedConcurrentNodes, err := expandGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigConcurrentNodes(original["concurrent_nodes"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedConcurrentNodes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["concurrentNodes"] = transformedConcurrentNodes
+	}
+
+	transformedMinimumAvailableNodes, err := expandGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigMinimumAvailableNodes(original["minimum_available_nodes"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMinimumAvailableNodes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["minimumAvailableNodes"] = transformedMinimumAvailableNodes
+	}
+
+	return transformed, nil
+}
+
+func expandGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigConcurrentNodes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+// expandGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigMinimumAvailableNodes uses raw config inspection so that an explicitly
+// configured `minimum_available_nodes = 0` reaches the API, while an unconfigured field stays out
+// of the request entirely.
+//
+// `minimum_available_nodes` is Optional, and 0 is the zero value for ints in Terraform SDKv2, so
+// resource data alone cannot distinguish "the practitioner asked for 0" from "the practitioner
+// omitted the field". Neither of the two simple options works:
+//
+//   - Omitting every 0 (the default expander behavior) drops an explicitly configured 0, which
+//     prevents allowing zero available nodes during an upgrade.
+//   - Sending every 0 (send_empty_value) makes an omitted field explicit as 0, overriding the
+//     runtime's conservative node-count-based availability floor.
+//
+// Returning a *int64 threads the needle: a non-nil pointer is not an empty value, so a configured 0
+// is included in the request, while nil leaves the field out.
+func expandGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigMinimumAvailableNodes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	n, ok := v.(int)
+	if !ok {
+		return nil, nil
+	}
+	if n != 0 {
+		return n, nil
+	}
+
+	return nil, nil
 }
 
 func expandGkeonpremBareMetalNodePoolEffectiveAnnotations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {

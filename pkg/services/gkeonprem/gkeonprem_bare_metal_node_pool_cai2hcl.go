@@ -139,6 +139,7 @@ func (c *GkeonpremBareMetalNodePoolCai2hclConverter) convertResourceData(asset c
 	hclData["display_name"] = flattenGkeonpremBareMetalNodePoolDisplayName(res["displayName"], d, config)
 	hclData["annotations"] = flattenGkeonpremBareMetalNodePoolAnnotations(res["annotations"], d, config)
 	hclData["node_pool_config"] = flattenGkeonpremBareMetalNodePoolNodePoolConfig(res["nodePoolConfig"], d, config)
+	hclData["upgrade_policy"] = flattenGkeonpremBareMetalNodePoolUpgradePolicy(res["upgradePolicy"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -178,6 +179,8 @@ func flattenGkeonpremBareMetalNodePoolNodePoolConfig(v interface{}, d *schema.Re
 		flattenGkeonpremBareMetalNodePoolNodePoolConfigTaints(original["taints"], d, config)
 	transformed["labels"] =
 		flattenGkeonpremBareMetalNodePoolNodePoolConfigLabels(original["labels"], d, config)
+	transformed["kubelet_config"] =
+		flattenGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfig(original["kubeletConfig"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -269,4 +272,118 @@ func flattenGkeonpremBareMetalNodePoolNodePoolConfigTaintsEffect(v interface{}, 
 
 func flattenGkeonpremBareMetalNodePoolNodePoolConfigLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
+}
+
+func flattenGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["registry_pull_qps"] =
+		flattenGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigRegistryPullQps(original["registryPullQps"], d, config)
+	transformed["registry_burst"] =
+		flattenGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigRegistryBurst(original["registryBurst"], d, config)
+	transformed["serialize_image_pulls_disabled"] =
+		flattenGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigSerializeImagePullsDisabled(original["serializeImagePullsDisabled"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigRegistryPullQps(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigRegistryBurst(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenGkeonpremBareMetalNodePoolNodePoolConfigKubeletConfigSerializeImagePullsDisabled(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenGkeonpremBareMetalNodePoolUpgradePolicy(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["parallel_upgrade_config"] =
+		flattenGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfig(original["parallelUpgradeConfig"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["concurrent_nodes"] =
+		flattenGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigConcurrentNodes(original["concurrentNodes"], d, config)
+	transformed["minimum_available_nodes"] =
+		flattenGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigMinimumAvailableNodes(original["minimumAvailableNodes"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigConcurrentNodes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenGkeonpremBareMetalNodePoolUpgradePolicyParallelUpgradeConfigMinimumAvailableNodes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
 }

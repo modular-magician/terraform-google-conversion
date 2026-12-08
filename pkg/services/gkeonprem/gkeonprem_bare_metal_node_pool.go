@@ -133,6 +133,48 @@ Example: 192.168.0.1`,
 								},
 							},
 						},
+						"kubelet_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `The modifiable kubelet configurations for the bare metal machines.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"registry_burst": {
+										Type:     schema.TypeInt,
+										Optional: true,
+										Description: `The maximum size of bursty pulls, temporarily allows pulls to burst to this
+number, while still not exceeding 'registry_pull_qps'.
+The value must not be a negative number.
+Updating this field may impact scalability by changing the amount of
+traffic produced by image pulls.
+Defaults to 10.`,
+										Default: 10,
+									},
+									"registry_pull_qps": {
+										Type:     schema.TypeInt,
+										Optional: true,
+										Description: `The limit of registry pulls per second.
+Setting this value to 0 means no limit.
+Updating this field may impact scalability by changing the amount of
+traffic produced by image pulls.
+Defaults to 5.`,
+										Default: 5,
+									},
+									"serialize_image_pulls_disabled": {
+										Type:     schema.TypeBool,
+										Optional: true,
+										Description: `When set to 'true', disables serializing image pulls so the Kubelet can
+pull multiple images at a time. When 'false' (the default), the Kubelet
+pulls images one at a time.
+We recommend *not* changing the default value on nodes that run docker
+daemon with version < 1.9 or an Another Union File System (Aufs) storage
+backend. Issue https://github.com/kubernetes/kubernetes/issues/10959 has
+more details.`,
+									},
+								},
+							},
+						},
 						"labels": {
 							Type:     schema.TypeMap,
 							Computed: true,
@@ -205,6 +247,41 @@ Please refer to the field 'effective_annotations' for all of the annotations pre
 				Type:        schema.TypeString,
 				Optional:    true,
 				Description: `The display name for the Bare Metal Node Pool.`,
+			},
+			"upgrade_policy": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `The worker node pool upgrade policy.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"parallel_upgrade_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `The parallel upgrade settings for worker node pools.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"concurrent_nodes": {
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `The maximum number of nodes that can be upgraded at once.`,
+									},
+									"minimum_available_nodes": {
+										Type:     schema.TypeInt,
+										Optional: true,
+										Description: `The minimum number of nodes that should be healthy and available
+during an upgrade. Setting this value to '0' allows zero nodes to remain
+available during an upgrade. When omitted, a node-count-based availability
+floor is used instead. See
+https://cloud.google.com/anthos/clusters/docs/bare-metal/latest/how-to/upgrade#np-strategy
+for details.`,
+									},
+								},
+							},
+						},
+					},
+				},
 			},
 			"create_time": {
 				Type:        schema.TypeString,
