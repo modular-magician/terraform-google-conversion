@@ -54,6 +54,9 @@ func TestAccComputeReservation(t *testing.T) {
 		{
 			Name: "TestAccComputeReservation_earlyAccessMaintenance",
 		},
+		{
+			Name: "TestAccComputeReservation_updatePathsFields",
+		},
 	}
 
 	for _, tt := range tests {
