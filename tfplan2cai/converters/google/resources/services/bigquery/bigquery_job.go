@@ -356,6 +356,13 @@ func expandBigQueryJobConfigurationQuery(v interface{}, d tpgresource.TerraformR
 		transformed["connectionProperties"] = transformedConnectionProperties
 	}
 
+	transformedTableDefinitions, err := expandBigQueryJobConfigurationQueryTableDefinitions(original["table_definitions"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTableDefinitions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tableDefinitions"] = transformedTableDefinitions
+	}
+
 	return transformed, nil
 }
 
@@ -648,6 +655,65 @@ func expandBigQueryJobConfigurationQueryConnectionPropertiesKey(v interface{}, d
 
 func expandBigQueryJobConfigurationQueryConnectionPropertiesValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
+	if v == nil {
+		return map[string]interface{}{}, nil
+	}
+	m := make(map[string]interface{})
+	for _, raw := range v.(*schema.Set).List() {
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedSourceUris, err := expandBigQueryJobConfigurationQueryTableDefinitionsSourceUris(original["source_uris"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSourceUris); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["sourceUris"] = transformedSourceUris
+		}
+
+		transformedSourceFormat, err := expandBigQueryJobConfigurationQueryTableDefinitionsSourceFormat(original["source_format"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSourceFormat); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["sourceFormat"] = transformedSourceFormat
+		}
+
+		transformedSchema, err := expandBigQueryJobConfigurationQueryTableDefinitionsSchema(original["schema"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["schema"] = transformedSchema
+		}
+
+		transformedTableId, err := tpgresource.ExpandString(original["table_id"], d, config)
+		if err != nil {
+			return nil, err
+		}
+		m[transformedTableId] = transformed
+	}
+	return m, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsSourceUris(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsSourceFormat(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	b := []byte(v.(string))
+	if len(b) == 0 {
+		return nil, nil
+	}
+	var j interface{}
+	if err := json.Unmarshal(b, &j); err != nil {
+		return nil, err
+	}
+	return j, nil
 }
 
 func expandBigQueryJobConfigurationLoad(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
