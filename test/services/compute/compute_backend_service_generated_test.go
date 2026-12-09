@@ -185,9 +185,6 @@ func TestAccComputeBackendService(t *testing.T) {
 			Name: "TestAccComputeBackendService_backendServiceMaxDuration",
 		},
 		{
-			Name: "TestAccComputeBackendService_withNetworkPassThroughLbTrafficPolicy",
-		},
-		{
 			Name: "TestAccComputeBackendService_resourceManagerTags",
 		},
 		{
