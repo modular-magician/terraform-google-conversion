@@ -179,22 +179,18 @@ func resourceMonitoringSloEncoder(d tpgresource.TerraformResourceData, meta inte
 	delete(obj, "sloId")
 	Sli := obj["serviceLevelIndicator"].(map[string]interface{})
 	if basicSli, ok := Sli["basicSli"].(map[string]interface{}); ok {
-		//Removing the dummy `enabled` attribute
-		if availability, ok := basicSli["availability"]; ok {
-			transAvailability := availability.(map[string]interface{})
-			delete(transAvailability, "enabled")
-			basicSli["availability"] = transAvailability
+		// Omit nil availability (from send_empty_value on NestedObject) so it isn't sent alongside latency.
+		if availability, ok := basicSli["availability"]; ok && availability == nil {
+			delete(basicSli, "availability")
 		}
 	}
 
 	if windowBasedSli, ok := Sli["windowsBased"].(map[string]interface{}); ok {
 		if goodTotalRatioThreshold, ok := windowBasedSli["goodTotalRatioThreshold"].(map[string]interface{}); ok {
 			if basicSli, ok := goodTotalRatioThreshold["basicSliPerformance"].(map[string]interface{}); ok {
-				//Removing the dummy `enabled` attribute
-				if availability, ok := basicSli["availability"]; ok {
-					transAvailability := availability.(map[string]interface{})
-					delete(transAvailability, "enabled")
-					basicSli["availability"] = transAvailability
+				// Omit nil availability (from send_empty_value on NestedObject) so it isn't sent alongside latency.
+				if availability, ok := basicSli["availability"]; ok && availability == nil {
+					delete(basicSli, "availability")
 				}
 			}
 		}
@@ -309,7 +305,7 @@ func expandMonitoringSloServiceLevelIndicatorBasicSli(v interface{}, d tpgresour
 	transformedAvailability, err := expandMonitoringSloServiceLevelIndicatorBasicSliAvailability(original["availability"], d, config)
 	if err != nil {
 		return nil, err
-	} else if val := reflect.ValueOf(transformedAvailability); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+	} else {
 		transformed["availability"] = transformedAvailability
 	}
 
@@ -367,20 +363,10 @@ func expandMonitoringSloServiceLevelIndicatorBasicSliAvailability(v interface{},
 	}
 	raw := l[0]
 	original := raw.(map[string]interface{})
-	transformed := make(map[string]interface{})
-
-	transformedEnabled, err := expandMonitoringSloServiceLevelIndicatorBasicSliAvailabilityEnabled(original["enabled"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedEnabled); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["enabled"] = transformedEnabled
+	if isEnabled, ok := original["enabled"]; ok && !isEnabled.(bool) {
+		return nil, nil
 	}
-
-	return transformed, nil
-}
-
-func expandMonitoringSloServiceLevelIndicatorBasicSliAvailabilityEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	return v, nil
+	return make(map[string]interface{}), nil
 }
 
 func expandMonitoringSloServiceLevelIndicatorRequestBasedSli(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -818,7 +804,7 @@ func expandMonitoringSloServiceLevelIndicatorWindowsBasedSliGoodTotalRatioThresh
 	transformedAvailability, err := expandMonitoringSloServiceLevelIndicatorWindowsBasedSliGoodTotalRatioThresholdBasicSliPerformanceAvailability(original["availability"], d, config)
 	if err != nil {
 		return nil, err
-	} else if val := reflect.ValueOf(transformedAvailability); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+	} else {
 		transformed["availability"] = transformedAvailability
 	}
 
@@ -876,20 +862,10 @@ func expandMonitoringSloServiceLevelIndicatorWindowsBasedSliGoodTotalRatioThresh
 	}
 	raw := l[0]
 	original := raw.(map[string]interface{})
-	transformed := make(map[string]interface{})
-
-	transformedEnabled, err := expandMonitoringSloServiceLevelIndicatorWindowsBasedSliGoodTotalRatioThresholdBasicSliPerformanceAvailabilityEnabled(original["enabled"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedEnabled); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["enabled"] = transformedEnabled
+	if isEnabled, ok := original["enabled"]; ok && !isEnabled.(bool) {
+		return nil, nil
 	}
-
-	return transformed, nil
-}
-
-func expandMonitoringSloServiceLevelIndicatorWindowsBasedSliGoodTotalRatioThresholdBasicSliPerformanceAvailabilityEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	return v, nil
+	return make(map[string]interface{}), nil
 }
 
 func expandMonitoringSloServiceLevelIndicatorWindowsBasedSliMetricMeanInRange(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
