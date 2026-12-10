@@ -130,6 +130,12 @@ func GetDialogflowEntityTypeApiObject(d tpgresource.TerraformResourceData, confi
 	} else if v, ok := d.GetOkExists("enable_fuzzy_extraction"); !tpgresource.IsEmptyValue(reflect.ValueOf(enableFuzzyExtractionProp)) && (ok || !reflect.DeepEqual(v, enableFuzzyExtractionProp)) {
 		obj["enableFuzzyExtraction"] = enableFuzzyExtractionProp
 	}
+	autoExpansionModeProp, err := expandDialogflowEntityTypeAutoExpansionMode(d.Get("auto_expansion_mode"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("auto_expansion_mode"); !tpgresource.IsEmptyValue(reflect.ValueOf(autoExpansionModeProp)) && (ok || !reflect.DeepEqual(v, autoExpansionModeProp)) {
+		obj["autoExpansionMode"] = autoExpansionModeProp
+	}
 	entitiesProp, err := expandDialogflowEntityTypeEntities(d.Get("entities"), d, config)
 	if err != nil {
 		return nil, err
@@ -149,6 +155,10 @@ func expandDialogflowEntityTypeKind(v interface{}, d tpgresource.TerraformResour
 }
 
 func expandDialogflowEntityTypeEnableFuzzyExtraction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowEntityTypeAutoExpansionMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
