@@ -148,6 +148,24 @@ func GetComputeMachineImageApiObject(d tpgresource.TerraformResourceData, config
 	} else if v, ok := d.GetOkExists("params"); !tpgresource.IsEmptyValue(reflect.ValueOf(paramsProp)) && (ok || !reflect.DeepEqual(v, paramsProp)) {
 		obj["params"] = paramsProp
 	}
+	labelFingerprintProp, err := expandComputeMachineImageLabelFingerprint(d.Get("label_fingerprint"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("label_fingerprint"); !tpgresource.IsEmptyValue(reflect.ValueOf(labelFingerprintProp)) && (ok || !reflect.DeepEqual(v, labelFingerprintProp)) {
+		obj["labelFingerprint"] = labelFingerprintProp
+	}
+	sourceDiskEncryptionKeysProp, err := expandComputeMachineImageSourceDiskEncryptionKeys(d.Get("source_disk_encryption_keys"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("source_disk_encryption_keys"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceDiskEncryptionKeysProp)) && (ok || !reflect.DeepEqual(v, sourceDiskEncryptionKeysProp)) {
+		obj["sourceDiskEncryptionKeys"] = sourceDiskEncryptionKeysProp
+	}
+	effectiveLabelsProp, err := expandComputeMachineImageEffectiveLabels(d.Get("effective_labels"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("effective_labels"); !tpgresource.IsEmptyValue(reflect.ValueOf(effectiveLabelsProp)) && (ok || !reflect.DeepEqual(v, effectiveLabelsProp)) {
+		obj["labels"] = effectiveLabelsProp
+	}
 
 	return obj, nil
 }
@@ -250,10 +268,120 @@ func expandComputeMachineImageParams(v interface{}, d tpgresource.TerraformResou
 		transformed["resourceManagerTags"] = transformedResourceManagerTags
 	}
 
+	transformedExcludedDisks, err := expandComputeMachineImageParamsExcludedDisks(original["excluded_disks"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedExcludedDisks); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["excludedDisks"] = transformedExcludedDisks
+	}
+
+	transformedIncludedDisks, err := expandComputeMachineImageParamsIncludedDisks(original["included_disks"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIncludedDisks); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["includedDisks"] = transformedIncludedDisks
+	}
+
 	return transformed, nil
 }
 
 func expandComputeMachineImageParamsResourceManagerTags(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
+}
+
+func expandComputeMachineImageParamsExcludedDisks(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeMachineImageParamsIncludedDisks(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeMachineImageLabelFingerprint(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeMachineImageSourceDiskEncryptionKeys(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedSourceDisk, err := expandComputeMachineImageSourceDiskEncryptionKeysSourceDisk(original["source_disk"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSourceDisk); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["sourceDisk"] = transformedSourceDisk
+		}
+
+		transformedDiskEncryptionKey, err := expandComputeMachineImageSourceDiskEncryptionKeysDiskEncryptionKey(original["disk_encryption_key"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDiskEncryptionKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["diskEncryptionKey"] = transformedDiskEncryptionKey
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandComputeMachineImageSourceDiskEncryptionKeysSourceDisk(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeMachineImageSourceDiskEncryptionKeysDiskEncryptionKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKmsKeyName, err := expandComputeMachineImageSourceDiskEncryptionKeysDiskEncryptionKeyKmsKeyName(original["kms_key_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyName"] = transformedKmsKeyName
+	}
+
+	transformedKmsKeyServiceAccount, err := expandComputeMachineImageSourceDiskEncryptionKeysDiskEncryptionKeyKmsKeyServiceAccount(original["kms_key_service_account"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyServiceAccount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyServiceAccount"] = transformedKmsKeyServiceAccount
+	}
+
+	return transformed, nil
+}
+
+func expandComputeMachineImageSourceDiskEncryptionKeysDiskEncryptionKeyKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeMachineImageSourceDiskEncryptionKeysDiskEncryptionKeyKmsKeyServiceAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeMachineImageEffectiveLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
 	if v == nil {
 		return map[string]string{}, nil
 	}
