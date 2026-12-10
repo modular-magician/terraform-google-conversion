@@ -136,6 +136,18 @@ func GetDataprocAutoscalingPolicyApiObject(d tpgresource.TerraformResourceData, 
 	} else if v, ok := d.GetOkExists("basic_algorithm"); !tpgresource.IsEmptyValue(reflect.ValueOf(basicAlgorithmProp)) && (ok || !reflect.DeepEqual(v, basicAlgorithmProp)) {
 		obj["basicAlgorithm"] = basicAlgorithmProp
 	}
+	clusterTypeProp, err := expandDataprocAutoscalingPolicyClusterType(d.Get("cluster_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("cluster_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(clusterTypeProp)) && (ok || !reflect.DeepEqual(v, clusterTypeProp)) {
+		obj["clusterType"] = clusterTypeProp
+	}
+	effectiveLabelsProp, err := expandDataprocAutoscalingPolicyEffectiveLabels(d.Get("effective_labels"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("effective_labels"); !tpgresource.IsEmptyValue(reflect.ValueOf(effectiveLabelsProp)) && (ok || !reflect.DeepEqual(v, effectiveLabelsProp)) {
+		obj["labels"] = effectiveLabelsProp
+	}
 
 	return obj, nil
 }
@@ -266,6 +278,13 @@ func expandDataprocAutoscalingPolicyBasicAlgorithm(v interface{}, d tpgresource.
 		transformed["yarnConfig"] = transformedYarnConfig
 	}
 
+	transformedSparkStandaloneConfig, err := expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfig(original["spark_standalone_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSparkStandaloneConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sparkStandaloneConfig"] = transformedSparkStandaloneConfig
+	}
+
 	return transformed, nil
 }
 
@@ -341,4 +360,100 @@ func expandDataprocAutoscalingPolicyBasicAlgorithmYarnConfigScaleUpMinWorkerFrac
 
 func expandDataprocAutoscalingPolicyBasicAlgorithmYarnConfigScaleDownMinWorkerFraction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedGracefulDecommissionTimeout, err := expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigGracefulDecommissionTimeout(original["graceful_decommission_timeout"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGracefulDecommissionTimeout); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gracefulDecommissionTimeout"] = transformedGracefulDecommissionTimeout
+	}
+
+	transformedScaleUpFactor, err := expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleUpFactor(original["scale_up_factor"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedScaleUpFactor); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["scaleUpFactor"] = transformedScaleUpFactor
+	}
+
+	transformedScaleDownFactor, err := expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleDownFactor(original["scale_down_factor"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedScaleDownFactor); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["scaleDownFactor"] = transformedScaleDownFactor
+	}
+
+	transformedScaleUpMinWorkerFraction, err := expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleUpMinWorkerFraction(original["scale_up_min_worker_fraction"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedScaleUpMinWorkerFraction); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["scaleUpMinWorkerFraction"] = transformedScaleUpMinWorkerFraction
+	}
+
+	transformedScaleDownMinWorkerFraction, err := expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleDownMinWorkerFraction(original["scale_down_min_worker_fraction"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedScaleDownMinWorkerFraction); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["scaleDownMinWorkerFraction"] = transformedScaleDownMinWorkerFraction
+	}
+
+	transformedRemoveOnlyIdleWorkers, err := expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigRemoveOnlyIdleWorkers(original["remove_only_idle_workers"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRemoveOnlyIdleWorkers); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["removeOnlyIdleWorkers"] = transformedRemoveOnlyIdleWorkers
+	}
+
+	return transformed, nil
+}
+
+func expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigGracefulDecommissionTimeout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleUpFactor(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleDownFactor(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleUpMinWorkerFraction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleDownMinWorkerFraction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigRemoveOnlyIdleWorkers(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocAutoscalingPolicyClusterType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocAutoscalingPolicyEffectiveLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
