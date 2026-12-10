@@ -92,9 +92,87 @@ and hyphens (-). Cannot begin or end with underscore or hyphen. Must consist of 
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
+						"cooldown_period": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `Duration between scaling events. A scaling period starts after the
+update operation from the previous event has completed.
+
+Bounds: [2m, 1d]. Default: 2m.`,
+							Default: "120s",
+						},
+						"spark_standalone_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `Spark Standalone autoscaling configuration.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"graceful_decommission_timeout": {
+										Type:     schema.TypeString,
+										Required: true,
+										Description: `Timeout for Spark graceful decommissioning of spark workers. Specifies the
+duration to wait for spark worker to complete spark decommissioning tasks
+before forcefully removing workers. Only applicable to downscaling operations.
+
+Bounds: [0s, 1d].`,
+									},
+									"scale_down_factor": {
+										Type:     schema.TypeFloat,
+										Required: true,
+										Description: `Fraction of required executors to remove from Spark Standalone clusters.
+A scale-down factor of 1.0 will result in scaling down so that there are no
+more executors for the Spark Job (more aggressive scaling).
+A scale-down factor closer to 0 will result in a smaller magnitude of scaling down
+(less aggressive scaling).
+
+Bounds: [0.0, 1.0].`,
+									},
+									"scale_up_factor": {
+										Type:     schema.TypeFloat,
+										Required: true,
+										Description: `Fraction of required workers to add to Spark Standalone clusters.
+A scale-up factor of 1.0 will result in scaling up so that there are no
+more required workers for the Spark Job (more aggressive scaling).
+A scale-up factor closer to 0 will result in a smaller magnitude of scaling up
+(less aggressive scaling).
+
+Bounds: [0.0, 1.0].`,
+									},
+									"remove_only_idle_workers": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Description: `Remove only idle workers when scaling down cluster.`,
+									},
+									"scale_down_min_worker_fraction": {
+										Type:     schema.TypeFloat,
+										Optional: true,
+										Description: `Minimum scale-down threshold as a fraction of total cluster size before scaling occurs.
+For example, in a 20-worker cluster, a threshold of 0.1 means the autoscaler must
+recommend at least a 2 worker scale-down for the cluster to scale. A threshold of 0
+means the autoscaler will scale down on any recommended change.
+
+Bounds: [0.0, 1.0]. Default: 0.0.`,
+										Default: 0.0,
+									},
+									"scale_up_min_worker_fraction": {
+										Type:     schema.TypeFloat,
+										Optional: true,
+										Description: `Minimum scale-up threshold as a fraction of total cluster size before scaling
+occurs. For example, in a 20-worker cluster, a threshold of 0.1 means the autoscaler
+must recommend at least a 2-worker scale-up for the cluster to scale. A threshold of
+0 means the autoscaler will scale up on any recommended change.
+
+Bounds: [0.0, 1.0]. Default: 0.0.`,
+										Default: 0.0,
+									},
+								},
+							},
+							ExactlyOneOf: []string{"basic_algorithm.0.spark_standalone_config", "basic_algorithm.0.yarn_config"},
+						},
 						"yarn_config": {
 							Type:        schema.TypeList,
-							Required:    true,
+							Optional:    true,
 							Description: `YARN autoscaling configuration.`,
 							MaxItems:    1,
 							Elem: &schema.Resource{
@@ -154,18 +232,32 @@ Bounds: [0.0, 1.0]. Default: 0.0.`,
 									},
 								},
 							},
-						},
-						"cooldown_period": {
-							Type:     schema.TypeString,
-							Optional: true,
-							Description: `Duration between scaling events. A scaling period starts after the
-update operation from the previous event has completed.
-
-Bounds: [2m, 1d]. Default: 2m.`,
-							Default: "120s",
+							ExactlyOneOf: []string{"basic_algorithm.0.spark_standalone_config", "basic_algorithm.0.yarn_config"},
 						},
 					},
 				},
+			},
+			"cluster_type": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				ForceNew:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"STANDARD", "ZERO_SCALE", ""}),
+				Description:  `The type of the clusters for which this autoscaling policy is to be configured. Possible values: ["STANDARD", "ZERO_SCALE"]`,
+			},
+			"labels": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				Description: `The labels to associate with this autoscaling policy.
+Label **keys** must contain 1 to 63 characters, and must conform to
+[RFC 1035](https://www.ietf.org/rfc/rfc1035.txt).
+Label **values** may be empty, but, if present, must contain 1 to 63
+characters, and must conform to [RFC 1035](https://www.ietf.org/rfc/rfc1035.txt).
+No more than 32 labels can be associated with an autoscaling policy.
+
+
+**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.
+Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"location": {
 				Type:     schema.TypeString,
@@ -261,10 +353,23 @@ only on primary workers, the cluster will use primary workers only and no second
 					},
 				},
 			},
+			"effective_labels": {
+				Type:        schema.TypeMap,
+				Computed:    true,
+				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
 			"name": {
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The "resource name" of the autoscaling policy.`,
+			},
+			"terraform_labels": {
+				Type:     schema.TypeMap,
+				Computed: true,
+				Description: `The combination of labels configured directly on the resource
+ and default labels configured on the provider.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"project": {
 				Type:     schema.TypeString,
