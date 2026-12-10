@@ -188,11 +188,15 @@ attachment must be created with this option. Default value: "NONE" Possible valu
 			"interconnect": {
 				Type:             schema.TypeString,
 				Optional:         true,
-				ForceNew:         true,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description: `URL of the underlying Interconnect object that this attachment's
 traffic will traverse through. Required if type is DEDICATED, must not
-be set if type is PARTNER.`,
+be set if type is PARTNER.
+
+For DEDICATED attachments, switching between the name-based URL
+('selfLink') and the ID-based URL ('selfLinkWithId') of the Interconnect
+updates the attachment in place; the API rejects the update if the two
+URLs reference different Interconnects. Other changes force replacement.`,
 			},
 			"ipsec_internal_addresses": {
 				Type:     schema.TypeList,
