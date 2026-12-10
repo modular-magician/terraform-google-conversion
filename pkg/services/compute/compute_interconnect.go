@@ -473,6 +473,11 @@ This can be used only for ping tests.`,
 				Computed:    true,
 				Description: `Reserved for future use.`,
 			},
+			"self_link_with_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Server-defined URL for this resource with the resource id.`,
+			},
 			"state": {
 				Type:     schema.TypeString,
 				Computed: true,
