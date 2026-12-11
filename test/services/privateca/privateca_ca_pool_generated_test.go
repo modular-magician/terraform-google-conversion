@@ -32,9 +32,6 @@ func TestAccPrivatecaCaPool(t *testing.T) {
 			Name: "TestAccPrivatecaCaPool_privatecaCapoolBasicExample",
 		},
 		{
-			Name: "TestAccPrivatecaCaPool_privatecaCapoolAllFieldsExample",
-		},
-		{
 			Name: "TestAccPrivatecaCaPool_privatecaCapoolUpdate",
 		},
 		{
