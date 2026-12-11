@@ -228,6 +228,23 @@ full access to the cluster.`,
 					},
 				},
 			},
+			"binary_authorization": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Binary Authorization related configurations.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"evaluation_mode": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"DISABLED", "PROJECT_SINGLETON_POLICY_ENFORCE", ""}),
+							Description:  `Mode of operation for binauthz policy evaluation. Default value: "DISABLED" Possible values: ["DISABLED", "PROJECT_SINGLETON_POLICY_ENFORCE"]`,
+							Default:      "DISABLED",
+						},
+					},
+				},
+			},
 			"dataplane_v2": {
 				Type:        schema.TypeList,
 				Computed:    true,
@@ -245,6 +262,13 @@ full access to the cluster.`,
 							Type:        schema.TypeBool,
 							Optional:    true,
 							Description: `Enables Dataplane V2.`,
+						},
+						"forward_mode": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `Configure ForwardMode for Dataplane v2. Allowed values are 'dsr' and 'snat'.
+Requires 'dataplane_v2_enabled' to be set to 'true'.
+See [API documentation](https://cloud.google.com/kubernetes-engine/distributed-cloud/reference/on-prem-api/rest/v1/projects.locations.vmwareClusters#vmwaredataplanev2config) for details.`,
 						},
 						"windows_dataplane_v2_enabled": {
 							Type:        schema.TypeBool,
