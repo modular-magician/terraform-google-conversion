@@ -25,7 +25,7 @@ func TestAccIdentityPlatformDefaultSupportedIdpConfig(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccIdentityPlatformDefaultSupportedIdpConfig_defaultSupportedIdpConfigUpdate",
+			Name: "TestAccIdentityPlatformDefaultSupportedIdpConfig/DefaultSupportedIdpConfig_identityPlatformDefaultSupportedIdpConfigBasicExample",
 		},
 	}
 
