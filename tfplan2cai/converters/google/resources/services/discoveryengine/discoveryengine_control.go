@@ -400,6 +400,13 @@ func expandDiscoveryEngineControlBoostActionInterpolationBoostSpec(v interface{}
 		transformed["controlPoint"] = transformedControlPoint
 	}
 
+	transformedControlPoints, err := expandDiscoveryEngineControlBoostActionInterpolationBoostSpecControlPoints(original["control_points"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedControlPoints); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["controlPoints"] = transformedControlPoints
+	}
+
 	return transformed, nil
 }
 
@@ -449,6 +456,46 @@ func expandDiscoveryEngineControlBoostActionInterpolationBoostSpecControlPointAt
 }
 
 func expandDiscoveryEngineControlBoostActionInterpolationBoostSpecControlPointBoostAmount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDiscoveryEngineControlBoostActionInterpolationBoostSpecControlPoints(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedAttributeValue, err := expandDiscoveryEngineControlBoostActionInterpolationBoostSpecControlPointsAttributeValue(original["attribute_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAttributeValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["attributeValue"] = transformedAttributeValue
+		}
+
+		transformedBoostAmount, err := expandDiscoveryEngineControlBoostActionInterpolationBoostSpecControlPointsBoostAmount(original["boost_amount"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedBoostAmount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["boostAmount"] = transformedBoostAmount
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandDiscoveryEngineControlBoostActionInterpolationBoostSpecControlPointsAttributeValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDiscoveryEngineControlBoostActionInterpolationBoostSpecControlPointsBoostAmount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
