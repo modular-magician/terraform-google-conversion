@@ -112,6 +112,12 @@ func GetBackupDRAutoProtectionPolicyBindingCaiObject(d tpgresource.TerraformReso
 
 func GetBackupDRAutoProtectionPolicyBindingApiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	descriptionProp, err := expandBackupDRAutoProtectionPolicyBindingDescription(d.Get("description"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("description"); !tpgresource.IsEmptyValue(reflect.ValueOf(descriptionProp)) && (ok || !reflect.DeepEqual(v, descriptionProp)) {
+		obj["description"] = descriptionProp
+	}
 	scopeProp, err := expandBackupDRAutoProtectionPolicyBindingScope(d.Get("scope"), d, config)
 	if err != nil {
 		return nil, err
@@ -120,6 +126,10 @@ func GetBackupDRAutoProtectionPolicyBindingApiObject(d tpgresource.TerraformReso
 	}
 
 	return obj, nil
+}
+
+func expandBackupDRAutoProtectionPolicyBindingDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandBackupDRAutoProtectionPolicyBindingScope(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
