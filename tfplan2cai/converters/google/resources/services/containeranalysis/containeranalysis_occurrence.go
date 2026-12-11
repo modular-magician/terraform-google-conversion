@@ -90,7 +90,7 @@ func ResourceConverterContainerAnalysisOccurrence() cai.ResourceConverter {
 }
 
 func GetContainerAnalysisOccurrenceCaiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) ([]cai.Asset, error) {
-	name, err := cai.AssetName(d, config, "//containeranalysis.googleapis.com/projects/{{project}}/occurrences/{{name}}")
+	name, err := cai.AssetName(d, config, "//containeranalysis.googleapis.com/projects/{{project}}/locations/{{location}}/occurrences/{{name}}")
 	if err != nil {
 		return []cai.Asset{}, err
 	}
