@@ -293,6 +293,9 @@ var ConverterMap = map[string]map[string]models.Cai2hclConverter{
 		"ComputeInstantSnapshot":       compute.NewComputeInstantSnapshotCai2hclConverter(provider),
 		"ComputeRegionInstantSnapshot": compute.NewComputeRegionInstantSnapshotCai2hclConverter(provider),
 	},
+	"compute.googleapis.com/InstantSnapshotGroup": {
+		"Default": compute.NewComputeInstantSnapshotGroupCai2hclConverter(provider),
+	},
 	"compute.googleapis.com/Interconnect": {
 		"Default": compute.NewComputeInterconnectCai2hclConverter(provider),
 	},

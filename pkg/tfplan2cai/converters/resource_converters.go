@@ -148,6 +148,7 @@ var ConverterMap = map[string]cai.Tfplan2caiConverter{
 	"google_compute_https_health_check":                      compute.ComputeHttpsHealthCheckTfplan2caiConverter(),
 	"google_compute_image":                                   compute.ComputeImageTfplan2caiConverter(),
 	"google_compute_instant_snapshot":                        compute.ComputeInstantSnapshotTfplan2caiConverter(),
+	"google_compute_instant_snapshot_group":                  compute.ComputeInstantSnapshotGroupTfplan2caiConverter(),
 	"google_compute_interconnect":                            compute.ComputeInterconnectTfplan2caiConverter(),
 	"google_compute_interconnect_attachment":                 compute.ComputeInterconnectAttachmentTfplan2caiConverter(),
 	"google_compute_managed_ssl_certificate":                 compute.ComputeManagedSslCertificateTfplan2caiConverter(),
