@@ -238,6 +238,12 @@ func GetCESAppApiObject(d tpgresource.TerraformResourceData, config *transport_t
 	} else if v, ok := d.GetOkExists("error_handling_settings"); !tpgresource.IsEmptyValue(reflect.ValueOf(errorHandlingSettingsProp)) && (ok || !reflect.DeepEqual(v, errorHandlingSettingsProp)) {
 		obj["errorHandlingSettings"] = errorHandlingSettingsProp
 	}
+	dashboardSettingsProp, err := expandCESAppDashboardSettings(d.Get("dashboard_settings"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("dashboard_settings"); !tpgresource.IsEmptyValue(reflect.ValueOf(dashboardSettingsProp)) && (ok || !reflect.DeepEqual(v, dashboardSettingsProp)) {
+		obj["dashboardSettings"] = dashboardSettingsProp
+	}
 
 	return obj, nil
 }
@@ -1999,5 +2005,31 @@ func expandCESAppErrorHandlingSettingsEndSessionConfig(v interface{}, d tpgresou
 }
 
 func expandCESAppErrorHandlingSettingsEndSessionConfigEscalateSession(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCESAppDashboardSettings(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDefaultDashboard, err := expandCESAppDashboardSettingsDefaultDashboard(original["default_dashboard"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDefaultDashboard); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["defaultDashboard"] = transformedDefaultDashboard
+	}
+
+	return transformed, nil
+}
+
+func expandCESAppDashboardSettingsDefaultDashboard(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
