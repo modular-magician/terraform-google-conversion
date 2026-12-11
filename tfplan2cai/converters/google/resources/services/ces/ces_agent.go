@@ -1031,6 +1031,13 @@ func expandCESAgentRemoteA2aAgentA2aConfigApiAuthentication(v interface{}, d tpg
 		transformed["serviceAccountAuthConfig"] = transformedServiceAccountAuthConfig
 	}
 
+	transformedServiceAgentIdTokenAuthConfig, err := expandCESAgentRemoteA2aAgentA2aConfigApiAuthenticationServiceAgentIdTokenAuthConfig(original["service_agent_id_token_auth_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["serviceAgentIdTokenAuthConfig"] = transformedServiceAgentIdTokenAuthConfig
+	}
+
 	return transformed, nil
 }
 
@@ -1213,6 +1220,24 @@ func expandCESAgentRemoteA2aAgentA2aConfigApiAuthenticationServiceAccountAuthCon
 
 func expandCESAgentRemoteA2aAgentA2aConfigApiAuthenticationServiceAccountAuthConfigServiceAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandCESAgentRemoteA2aAgentA2aConfigApiAuthenticationServiceAgentIdTokenAuthConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
 }
 
 func expandCESAgentRemoteA2aAgentA2aConfigContextId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
