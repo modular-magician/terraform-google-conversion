@@ -28,6 +28,9 @@ func TestAccCloudbuildv2Connection(t *testing.T) {
 			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionExample",
 		},
 		{
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGheApiKeyExample",
+		},
+		{
 			Name: "TestAccCloudbuildv2Connection_GheCompleteConnection",
 		},
 		{
