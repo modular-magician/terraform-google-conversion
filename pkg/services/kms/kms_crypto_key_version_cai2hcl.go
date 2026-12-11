@@ -138,6 +138,7 @@ func (c *KMSCryptoKeyVersionCai2hclConverter) convertResourceData(asset caiasset
 
 	hclData["state"] = flattenKMSCryptoKeyVersionState(res["state"], d, config)
 	hclData["external_protection_level_options"] = flattenKMSCryptoKeyVersionExternalProtectionLevelOptions(res["externalProtectionLevelOptions"], d, config)
+	hclData["trusted_wrapping_enabled"] = flattenKMSCryptoKeyVersionTrustedWrappingEnabled(res["trustedWrappingEnabled"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -163,6 +164,8 @@ func flattenKMSCryptoKeyVersionExternalProtectionLevelOptions(v interface{}, d *
 		flattenKMSCryptoKeyVersionExternalProtectionLevelOptionsExternalKeyUri(original["externalKeyUri"], d, config)
 	transformed["ekm_connection_key_path"] =
 		flattenKMSCryptoKeyVersionExternalProtectionLevelOptionsEkmConnectionKeyPath(original["ekmConnectionKeyPath"], d, config)
+	transformed["ekm_connection_backend_override"] =
+		flattenKMSCryptoKeyVersionExternalProtectionLevelOptionsEkmConnectionBackendOverride(original["ekmConnectionBackendOverride"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -186,5 +189,19 @@ func flattenKMSCryptoKeyVersionExternalProtectionLevelOptionsEkmConnectionKeyPat
 	if strVal, ok := v.(string); ok && strVal == "" {
 		return nil
 	}
+	return v
+}
+
+func flattenKMSCryptoKeyVersionExternalProtectionLevelOptionsEkmConnectionBackendOverride(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenKMSCryptoKeyVersionTrustedWrappingEnabled(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }

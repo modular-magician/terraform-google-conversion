@@ -130,6 +130,8 @@ func TestAccComputeRegionDisk(t *testing.T) {
 					"source_image_encryption_key",
 					"source_image_encryption_key.raw_key",
 					"source_image_encryption_key.rsa_encrypted_key",
+					"source_machine_image",
+					"source_machine_image_disk_device_name",
 					"source_machine_image_encryption_key",
 					"source_snapshot_encryption_key",
 					"timeouts",

@@ -48,6 +48,9 @@ func TestAccKMSCryptoKeyVersion(t *testing.T) {
 		{
 			Name: "TestAccKmsCryptoKeyVersion_externalProtectionLevelOptionsVpc",
 		},
+		{
+			Name: "TestAccKmsCryptoKeyVersion_trustedWrappingEnabled",
+		},
 	}
 
 	for _, tt := range tests {
