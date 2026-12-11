@@ -143,6 +143,7 @@ func (c *ManagedKafkaClusterCai2hclConverter) convertResourceData(asset caiasset
 	hclData["rebalance_config"] = flattenManagedKafkaClusterRebalanceConfig(res["rebalanceConfig"], d, config)
 	hclData["kafka_version"] = flattenManagedKafkaClusterKafkaVersion(res["kafkaVersion"], d, config)
 	hclData["tls_config"] = flattenManagedKafkaClusterTlsConfig(res["tlsConfig"], d, config)
+	hclData["update_options"] = flattenManagedKafkaClusterUpdateOptions(res["updateOptions"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -401,6 +402,35 @@ func flattenManagedKafkaClusterTlsConfigSslPrincipalMappingRules(v interface{}, 
 	}
 	if strVal, ok := v.(string); ok && strVal == "" {
 		return nil
+	}
+	return v
+}
+
+func flattenManagedKafkaClusterUpdateOptions(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		// The API returns an empty updateOptions object when allowBrokerDownscaleOnClusterUpscale
+		// is false (proto3 default). Only populate update_options in state if the user configured it,
+		// so omitting the block does not cause a diff and setting it to false does not permadiff.
+		if d == nil {
+			return nil
+		}
+		if existing, ok := d.Get("update_options").([]interface{}); !ok || len(existing) == 0 {
+			return nil
+		}
+	}
+	transformed := make(map[string]interface{})
+	transformed["allow_broker_downscale_on_cluster_upscale"] =
+		flattenManagedKafkaClusterUpdateOptionsAllowBrokerDownscaleOnClusterUpscale(original["allowBrokerDownscaleOnClusterUpscale"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenManagedKafkaClusterUpdateOptionsAllowBrokerDownscaleOnClusterUpscale(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return false
 	}
 	return v
 }
