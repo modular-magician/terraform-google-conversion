@@ -133,7 +133,7 @@ func (c *PubsubTopicCai2hclConverter) convertResourceData(asset caiasset.Asset, 
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"effective_labels": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"effective_labels": struct{}{}, "satisfies_pzs": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//pubsub.googleapis.com/projects/{{project}}/topics/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenPubsubTopicName(res["name"], d, config)
