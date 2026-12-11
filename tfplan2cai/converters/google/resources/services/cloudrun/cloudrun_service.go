@@ -2036,6 +2036,20 @@ func expandCloudRunServiceMetadata(v interface{}, d tpgresource.TerraformResourc
 		transformed["uid"] = transformedUid
 	}
 
+	transformedCreationTimestamp, err := expandCloudRunServiceMetadataCreationTimestamp(original["creation_timestamp"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCreationTimestamp); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["creationTimestamp"] = transformedCreationTimestamp
+	}
+
+	transformedDeletionTimestamp, err := expandCloudRunServiceMetadataDeletionTimestamp(original["deletion_timestamp"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDeletionTimestamp); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["deletionTimestamp"] = transformedDeletionTimestamp
+	}
+
 	transformedNamespace, err := expandCloudRunServiceMetadataNamespace(original["namespace"], d, config)
 	if err != nil {
 		return nil, err
@@ -2073,6 +2087,14 @@ func expandCloudRunServiceMetadataSelfLink(v interface{}, d tpgresource.Terrafor
 }
 
 func expandCloudRunServiceMetadataUid(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudRunServiceMetadataCreationTimestamp(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudRunServiceMetadataDeletionTimestamp(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
