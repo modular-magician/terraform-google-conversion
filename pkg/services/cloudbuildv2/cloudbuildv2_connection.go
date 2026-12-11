@@ -278,6 +278,12 @@ Please refer to the field 'effective_annotations' for all of the annotations pre
 							Required:    true,
 							Description: `Required. The URI of the GitHub Enterprise host this connection is for.`,
 						},
+						"api_key": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `API Key used for authentication of webhook events.`,
+							Sensitive:   true,
+						},
 						"app_id": {
 							Type:        schema.TypeInt,
 							Optional:    true,
