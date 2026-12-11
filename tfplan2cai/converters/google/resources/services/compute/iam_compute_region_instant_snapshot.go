@@ -35,6 +35,8 @@ var (
 	_ = schema.Noop
 )
 
+const ComputeRegionInstantSnapshotApiVersion = "2026-11-01"
+
 // NewComputeRegionInstantSnapshotIamMemberResource returns the google_compute_region_instant_snapshot_iam_member
 // managed resource. It is shared by the managed resource registration and the
 // list resource, so both stay in sync.
@@ -186,12 +188,13 @@ func (u *ComputeRegionInstantSnapshotIamUpdater) GetResourceIamPolicy() (*cloudr
 	}
 
 	policy, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    u.Config,
-		Method:    "GET",
-		Project:   project,
-		RawURL:    url,
-		UserAgent: userAgent,
-		Body:      obj,
+		Config:     u.Config,
+		Method:     "GET",
+		Project:    project,
+		RawURL:     url,
+		UserAgent:  userAgent,
+		Body:       obj,
+		ApiVersion: ComputeRegionInstantSnapshotApiVersion,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("Error retrieving IAM policy for %s: %w", u.DescribeResource(), err)
@@ -230,13 +233,14 @@ func (u *ComputeRegionInstantSnapshotIamUpdater) SetResourceIamPolicy(policy *cl
 	}
 
 	_, err = transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    u.Config,
-		Method:    "POST",
-		Project:   project,
-		RawURL:    url,
-		UserAgent: userAgent,
-		Body:      obj,
-		Timeout:   u.d.Timeout(schema.TimeoutCreate),
+		Config:     u.Config,
+		Method:     "POST",
+		Project:    project,
+		RawURL:     url,
+		UserAgent:  userAgent,
+		Body:       obj,
+		Timeout:    u.d.Timeout(schema.TimeoutCreate),
+		ApiVersion: ComputeRegionInstantSnapshotApiVersion,
 	})
 	if err != nil {
 		return fmt.Errorf("Error setting IAM policy for %s: %w", u.DescribeResource(), err)
@@ -246,7 +250,7 @@ func (u *ComputeRegionInstantSnapshotIamUpdater) SetResourceIamPolicy(policy *cl
 }
 
 func (u *ComputeRegionInstantSnapshotIamUpdater) qualifyRegionInstantSnapshotUrl(methodIdentifier string) (string, error) {
-	urlTemplate := fmt.Sprintf(transport_tpg.BaseUrl(Product, u.Config)+"%s/%s", fmt.Sprintf("projects/%s/regions/%s/instantSnapshots/%s", u.project, u.region, u.name), methodIdentifier)
+	urlTemplate := fmt.Sprintf(transport_tpg.VersionedUrl(Product, u.Config)+"%s/%s", fmt.Sprintf("projects/%s/regions/%s/instantSnapshots/%s", u.project, u.region, u.name), methodIdentifier)
 	url, err := tpgresource.ReplaceVars(u.d, u.Config, urlTemplate)
 	if err != nil {
 		return "", err
