@@ -35,6 +35,8 @@ var (
 	_ = schema.Noop
 )
 
+const ComputeFirewallPolicyApiVersion = "2026-11-01"
+
 // NewComputeFirewallPolicyIamMemberResource returns the google_compute_firewall_policy_iam_member
 // managed resource. It is shared by the managed resource registration and the
 // list resource, so both stay in sync.
@@ -130,11 +132,12 @@ func (u *ComputeFirewallPolicyIamUpdater) GetResourceIamPolicy() (*cloudresource
 	}
 
 	policy, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    u.Config,
-		Method:    "GET",
-		RawURL:    url,
-		UserAgent: userAgent,
-		Body:      obj,
+		Config:     u.Config,
+		Method:     "GET",
+		RawURL:     url,
+		UserAgent:  userAgent,
+		Body:       obj,
+		ApiVersion: ComputeFirewallPolicyApiVersion,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("Error retrieving IAM policy for %s: %w", u.DescribeResource(), err)
@@ -169,12 +172,13 @@ func (u *ComputeFirewallPolicyIamUpdater) SetResourceIamPolicy(policy *cloudreso
 	}
 
 	_, err = transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    u.Config,
-		Method:    "POST",
-		RawURL:    url,
-		UserAgent: userAgent,
-		Body:      obj,
-		Timeout:   u.d.Timeout(schema.TimeoutCreate),
+		Config:     u.Config,
+		Method:     "POST",
+		RawURL:     url,
+		UserAgent:  userAgent,
+		Body:       obj,
+		Timeout:    u.d.Timeout(schema.TimeoutCreate),
+		ApiVersion: ComputeFirewallPolicyApiVersion,
 	})
 	if err != nil {
 		return fmt.Errorf("Error setting IAM policy for %s: %w", u.DescribeResource(), err)
@@ -184,7 +188,7 @@ func (u *ComputeFirewallPolicyIamUpdater) SetResourceIamPolicy(policy *cloudreso
 }
 
 func (u *ComputeFirewallPolicyIamUpdater) qualifyFirewallPolicyUrl(methodIdentifier string) (string, error) {
-	urlTemplate := fmt.Sprintf(transport_tpg.BaseUrl(Product, u.Config)+"%s/%s", fmt.Sprintf("locations/global/firewallPolicies/%s", u.name), methodIdentifier)
+	urlTemplate := fmt.Sprintf(transport_tpg.VersionedUrl(Product, u.Config)+"%s/%s", fmt.Sprintf("locations/global/firewallPolicies/%s", u.name), methodIdentifier)
 	url, err := tpgresource.ReplaceVars(u.d, u.Config, urlTemplate)
 	if err != nil {
 		return "", err
