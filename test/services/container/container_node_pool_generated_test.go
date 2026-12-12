@@ -40,6 +40,9 @@ func TestAccContainerNodePool(t *testing.T) {
 			Name: "TestAccContainerNodePool_basic",
 		},
 		{
+			Name: "TestAccContainerNodePool_deletedOutsideTerraform",
+		},
+		{
 			Name: "TestAccContainerNodePool_resourceManagerTags",
 		},
 		{
