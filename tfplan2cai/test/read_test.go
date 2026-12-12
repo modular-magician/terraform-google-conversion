@@ -13,6 +13,7 @@ import (
 )
 
 func TestReadPlannedAssetsCoverage(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 	}{
@@ -263,6 +264,7 @@ func TestReadPlannedAssetsCoverage(t *testing.T) {
 }
 
 func TestReadPlannedAssetsCoverage_WithoutDefaultProject(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 	}{
