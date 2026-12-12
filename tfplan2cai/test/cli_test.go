@@ -2,7 +2,6 @@ package test
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"testing"
@@ -44,7 +43,7 @@ func TestCLI(t *testing.T) {
 				// Create a temporary directory for running terraform.
 				dir, err := os.MkdirTemp(tmpDir, "terraform")
 				if err != nil {
-					log.Fatal(err)
+					t.Fatal(err)
 				}
 				defer os.RemoveAll(dir)
 
