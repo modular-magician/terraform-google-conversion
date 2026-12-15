@@ -150,7 +150,7 @@ func GetDataFusionInstanceCaiObject(d tpgresource.TerraformResourceData, config 
 	enableRbacProp, err := expandDataFusionInstanceEnableRbac(d.Get("enable_rbac"), d, config)
 	if err != nil {
 		return nil, err
-	} else if v, ok := d.GetOkExists("enable_rbac"); !tpgresource.IsEmptyValue(reflect.ValueOf(enableRbacProp)) && (ok || !reflect.DeepEqual(v, enableRbacProp)) {
+	} else if v, ok := d.GetOkExists("enable_rbac"); ok || (v != nil && !reflect.DeepEqual(v, enableRbacProp)) {
 		obj["enableRbac"] = enableRbacProp
 	}
 	optionsProp, err := expandDataFusionInstanceOptions(d.Get("options"), d, config)
