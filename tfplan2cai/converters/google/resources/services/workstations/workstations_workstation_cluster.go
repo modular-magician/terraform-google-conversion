@@ -142,6 +142,12 @@ func GetWorkstationsWorkstationClusterApiObject(d tpgresource.TerraformResourceD
 	} else if v, ok := d.GetOkExists("workstation_launch_url"); !tpgresource.IsEmptyValue(reflect.ValueOf(workstationLaunchUrlProp)) && (ok || !reflect.DeepEqual(v, workstationLaunchUrlProp)) {
 		obj["workstationLaunchUrl"] = workstationLaunchUrlProp
 	}
+	consoleBaseUrlProp, err := expandWorkstationsWorkstationClusterConsoleBaseUrl(d.Get("console_base_url"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("console_base_url"); !tpgresource.IsEmptyValue(reflect.ValueOf(consoleBaseUrlProp)) && (ok || !reflect.DeepEqual(v, consoleBaseUrlProp)) {
+		obj["consoleBaseUrl"] = consoleBaseUrlProp
+	}
 	etagProp, err := expandWorkstationsWorkstationClusterEtag(d.Get("etag"), d, config)
 	if err != nil {
 		return nil, err
@@ -199,6 +205,10 @@ func expandWorkstationsWorkstationClusterWorkstationAuthorizationUrl(v interface
 }
 
 func expandWorkstationsWorkstationClusterWorkstationLaunchUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationClusterConsoleBaseUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
