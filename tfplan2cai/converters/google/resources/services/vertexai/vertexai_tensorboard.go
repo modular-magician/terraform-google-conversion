@@ -130,6 +130,12 @@ func GetVertexAITensorboardApiObject(d tpgresource.TerraformResourceData, config
 	} else if v, ok := d.GetOkExists("encryption_spec"); !tpgresource.IsEmptyValue(reflect.ValueOf(encryptionSpecProp)) && (ok || !reflect.DeepEqual(v, encryptionSpecProp)) {
 		obj["encryptionSpec"] = encryptionSpecProp
 	}
+	isDefaultProp, err := expandVertexAITensorboardIsDefault(d.Get("is_default"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("is_default"); ok || (v != nil && !reflect.DeepEqual(v, isDefaultProp)) {
+		obj["isDefault"] = isDefaultProp
+	}
 	effectiveLabelsProp, err := expandVertexAITensorboardEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -171,6 +177,10 @@ func expandVertexAITensorboardEncryptionSpec(v interface{}, d tpgresource.Terraf
 }
 
 func expandVertexAITensorboardEncryptionSpecKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAITensorboardIsDefault(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
