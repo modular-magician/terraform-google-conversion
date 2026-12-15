@@ -353,6 +353,13 @@ func expandPubsubTopicIngestionDataSourceSettingsAwsKinesis(v interface{}, d tpg
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
 
+	transformedState, err := expandPubsubTopicIngestionDataSourceSettingsAwsKinesisState(original["state"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedState); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["state"] = transformedState
+	}
+
 	transformedStreamArn, err := expandPubsubTopicIngestionDataSourceSettingsAwsKinesisStreamArn(original["stream_arn"], d, config)
 	if err != nil {
 		return nil, err
@@ -384,6 +391,10 @@ func expandPubsubTopicIngestionDataSourceSettingsAwsKinesis(v interface{}, d tpg
 	return transformed, nil
 }
 
+func expandPubsubTopicIngestionDataSourceSettingsAwsKinesisState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandPubsubTopicIngestionDataSourceSettingsAwsKinesisStreamArn(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -411,6 +422,13 @@ func expandPubsubTopicIngestionDataSourceSettingsCloudStorage(v interface{}, d t
 	raw := l[0]
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
+
+	transformedState, err := expandPubsubTopicIngestionDataSourceSettingsCloudStorageState(original["state"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedState); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["state"] = transformedState
+	}
 
 	transformedBucket, err := expandPubsubTopicIngestionDataSourceSettingsCloudStorageBucket(original["bucket"], d, config)
 	if err != nil {
@@ -455,6 +473,10 @@ func expandPubsubTopicIngestionDataSourceSettingsCloudStorage(v interface{}, d t
 	}
 
 	return transformed, nil
+}
+
+func expandPubsubTopicIngestionDataSourceSettingsCloudStorageState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandPubsubTopicIngestionDataSourceSettingsCloudStorageBucket(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -569,6 +591,13 @@ func expandPubsubTopicIngestionDataSourceSettingsAzureEventHubs(v interface{}, d
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
 
+	transformedState, err := expandPubsubTopicIngestionDataSourceSettingsAzureEventHubsState(original["state"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedState); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["state"] = transformedState
+	}
+
 	transformedResourceGroup, err := expandPubsubTopicIngestionDataSourceSettingsAzureEventHubsResourceGroup(original["resource_group"], d, config)
 	if err != nil {
 		return nil, err
@@ -621,6 +650,10 @@ func expandPubsubTopicIngestionDataSourceSettingsAzureEventHubs(v interface{}, d
 	return transformed, nil
 }
 
+func expandPubsubTopicIngestionDataSourceSettingsAzureEventHubsState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandPubsubTopicIngestionDataSourceSettingsAzureEventHubsResourceGroup(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -661,6 +694,13 @@ func expandPubsubTopicIngestionDataSourceSettingsAwsMsk(v interface{}, d tpgreso
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
 
+	transformedState, err := expandPubsubTopicIngestionDataSourceSettingsAwsMskState(original["state"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedState); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["state"] = transformedState
+	}
+
 	transformedClusterArn, err := expandPubsubTopicIngestionDataSourceSettingsAwsMskClusterArn(original["cluster_arn"], d, config)
 	if err != nil {
 		return nil, err
@@ -692,6 +732,10 @@ func expandPubsubTopicIngestionDataSourceSettingsAwsMsk(v interface{}, d tpgreso
 	return transformed, nil
 }
 
+func expandPubsubTopicIngestionDataSourceSettingsAwsMskState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandPubsubTopicIngestionDataSourceSettingsAwsMskClusterArn(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -719,6 +763,13 @@ func expandPubsubTopicIngestionDataSourceSettingsConfluentCloud(v interface{}, d
 	raw := l[0]
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
+
+	transformedState, err := expandPubsubTopicIngestionDataSourceSettingsConfluentCloudState(original["state"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedState); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["state"] = transformedState
+	}
 
 	transformedBootstrapServer, err := expandPubsubTopicIngestionDataSourceSettingsConfluentCloudBootstrapServer(original["bootstrap_server"], d, config)
 	if err != nil {
@@ -756,6 +807,10 @@ func expandPubsubTopicIngestionDataSourceSettingsConfluentCloud(v interface{}, d
 	}
 
 	return transformed, nil
+}
+
+func expandPubsubTopicIngestionDataSourceSettingsConfluentCloudState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandPubsubTopicIngestionDataSourceSettingsConfluentCloudBootstrapServer(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
