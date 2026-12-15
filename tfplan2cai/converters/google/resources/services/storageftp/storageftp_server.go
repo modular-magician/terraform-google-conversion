@@ -162,6 +162,12 @@ func GetStorageFtpServerApiObject(d tpgresource.TerraformResourceData, config *t
 	} else if v, ok := d.GetOkExists("external_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(externalConfigProp)) && (ok || !reflect.DeepEqual(v, externalConfigProp)) {
 		obj["externalConfig"] = externalConfigProp
 	}
+	loggingConfigProp, err := expandStorageFtpServerLoggingConfig(d.Get("logging_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("logging_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(loggingConfigProp)) && (ok || !reflect.DeepEqual(v, loggingConfigProp)) {
+		obj["loggingConfig"] = loggingConfigProp
+	}
 	effectiveLabelsProp, err := expandStorageFtpServerEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -326,6 +332,48 @@ func expandStorageFtpServerExternalConfigAllowedCidrBlocks(v interface{}, d tpgr
 }
 
 func expandStorageFtpServerExternalConfigIpAddress(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageFtpServerLoggingConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEnabled, err := expandStorageFtpServerLoggingConfigEnabled(original["enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enabled"] = transformedEnabled
+	}
+
+	transformedVerbosity, err := expandStorageFtpServerLoggingConfigVerbosity(original["verbosity"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedVerbosity); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["verbosity"] = transformedVerbosity
+	}
+
+	return transformed, nil
+}
+
+func expandStorageFtpServerLoggingConfigEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageFtpServerLoggingConfigVerbosity(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
