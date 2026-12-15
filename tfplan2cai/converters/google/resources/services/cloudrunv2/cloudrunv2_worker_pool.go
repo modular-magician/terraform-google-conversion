@@ -291,8 +291,15 @@ func expandCloudRunV2WorkerPoolScaling(v interface{}, d tpgresource.TerraformRes
 	transformedManualInstanceCount, err := expandCloudRunV2WorkerPoolScalingManualInstanceCount(original["manual_instance_count"], d, config)
 	if err != nil {
 		return nil, err
-	} else {
+	} else if val := reflect.ValueOf(transformedManualInstanceCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["manualInstanceCount"] = transformedManualInstanceCount
+	}
+
+	transformedCpuScaling, err := expandCloudRunV2WorkerPoolScalingCpuScaling(original["cpu_scaling"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCpuScaling); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cpuScaling"] = transformedCpuScaling
 	}
 
 	return transformed, nil
@@ -310,8 +317,53 @@ func expandCloudRunV2WorkerPoolScalingMaxInstanceCount(v interface{}, d tpgresou
 	return v, nil
 }
 
+// expandCloudRunV2WorkerPoolScalingManualInstanceCount preserves sending `manualInstanceCount: 0`
+// for manual scaling while omitting `manualInstanceCount` when automatic scaling is configured.
 func expandCloudRunV2WorkerPoolScalingManualInstanceCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	return v, nil
+	val, ok := v.(int)
+	if !ok {
+		return nil, nil
+	}
+	if val != 0 {
+		return val, nil
+	}
+	if d.Get("scaling.0.scaling_mode") == "AUTOMATIC" {
+		return nil, nil
+	}
+	if min, ok := d.Get("scaling.0.min_instance_count").(int); ok && min != 0 {
+		return nil, nil
+	}
+	if max, ok := d.Get("scaling.0.max_instance_count").(int); ok && max != 0 {
+		return nil, nil
+	}
+	if cpu, ok := d.Get("scaling.0.cpu_scaling").([]interface{}); ok && len(cpu) > 0 {
+		return nil, nil
+	}
+	zero := int64(0)
+	return &zero, nil
+}
+
+// expandCloudRunV2WorkerPoolScalingCpuScaling preserves an explicitly configured empty
+// `cpu_scaling {}` block as `"cpuScaling": {}` while omitting `"cpuScaling"` completely when
+// the block is not configured.
+func expandCloudRunV2WorkerPoolScalingCpuScaling(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	transformed := make(map[string]interface{})
+	if l[0] != nil {
+		original := l[0].(map[string]interface{})
+		if cpuUtil, ok := original["cpu_utilization"].(float64); ok && cpuUtil != 0 {
+			transformed["cpuUtilization"] = cpuUtil
+		}
+	}
+
+	return &transformed, nil
 }
 
 func expandCloudRunV2WorkerPoolTemplate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
