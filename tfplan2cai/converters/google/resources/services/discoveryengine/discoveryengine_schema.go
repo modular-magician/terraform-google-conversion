@@ -118,10 +118,28 @@ func GetDiscoveryEngineSchemaApiObject(d tpgresource.TerraformResourceData, conf
 	} else if v, ok := d.GetOkExists("json_schema"); !tpgresource.IsEmptyValue(reflect.ValueOf(jsonSchemaProp)) && (ok || !reflect.DeepEqual(v, jsonSchemaProp)) {
 		obj["jsonSchema"] = jsonSchemaProp
 	}
+	structSchemaProp, err := expandDiscoveryEngineSchemaStructSchema(d.Get("struct_schema"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("struct_schema"); !tpgresource.IsEmptyValue(reflect.ValueOf(structSchemaProp)) && (ok || !reflect.DeepEqual(v, structSchemaProp)) {
+		obj["structSchema"] = structSchemaProp
+	}
 
 	return obj, nil
 }
 
 func expandDiscoveryEngineSchemaJsonSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandDiscoveryEngineSchemaStructSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	b := []byte(v.(string))
+	if len(b) == 0 {
+		return nil, nil
+	}
+	var j interface{}
+	if err := json.Unmarshal(b, &j); err != nil {
+		return nil, err
+	}
+	return j, nil
 }
