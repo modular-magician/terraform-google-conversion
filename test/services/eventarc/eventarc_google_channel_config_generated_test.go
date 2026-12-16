@@ -31,6 +31,9 @@ func TestAccEventarcGoogleChannelConfig(t *testing.T) {
 			Name: "TestAccEventarcGoogleChannelConfig/cryptoKeyUpdate",
 		},
 		{
+			Name: "TestAccEventarcGoogleChannelConfig/labelsUpdate",
+		},
+		{
 			Name: "TestAccEventarcGoogleChannelConfig/longForm",
 		},
 		{
