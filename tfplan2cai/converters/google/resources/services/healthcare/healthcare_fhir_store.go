@@ -475,6 +475,13 @@ func expandHealthcareFhirStoreStreamConfigs(v interface{}, d tpgresource.Terrafo
 			transformed["bigqueryDestination"] = transformedBigqueryDestination
 		}
 
+		transformedDeidentifiedStoreDestination, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestination(original["deidentified_store_destination"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDeidentifiedStoreDestination); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["deidentifiedStoreDestination"] = transformedDeidentifiedStoreDestination
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -595,6 +602,139 @@ func expandHealthcareFhirStoreStreamConfigsBigqueryDestinationSchemaConfigLastUp
 }
 
 func expandHealthcareFhirStoreStreamConfigsBigqueryDestinationSchemaConfigLastUpdatedPartitionConfigExpirationMs(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestination(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedStore, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationStore(original["store"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStore); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["store"] = transformedStore
+	}
+
+	transformedConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfig(original["config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["config"] = transformedConfig
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationStore(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedFhir, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhir(original["fhir"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["fhir"] = transformedFhir
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhir(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDefaultKeepExtensions, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirDefaultKeepExtensions(original["default_keep_extensions"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["defaultKeepExtensions"] = transformedDefaultKeepExtensions
+	}
+
+	transformedFieldMetadataList, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataList(original["field_metadata_list"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFieldMetadataList); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["fieldMetadataList"] = transformedFieldMetadataList
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirDefaultKeepExtensions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataList(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedPaths, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListPaths(original["paths"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPaths); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["paths"] = transformedPaths
+		}
+
+		transformedAction, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListAction(original["action"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAction); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["action"] = transformedAction
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListPaths(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListAction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
