@@ -138,7 +138,7 @@ func (c *SpannerInstanceCai2hclConverter) convertResourceData(asset caiasset.Ass
 		return nil, err
 	}
 
-	outputFields := map[string]struct{}{"effective_labels": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "effective_labels": struct{}{}, "replica_compute_capacity": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//spanner.googleapis.com/projects/{{project}}/instances/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenSpannerInstanceName(res["name"], d, config)
@@ -151,6 +151,8 @@ func (c *SpannerInstanceCai2hclConverter) convertResourceData(asset caiasset.Ass
 	hclData["edition"] = flattenSpannerInstanceEdition(res["edition"], d, config)
 	hclData["instance_type"] = flattenSpannerInstanceInstanceType(res["instanceType"], d, config)
 	hclData["default_backup_schedule_type"] = flattenSpannerInstanceDefaultBackupScheduleType(res["defaultBackupScheduleType"], d, config)
+	hclData["free_instance_metadata"] = flattenSpannerInstanceFreeInstanceMetadata(res["freeInstanceMetadata"], d, config)
+	hclData["tags"] = flattenSpannerInstanceTags(res["tags"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -610,6 +612,28 @@ func flattenSpannerInstanceInstanceType(v interface{}, d *schema.ResourceData, c
 }
 
 func flattenSpannerInstanceDefaultBackupScheduleType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenSpannerInstanceFreeInstanceMetadata(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["expire_behavior"] =
+		flattenSpannerInstanceFreeInstanceMetadataExpireBehavior(original["expireBehavior"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenSpannerInstanceFreeInstanceMetadataExpireBehavior(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenSpannerInstanceTags(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
