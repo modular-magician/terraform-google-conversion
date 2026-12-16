@@ -112,6 +112,18 @@ func GetDiscoveryEngineWidgetConfigCaiObject(d tpgresource.TerraformResourceData
 
 func GetDiscoveryEngineWidgetConfigApiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	displayNameProp, err := expandDiscoveryEngineWidgetConfigDisplayName(d.Get("display_name"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("display_name"); !tpgresource.IsEmptyValue(reflect.ValueOf(displayNameProp)) && (ok || !reflect.DeepEqual(v, displayNameProp)) {
+		obj["displayName"] = displayNameProp
+	}
+	enableResultScoreProp, err := expandDiscoveryEngineWidgetConfigEnableResultScore(d.Get("enable_result_score"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("enable_result_score"); ok || (v != nil && !reflect.DeepEqual(v, enableResultScoreProp)) {
+		obj["enableResultScore"] = enableResultScoreProp
+	}
 	accessSettingsProp, err := expandDiscoveryEngineWidgetConfigAccessSettings(d.Get("access_settings"), d, config)
 	if err != nil {
 		return nil, err
@@ -138,6 +150,14 @@ func GetDiscoveryEngineWidgetConfigApiObject(d tpgresource.TerraformResourceData
 	}
 
 	return obj, nil
+}
+
+func expandDiscoveryEngineWidgetConfigDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDiscoveryEngineWidgetConfigEnableResultScore(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandDiscoveryEngineWidgetConfigAccessSettings(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
