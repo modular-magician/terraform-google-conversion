@@ -136,6 +136,24 @@ func GetVertexAIDatasetApiObject(d tpgresource.TerraformResourceData, config *tr
 	} else if v, ok := d.GetOkExists("metadata_schema_uri"); !tpgresource.IsEmptyValue(reflect.ValueOf(metadataSchemaUriProp)) && (ok || !reflect.DeepEqual(v, metadataSchemaUriProp)) {
 		obj["metadataSchemaUri"] = metadataSchemaUriProp
 	}
+	metadataProp, err := expandVertexAIDatasetMetadata(d.Get("metadata"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("metadata"); !tpgresource.IsEmptyValue(reflect.ValueOf(metadataProp)) && (ok || !reflect.DeepEqual(v, metadataProp)) {
+		obj["metadata"] = metadataProp
+	}
+	modelReferenceProp, err := expandVertexAIDatasetModelReference(d.Get("model_reference"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("model_reference"); !tpgresource.IsEmptyValue(reflect.ValueOf(modelReferenceProp)) && (ok || !reflect.DeepEqual(v, modelReferenceProp)) {
+		obj["modelReference"] = modelReferenceProp
+	}
+	savedQueriesProp, err := expandVertexAIDatasetSavedQueries(d.Get("saved_queries"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("saved_queries"); !tpgresource.IsEmptyValue(reflect.ValueOf(savedQueriesProp)) && (ok || !reflect.DeepEqual(v, savedQueriesProp)) {
+		obj["savedQueries"] = savedQueriesProp
+	}
 	effectiveLabelsProp, err := expandVertexAIDatasetEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -181,6 +199,158 @@ func expandVertexAIDatasetEncryptionSpecKmsKeyName(v interface{}, d tpgresource.
 }
 
 func expandVertexAIDatasetMetadataSchemaUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	b := []byte(v.(string))
+	if len(b) == 0 {
+		return nil, nil
+	}
+	var j interface{}
+	if err := json.Unmarshal(b, &j); err != nil {
+		return nil, err
+	}
+	return j, nil
+}
+
+func expandVertexAIDatasetModelReference(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueries(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedName, err := expandVertexAIDatasetSavedQueriesName(original["name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["name"] = transformedName
+		}
+
+		transformedDisplayName, err := expandVertexAIDatasetSavedQueriesDisplayName(original["display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["displayName"] = transformedDisplayName
+		}
+
+		transformedMetadata, err := expandVertexAIDatasetSavedQueriesMetadata(original["metadata"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedMetadata); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["metadata"] = transformedMetadata
+		}
+
+		transformedCreateTime, err := expandVertexAIDatasetSavedQueriesCreateTime(original["create_time"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedCreateTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["createTime"] = transformedCreateTime
+		}
+
+		transformedUpdateTime, err := expandVertexAIDatasetSavedQueriesUpdateTime(original["update_time"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedUpdateTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["updateTime"] = transformedUpdateTime
+		}
+
+		transformedAnnotationFilter, err := expandVertexAIDatasetSavedQueriesAnnotationFilter(original["annotation_filter"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAnnotationFilter); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["annotationFilter"] = transformedAnnotationFilter
+		}
+
+		transformedProblemType, err := expandVertexAIDatasetSavedQueriesProblemType(original["problem_type"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedProblemType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["problemType"] = transformedProblemType
+		}
+
+		transformedAnnotationSpecCount, err := expandVertexAIDatasetSavedQueriesAnnotationSpecCount(original["annotation_spec_count"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAnnotationSpecCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["annotationSpecCount"] = transformedAnnotationSpecCount
+		}
+
+		transformedEtag, err := expandVertexAIDatasetSavedQueriesEtag(original["etag"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedEtag); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["etag"] = transformedEtag
+		}
+
+		transformedSupportAutomlTraining, err := expandVertexAIDatasetSavedQueriesSupportAutomlTraining(original["support_automl_training"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSupportAutomlTraining); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["supportAutomlTraining"] = transformedSupportAutomlTraining
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandVertexAIDatasetSavedQueriesName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueriesDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueriesMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	b := []byte(v.(string))
+	if len(b) == 0 {
+		return nil, nil
+	}
+	var j interface{}
+	if err := json.Unmarshal(b, &j); err != nil {
+		return nil, err
+	}
+	return j, nil
+}
+
+func expandVertexAIDatasetSavedQueriesCreateTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueriesUpdateTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueriesAnnotationFilter(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueriesProblemType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueriesAnnotationSpecCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueriesEtag(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDatasetSavedQueriesSupportAutomlTraining(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
