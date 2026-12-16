@@ -40,6 +40,12 @@ func TestAccAlloydbCluster(t *testing.T) {
 			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterBasicTestExample",
 		},
 		{
+			Name: "TestAccAlloydbCluster_alloydbClusterTagsExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterMaintenanceUpdateExample",
+		},
+		{
 			Name: "TestAccAlloydbCluster_update",
 		},
 		{
@@ -95,9 +101,6 @@ func TestAccAlloydbCluster(t *testing.T) {
 		},
 		{
 			Name: "TestAccAlloydbCluster_withNetworkConfigAndAllocatedIPRange",
-		},
-		{
-			Name: "TestAccAlloydbCluster_withMaintenanceWindows",
 		},
 		{
 			Name: "TestAccAlloydbCluster_withMaintenanceWindowsMissingFields",
@@ -223,6 +226,7 @@ func TestAccAlloydbCluster(t *testing.T) {
 					"restore_backupdr_pitr_source",
 					"restore_continuous_backup_source",
 					"skip_await_major_version_upgrade",
+					"tags",
 					"timeouts",
 					"update_time",
 				},
