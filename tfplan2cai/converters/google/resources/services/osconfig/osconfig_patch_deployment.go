@@ -170,22 +170,6 @@ func resourceOSConfigPatchDeploymentEncoder(d tpgresource.TerraformResourceData,
 		}
 	}
 
-	if obj["patchConfig"] != nil {
-		patchConfig := obj["patchConfig"].(map[string]interface{})
-		if patchConfig["goo"] != nil {
-			goo := patchConfig["goo"].(map[string]interface{})
-
-			if goo["enabled"] == true {
-				delete(goo, "enabled")
-				patchConfig["goo"] = goo
-			} else {
-				delete(patchConfig, "goo")
-			}
-
-			obj["patchConfig"] = patchConfig
-		}
-	}
-
 	return obj, nil
 }
 
@@ -345,7 +329,7 @@ func expandOSConfigPatchDeploymentPatchConfig(v interface{}, d tpgresource.Terra
 	transformedGoo, err := expandOSConfigPatchDeploymentPatchConfigGoo(original["goo"], d, config)
 	if err != nil {
 		return nil, err
-	} else if val := reflect.ValueOf(transformedGoo); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+	} else {
 		transformed["goo"] = transformedGoo
 	}
 
@@ -445,8 +429,13 @@ func expandOSConfigPatchDeploymentPatchConfigYum(v interface{}, d tpgresource.Te
 		return nil, nil
 	}
 	l := v.([]interface{})
-	if len(l) == 0 || l[0] == nil {
+	if len(l) == 0 {
 		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
 	}
 	raw := l[0]
 	original := raw.(map[string]interface{})
@@ -509,20 +498,10 @@ func expandOSConfigPatchDeploymentPatchConfigGoo(v interface{}, d tpgresource.Te
 	}
 	raw := l[0]
 	original := raw.(map[string]interface{})
-	transformed := make(map[string]interface{})
-
-	transformedEnabled, err := expandOSConfigPatchDeploymentPatchConfigGooEnabled(original["enabled"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedEnabled); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["enabled"] = transformedEnabled
+	if isEnabled, ok := original["enabled"]; ok && !isEnabled.(bool) {
+		return nil, nil
 	}
-
-	return transformed, nil
-}
-
-func expandOSConfigPatchDeploymentPatchConfigGooEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	return v, nil
+	return make(map[string]interface{}), nil
 }
 
 func expandOSConfigPatchDeploymentPatchConfigZypper(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
