@@ -38,6 +38,9 @@ func TestAccAlloydbInstance(t *testing.T) {
 			Name: "TestAccAlloydbInstance_alloydbInstancePscTestExample",
 		},
 		{
+			Name: "TestAccAlloydbInstance_alloydbInstanceConnectivityTestExample",
+		},
+		{
 			Name: "TestAccAlloydbInstance_update",
 		},
 		{
