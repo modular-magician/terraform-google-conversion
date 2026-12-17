@@ -49,6 +49,9 @@ func TestAccBigQueryDataset(t *testing.T) {
 			Name: "TestAccBigQueryDataset_bigqueryDatasetResourceTagsExample",
 		},
 		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetLinkedDatasetExample",
+		},
+		{
 			Name: "TestAccBigQueryDataset_basic",
 		},
 		{
@@ -132,9 +135,11 @@ func TestAccBigQueryDataset(t *testing.T) {
 					"deletion_protection",
 					"depends_on",
 					"dynamic",
+					"failover_reservation_id",
 					"for_each",
 					"lifecycle",
 					"provider",
+					"replicas",
 					"replicas.replica_options",
 					"timeouts",
 				},
