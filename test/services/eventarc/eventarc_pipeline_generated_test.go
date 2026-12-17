@@ -43,6 +43,9 @@ func TestAccEventarcPipeline(t *testing.T) {
 			Name: "TestAccEventarcPipeline_eventarcPipelineWithCmekAndAvroFormatExample",
 		},
 		{
+			Name: "TestAccEventarcMessageBus/Pipeline_withMessageBusDestinationExample",
+		},
+		{
 			Name: "TestAccEventarcPipeline_update",
 		},
 	}
