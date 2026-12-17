@@ -28,6 +28,9 @@ func TestAccDataprocAutoscalingPolicy(t *testing.T) {
 			Name: "TestAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicyBasicExample",
 		},
 		{
+			Name: "TestAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneExample",
+		},
+		{
 			Name: "TestAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicyExample",
 		},
 	}
