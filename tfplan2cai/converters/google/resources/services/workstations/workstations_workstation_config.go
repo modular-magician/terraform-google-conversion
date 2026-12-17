@@ -960,6 +960,20 @@ func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHd(v interface{}
 		transformed["archiveTimeout"] = transformedArchiveTimeout
 	}
 
+	transformedProvisionedIops, err := expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdProvisionedIops(original["provisioned_iops"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProvisionedIops); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["provisionedIops"] = transformedProvisionedIops
+	}
+
+	transformedProvisionedThroughput, err := expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdProvisionedThroughput(original["provisioned_throughput"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProvisionedThroughput); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["provisionedThroughput"] = transformedProvisionedThroughput
+	}
+
 	return transformed, nil
 }
 
@@ -976,6 +990,14 @@ func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdReclaimPolicy(
 }
 
 func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdArchiveTimeout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdProvisionedIops(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdProvisionedThroughput(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
