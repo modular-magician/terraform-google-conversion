@@ -225,12 +225,54 @@ This is required for 'recurrence_type', 'HOURLY' and is not applicable otherwise
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
+						"boot_disk_only": {
+							Type:          schema.TypeBool,
+							Optional:      true,
+							Description:   `If true, only the boot disk will be backed up.`,
+							ConflictsWith: []string{"compute_instance_backup_plan_properties.0.disk_exclusion_labels"},
+							AtLeastOneOf:  []string{"compute_instance_backup_plan_properties.0.boot_disk_only", "compute_instance_backup_plan_properties.0.disk_exclusion_labels", "compute_instance_backup_plan_properties.0.guest_flush"},
+						},
+						"disk_exclusion_labels": {
+							Type:     schema.TypeList,
+							Optional: true,
+							Description: `Labels used to identify disks for exclusion from the backup.
+If a disk carries any of these labels, it will be excluded (OR logic).`,
+							MaxItems: 1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"labels": {
+										Type:     schema.TypeList,
+										Required: true,
+										Description: `Labels used to identify disks for exclusion from the backup.
+If a disk carries any of these labels, it will be excluded (OR logic).`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"key": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `Key of the label.`,
+												},
+												"value": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `Value of the label.`,
+												},
+											},
+										},
+									},
+								},
+							},
+							ConflictsWith: []string{"compute_instance_backup_plan_properties.0.boot_disk_only"},
+							AtLeastOneOf:  []string{"compute_instance_backup_plan_properties.0.boot_disk_only", "compute_instance_backup_plan_properties.0.disk_exclusion_labels", "compute_instance_backup_plan_properties.0.guest_flush"},
+						},
 						"guest_flush": {
 							Type:     schema.TypeBool,
-							Required: true,
+							Optional: true,
 							Description: `Indicates whether to perform a guest flush operation before taking a
 compute instance backup. When set to true, the system will attempt
-to ensure application-consistent backups.`,
+to ensure application-consistent backups. When set to false, the
+system will create crash-consistent backups.`,
+							AtLeastOneOf: []string{"compute_instance_backup_plan_properties.0.boot_disk_only", "compute_instance_backup_plan_properties.0.disk_exclusion_labels", "compute_instance_backup_plan_properties.0.guest_flush"},
 						},
 					},
 				},
@@ -301,6 +343,24 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The name of backup plan resource created`,
+			},
+			"revision_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The user friendly revision ID of the 'BackupPlanRevision'.
+Example: v0, v1, v2, etc.`,
+			},
+			"revision_name": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The resource id of the 'BackupPlanRevision'.
+Format: 'projects/{project}/locations/{location}/backupPlans/{backup_plan}/revisions/{revision_id}'`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The 'State' for the 'BackupPlan'.
+Possible values are 'STATE_UNSPECIFIED', 'CREATING', 'ACTIVE', 'DELETING', 'INACTIVE', and 'UPDATING'.`,
 			},
 			"supported_resource_types": {
 				Type:        schema.TypeList,

@@ -473,10 +473,90 @@ func expandBackupDRBackupPlanComputeInstanceBackupPlanProperties(v interface{}, 
 		transformed["guestFlush"] = transformedGuestFlush
 	}
 
+	transformedBootDiskOnly, err := expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesBootDiskOnly(original["boot_disk_only"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBootDiskOnly); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bootDiskOnly"] = transformedBootDiskOnly
+	}
+
+	transformedDiskExclusionLabels, err := expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabels(original["disk_exclusion_labels"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDiskExclusionLabels); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["diskExclusionLabels"] = transformedDiskExclusionLabels
+	}
+
 	return transformed, nil
 }
 
 func expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesGuestFlush(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesBootDiskOnly(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedLabels, err := expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabels(original["labels"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLabels); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["labels"] = transformedLabels
+	}
+
+	return transformed, nil
+}
+
+func expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedKey, err := expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabelsKey(original["key"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["key"] = transformedKey
+		}
+
+		transformedValue, err := expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabelsValue(original["value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["value"] = transformedValue
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabelsKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabelsValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

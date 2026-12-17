@@ -138,7 +138,7 @@ func (c *BackupDRBackupPlanCai2hclConverter) convertResourceData(asset caiasset.
 		return nil, err
 	}
 
-	outputFields := map[string]struct{}{"backup_vault_service_account": struct{}{}, "create_time": struct{}{}, "effective_labels": struct{}{}, "name": struct{}{}, "supported_resource_types": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"backup_vault_service_account": struct{}{}, "create_time": struct{}{}, "effective_labels": struct{}{}, "name": struct{}{}, "revision_id": struct{}{}, "revision_name": struct{}{}, "state": struct{}{}, "supported_resource_types": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//backupdr.googleapis.com/projects/{{project}}/locations/{{location}}/backupPlans/{{backup_plan_id}}", outputFields, hclData)
 
 	hclData["description"] = flattenBackupDRBackupPlanDescription(res["description"], d, config)
@@ -455,6 +455,10 @@ func flattenBackupDRBackupPlanComputeInstanceBackupPlanProperties(v interface{},
 	transformed := make(map[string]interface{})
 	transformed["guest_flush"] =
 		flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesGuestFlush(original["guestFlush"], d, config)
+	transformed["boot_disk_only"] =
+		flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesBootDiskOnly(original["bootDiskOnly"], d, config)
+	transformed["disk_exclusion_labels"] =
+		flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabels(original["diskExclusionLabels"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -462,8 +466,65 @@ func flattenBackupDRBackupPlanComputeInstanceBackupPlanProperties(v interface{},
 }
 
 func flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesGuestFlush(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesBootDiskOnly(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
-		return false
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["labels"] =
+		flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabels(original["labels"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"key":   flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabelsKey(original["key"], d, config),
+			"value": flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabelsValue(original["value"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabelsKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenBackupDRBackupPlanComputeInstanceBackupPlanPropertiesDiskExclusionLabelsLabelsValue(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
 	}
 	return v
 }
