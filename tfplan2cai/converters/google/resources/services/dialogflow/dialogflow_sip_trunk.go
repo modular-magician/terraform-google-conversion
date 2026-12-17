@@ -124,6 +124,12 @@ func GetDialogflowSipTrunkApiObject(d tpgresource.TerraformResourceData, config 
 	} else if v, ok := d.GetOkExists("display_name"); !tpgresource.IsEmptyValue(reflect.ValueOf(displayNameProp)) && (ok || !reflect.DeepEqual(v, displayNameProp)) {
 		obj["displayName"] = displayNameProp
 	}
+	googleRootCertFileProp, err := expandDialogflowSipTrunkGoogleRootCertFile(d.Get("google_root_cert_file"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("google_root_cert_file"); !tpgresource.IsEmptyValue(reflect.ValueOf(googleRootCertFileProp)) && (ok || !reflect.DeepEqual(v, googleRootCertFileProp)) {
+		obj["googleRootCertFile"] = googleRootCertFileProp
+	}
 
 	return obj, nil
 }
@@ -133,5 +139,9 @@ func expandDialogflowSipTrunkExpectedHostname(v interface{}, d tpgresource.Terra
 }
 
 func expandDialogflowSipTrunkDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowSipTrunkGoogleRootCertFile(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
