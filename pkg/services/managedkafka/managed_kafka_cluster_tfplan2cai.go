@@ -153,6 +153,12 @@ func GetManagedKafkaClusterCaiObject(d tpgresource.TerraformResourceData, config
 	} else if v, ok := d.GetOkExists("tls_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(tlsConfigProp)) && (ok || !reflect.DeepEqual(v, tlsConfigProp)) {
 		obj["tlsConfig"] = tlsConfigProp
 	}
+	updateOptionsProp, err := expandManagedKafkaClusterUpdateOptions(d.Get("update_options"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("update_options"); !tpgresource.IsEmptyValue(reflect.ValueOf(updateOptionsProp)) && (ok || !reflect.DeepEqual(v, updateOptionsProp)) {
+		obj["updateOptions"] = updateOptionsProp
+	}
 	effectiveLabelsProp, err := expandManagedKafkaClusterEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -459,6 +465,32 @@ func expandManagedKafkaClusterTlsConfigTrustConfigCasConfigsCaPool(v interface{}
 }
 
 func expandManagedKafkaClusterTlsConfigSslPrincipalMappingRules(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandManagedKafkaClusterUpdateOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAllowBrokerDownscaleOnClusterUpscale, err := expandManagedKafkaClusterUpdateOptionsAllowBrokerDownscaleOnClusterUpscale(original["allow_broker_downscale_on_cluster_upscale"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["allowBrokerDownscaleOnClusterUpscale"] = transformedAllowBrokerDownscaleOnClusterUpscale
+	}
+
+	return transformed, nil
+}
+
+func expandManagedKafkaClusterUpdateOptionsAllowBrokerDownscaleOnClusterUpscale(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
