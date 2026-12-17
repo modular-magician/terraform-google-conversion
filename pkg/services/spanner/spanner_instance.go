@@ -351,6 +351,26 @@ if unset or NONE, no default backup schedule will be created for new databases w
 				ValidateFunc: verify.ValidateEnum([]string{"EDITION_UNSPECIFIED", "STANDARD", "ENTERPRISE", "ENTERPRISE_PLUS", ""}),
 				Description:  `The edition selected for this instance. Different editions provide different capabilities at different price points. Possible values: ["EDITION_UNSPECIFIED", "STANDARD", "ENTERPRISE", "ENTERPRISE_PLUS"]`,
 			},
+			"free_instance_metadata": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				Description: `Free instance metadata. Only populated for free instances.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"expire_behavior": {
+							Type:         schema.TypeString,
+							Computed:     true,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"FREE_TO_PROVISIONED", "REMOVE_AFTER_GRACE_PERIOD", ""}),
+							Description: `Specifies the expiration behavior of a free instance. The default of
+ExpireBehavior is 'REMOVE_AFTER_GRACE_PERIOD'. This can be modified during
+or after creation, and before expiration. Possible values: ["FREE_TO_PROVISIONED", "REMOVE_AFTER_GRACE_PERIOD"]`,
+						},
+					},
+				},
+			},
 			"instance_type": {
 				Type:         schema.TypeString,
 				Computed:     true,
@@ -401,11 +421,39 @@ processing_units or autoscaling_config must be present in terraform except when 
 				ConflictsWith: []string{"autoscaling_config", "num_nodes"},
 				AtLeastOneOf:  []string{"autoscaling_config", "instance_type", "num_nodes", "processing_units"},
 			},
+			"tags": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				ForceNew: true,
+				Description: `Input only. Resource manager tags bound to this resource.
+For example:
+'"123/environment" = "production"',
+'"123/costCenter" = "marketing"'.
+This field is only set at create time and modifying this field after creation
+will trigger recreation. To apply tags to an existing resource, see the
+'google_tags_tag_binding' resource.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"create_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The time at which the instance was created.`,
+			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
 				Computed:    true,
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+			"replica_compute_capacity": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Lists the compute capacity per ReplicaSelection. A replica selection
+identifies a set of replicas with common properties. Replicas identified by
+a ReplicaSelection are scaled with the same compute capacity.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"state": {
 				Type:        schema.TypeString,
@@ -418,6 +466,11 @@ processing_units or autoscaling_config must be present in terraform except when 
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The time at which the instance was most recently updated.`,
 			},
 			"force_destroy": {
 				Type:     schema.TypeBool,
