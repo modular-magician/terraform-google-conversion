@@ -57,6 +57,9 @@ func TestAccComputeSnapshot(t *testing.T) {
 		{
 			Name: "TestAccComputeSnapshot_resourceManagerTags",
 		},
+		{
+			Name: "TestAccComputeSnapshot_guestFlushFalse",
+		},
 	}
 
 	for _, tt := range tests {
