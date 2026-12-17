@@ -195,6 +195,13 @@ func expandCESDeploymentChannelProfile(v interface{}, d tpgresource.TerraformRes
 		transformed["disableDtmf"] = transformedDisableDtmf
 	}
 
+	transformedGoogleTelephonyConfig, err := expandCESDeploymentChannelProfileGoogleTelephonyConfig(original["google_telephony_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGoogleTelephonyConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["googleTelephonyConfig"] = transformedGoogleTelephonyConfig
+	}
+
 	transformedNoiseSuppressionLevel, err := expandCESDeploymentChannelProfileNoiseSuppressionLevel(original["noise_suppression_level"], d, config)
 	if err != nil {
 		return nil, err
@@ -242,6 +249,109 @@ func expandCESDeploymentChannelProfileDisableBargeInControl(v interface{}, d tpg
 }
 
 func expandCESDeploymentChannelProfileDisableDtmf(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCESDeploymentChannelProfileGoogleTelephonyConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedCountryCode, err := expandCESDeploymentChannelProfileGoogleTelephonyConfigCountryCode(original["country_code"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCountryCode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["countryCode"] = transformedCountryCode
+	}
+
+	transformedPhoneNumber, err := expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumber(original["phone_number"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPhoneNumber); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["phoneNumber"] = transformedPhoneNumber
+	}
+
+	transformedPhoneNumberType, err := expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumberType(original["phone_number_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPhoneNumberType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["phoneNumberType"] = transformedPhoneNumberType
+	}
+
+	transformedRegion, err := expandCESDeploymentChannelProfileGoogleTelephonyConfigRegion(original["region"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRegion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["region"] = transformedRegion
+	}
+
+	return transformed, nil
+}
+
+func expandCESDeploymentChannelProfileGoogleTelephonyConfigCountryCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumber(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedConversationProfile, err := expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumberConversationProfile(original["conversation_profile"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedConversationProfile); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["conversationProfile"] = transformedConversationProfile
+	}
+
+	transformedName, err := expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumberName(original["name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["name"] = transformedName
+	}
+
+	transformedPhoneNumber, err := expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumberPhoneNumber(original["phone_number"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPhoneNumber); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["phoneNumber"] = transformedPhoneNumber
+	}
+
+	return transformed, nil
+}
+
+func expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumberConversationProfile(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumberName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumberPhoneNumber(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCESDeploymentChannelProfileGoogleTelephonyConfigPhoneNumberType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCESDeploymentChannelProfileGoogleTelephonyConfigRegion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
