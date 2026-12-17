@@ -120,6 +120,12 @@ func GetStorageFolderCaiObject(d tpgresource.TerraformResourceData, config *tran
 
 func GetStorageFolderApiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	bucketProp, err := expandStorageFolderBucket(d.Get("bucket"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("bucket"); !tpgresource.IsEmptyValue(reflect.ValueOf(bucketProp)) && (ok || !reflect.DeepEqual(v, bucketProp)) {
+		obj["bucket"] = bucketProp
+	}
 	nameProp, err := expandStorageFolderName(d.Get("name"), d, config)
 	if err != nil {
 		return nil, err
@@ -128,6 +134,10 @@ func GetStorageFolderApiObject(d tpgresource.TerraformResourceData, config *tran
 	}
 
 	return obj, nil
+}
+
+func expandStorageFolderBucket(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandStorageFolderName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
