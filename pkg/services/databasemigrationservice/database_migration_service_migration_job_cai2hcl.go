@@ -475,6 +475,8 @@ func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfig
 		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigObjectsSelectionType(original["objectsSelectionType"], d, config)
 	transformed["object_configs"] =
 		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigObjectConfigs(original["objectConfigs"], d, config)
+	transformed["excluded_object_configs"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigs(original["excludedObjectConfigs"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -549,6 +551,79 @@ func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfig
 }
 
 func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigObjectConfigsObjectIdentifierTable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigs(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"object_identifier": flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifier(original["objectIdentifier"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifier(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["type"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierType(original["type"], d, config)
+	transformed["database"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierDatabase(original["database"], d, config)
+	transformed["schema"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierSchema(original["schema"], d, config)
+	transformed["table"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierTable(original["table"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierDatabase(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierTable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
 	}
