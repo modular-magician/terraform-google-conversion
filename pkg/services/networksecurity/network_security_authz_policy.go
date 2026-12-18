@@ -716,6 +716,75 @@ Examples:
 														},
 													},
 												},
+												"mcp": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `Defines the MCP protocol attributes to match on. MCP based match is allowed only when the AuthzPolicy points to an AgentGateway.`,
+													MaxItems:    1,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"base_protocol_methods_option": {
+																Type:         schema.TypeString,
+																Optional:     true,
+																ValidateFunc: verify.ValidateEnum([]string{"SKIP_BASE_PROTOCOL_METHODS", "MATCH_BASE_PROTOCOL_METHODS", ""}),
+																Description:  `If specified, matches on the MCP protocol's non-access specific methods namely: 'initialize', 'completion/', 'logging/', 'notifications/', and 'ping'. Default value: "SKIP_BASE_PROTOCOL_METHODS" Possible values: ["SKIP_BASE_PROTOCOL_METHODS", "MATCH_BASE_PROTOCOL_METHODS"]`,
+																Default:      "SKIP_BASE_PROTOCOL_METHODS",
+															},
+															"methods": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `Defines a set of MCP methods and associated parameters to match on. It is recommended to use this field to match on tools, prompts and resource accesses while setting 'base_protocol_methods_option' to 'MATCH_BASE_PROTOCOL_METHODS' to match on all the other MCP protocol methods.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"name": {
+																			Type:     schema.TypeString,
+																			Required: true,
+																			Description: `The MCP method to match against. Allowed values are as follows:
+1) "tools", "prompts", "resources" - these will match against all sub methods under the respective methods.
+2) "prompts/list", "tools/list", "resources/list", "resources/templates/list"
+3) "prompts/get", "tools/call", "resources/subscribe", "resources/unsubscribe", "resources/read"
+Params cannot be specified for categories 1) and 2).`,
+																		},
+																		"params": {
+																			Type:        schema.TypeList,
+																			Optional:    true,
+																			Description: `MCP method parameters to match against.`,
+																			Elem: &schema.Resource{
+																				Schema: map[string]*schema.Schema{
+																					"contains": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `A substring match on the MCP method parameter name.`,
+																					},
+																					"exact": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `An exact match on the MCP method parameter name.`,
+																					},
+																					"ignore_case": {
+																						Type:        schema.TypeBool,
+																						Optional:    true,
+																						Description: `Specifies that the string match should be case insensitive.`,
+																					},
+																					"prefix": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `A prefix match on the MCP method parameter name.`,
+																					},
+																					"suffix": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `A suffix match on the MCP method parameter name.`,
+																					},
+																				},
+																			},
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
 												"methods": {
 													Type:        schema.TypeList,
 													Optional:    true,
@@ -762,6 +831,49 @@ Examples:
 																Type:     schema.TypeString,
 																Optional: true,
 																Description: `The input string must have the suffix specified here. Note: empty prefix is not allowed, please use regex instead.
+Examples:
+* abc matches the value xyz.abc`,
+															},
+														},
+													},
+												},
+												"snis": {
+													Type:     schema.TypeList,
+													Optional: true,
+													Description: `A list of SNIs to match against. The match can be one of exact, prefix, suffix, or contains (substring match). If there is no SNI (i.e. plaintext HTTP traffic), the request will be denied. Matches are always case sensitive unless 'ignore_case' is set.
+Limited to 10 SNIs per Authorization Policy.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"contains": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the substring specified here. Note: empty contains match is not allowed, please use regex instead.
+Examples:
+* abc matches the value xyz.abc.def`,
+															},
+															"exact": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must match exactly the string specified here.
+Examples:
+* abc only matches the value abc.`,
+															},
+															"ignore_case": {
+																Type:        schema.TypeBool,
+																Optional:    true,
+																Description: `If true, indicates the exact/prefix/suffix/contains matching should be case insensitive. For example, the matcher data will match both input string Data and data if set to true.`,
+															},
+															"prefix": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the prefix specified here. Note: empty prefix is not allowed, please use regex instead.
+Examples:
+* abc matches the value abc.xyz`,
+															},
+															"suffix": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the suffix specified here. Note: empty suffix is not allowed, please use regex instead.
 Examples:
 * abc matches the value xyz.abc`,
 															},
@@ -1002,6 +1114,49 @@ Examples:
 																Type:     schema.TypeString,
 																Optional: true,
 																Description: `The input string must have the suffix specified here. Note: empty prefix is not allowed, please use regex instead.
+Examples:
+* abc matches the value xyz.abc`,
+															},
+														},
+													},
+												},
+												"snis": {
+													Type:     schema.TypeList,
+													Optional: true,
+													Description: `A list of SNIs to match against. The match can be one of exact, prefix, suffix, or contains (substring match). If there is no SNI (i.e. plaintext HTTP traffic), the request will be denied. Matches are always case sensitive unless 'ignore_case' is set.
+Limited to 10 SNIs per Authorization Policy.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"contains": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the substring specified here. Note: empty contains match is not allowed, please use regex instead.
+Examples:
+* abc matches the value xyz.abc.def`,
+															},
+															"exact": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must match exactly the string specified here.
+Examples:
+* abc only matches the value abc.`,
+															},
+															"ignore_case": {
+																Type:        schema.TypeBool,
+																Optional:    true,
+																Description: `If true, indicates the exact/prefix/suffix/contains matching should be case insensitive. For example, the matcher data will match both input string Data and data if set to true.`,
+															},
+															"prefix": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the prefix specified here. Note: empty prefix is not allowed, please use regex instead.
+Examples:
+* abc matches the value abc.xyz`,
+															},
+															"suffix": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the suffix specified here. Note: empty suffix is not allowed, please use regex instead.
 Examples:
 * abc matches the value xyz.abc`,
 															},
