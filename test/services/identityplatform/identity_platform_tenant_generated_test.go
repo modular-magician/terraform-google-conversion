@@ -31,6 +31,9 @@ func TestAccIdentityPlatformTenant(t *testing.T) {
 			Name: "TestAccIdentityPlatformTenant_identityPlatformTenantAnonymousExample",
 		},
 		{
+			Name: "TestAccIdentityPlatformTenant_identityPlatformTenantRecaptchaExample",
+		},
+		{
 			Name: "TestAccIdentityPlatformTenant_identityPlatformTenantUpdate",
 		},
 	}
