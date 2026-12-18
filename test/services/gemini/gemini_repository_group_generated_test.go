@@ -25,6 +25,9 @@ func TestAccGeminiRepositoryGroup(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
+			Name: "TestAccGeminiRepositoryGroup/RepositoryGroup_geminiRepositoryGroupBasicExample",
+		},
+		{
 			Name: "TestAccGeminiRepositoryGroup_update",
 		},
 		{
