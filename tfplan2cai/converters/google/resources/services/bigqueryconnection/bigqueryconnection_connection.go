@@ -791,6 +791,13 @@ func expandBigqueryConnectionConnectionConfiguration(v interface{}, d tpgresourc
 		transformed["asset"] = transformedAsset
 	}
 
+	transformedTls, err := expandBigqueryConnectionConnectionConfigurationTls(original["tls"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTls); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tls"] = transformedTls
+	}
+
 	return transformed, nil
 }
 
@@ -1009,5 +1016,89 @@ func expandBigqueryConnectionConnectionConfigurationAssetDatabase(v interface{},
 }
 
 func expandBigqueryConnectionConnectionConfigurationAssetGoogleCloudResource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryConnectionConnectionConfigurationTls(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedMode, err := expandBigqueryConnectionConnectionConfigurationTlsMode(original["mode"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["mode"] = transformedMode
+	}
+
+	transformedWebPki, err := expandBigqueryConnectionConnectionConfigurationTlsWebPki(original["web_pki"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["webPki"] = transformedWebPki
+	}
+
+	transformedPrivatePki, err := expandBigqueryConnectionConnectionConfigurationTlsPrivatePki(original["private_pki"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivatePki); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privatePki"] = transformedPrivatePki
+	}
+
+	return transformed, nil
+}
+
+func expandBigqueryConnectionConnectionConfigurationTlsMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryConnectionConnectionConfigurationTlsWebPki(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandBigqueryConnectionConnectionConfigurationTlsPrivatePki(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedTrustedCertificatesPem, err := expandBigqueryConnectionConnectionConfigurationTlsPrivatePkiTrustedCertificatesPem(original["trusted_certificates_pem"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTrustedCertificatesPem); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["trustedCertificatesPem"] = transformedTrustedCertificatesPem
+	}
+
+	return transformed, nil
+}
+
+func expandBigqueryConnectionConnectionConfigurationTlsPrivatePkiTrustedCertificatesPem(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
