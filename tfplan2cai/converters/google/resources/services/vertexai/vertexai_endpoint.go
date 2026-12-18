@@ -50,6 +50,28 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+// Suppress diffs between an omitted gen_ai_advanced_features_config block and one where
+// enable_rag is false or unset. The Vertex AI API omits genAiAdvancedFeaturesConfig on
+// create when enable_rag is false and returns an empty ragConfig object after disabling
+// RAG via update, so absent and enable_rag = false represent the same disabled state.
+func vertexAIEndpointGenAiAdvancedFeaturesConfigDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
+	if rawCfg := d.GetRawConfig(); !rawCfg.IsNull() {
+		rawCfg, _ = rawCfg.UnmarkDeep()
+		if !rawCfg.IsKnown() {
+			return false
+		}
+		if rawCfg.Type().IsObjectType() && rawCfg.Type().HasAttribute("gen_ai_advanced_features_config") {
+			if !rawCfg.GetAttr("gen_ai_advanced_features_config").IsWhollyKnown() {
+				return false
+			}
+		}
+	}
+	oldVal, newVal := d.GetChange("gen_ai_advanced_features_config.0.rag_config.0.enable_rag")
+	oldBool, _ := oldVal.(bool)
+	newBool, _ := newVal.(bool)
+	return !oldBool && !newBool
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -159,6 +181,24 @@ func GetVertexAIEndpointApiObject(d tpgresource.TerraformResourceData, config *t
 		return nil, err
 	} else if v, ok := d.GetOkExists("dedicated_endpoint_enabled"); !tpgresource.IsEmptyValue(reflect.ValueOf(dedicatedEndpointEnabledProp)) && (ok || !reflect.DeepEqual(v, dedicatedEndpointEnabledProp)) {
 		obj["dedicatedEndpointEnabled"] = dedicatedEndpointEnabledProp
+	}
+	clientConnectionConfigProp, err := expandVertexAIEndpointClientConnectionConfig(d.Get("client_connection_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("client_connection_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(clientConnectionConfigProp)) && (ok || !reflect.DeepEqual(v, clientConnectionConfigProp)) {
+		obj["clientConnectionConfig"] = clientConnectionConfigProp
+	}
+	gdcConfigProp, err := expandVertexAIEndpointGdcConfig(d.Get("gdc_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("gdc_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(gdcConfigProp)) && (ok || !reflect.DeepEqual(v, gdcConfigProp)) {
+		obj["gdcConfig"] = gdcConfigProp
+	}
+	genAiAdvancedFeaturesConfigProp, err := expandVertexAIEndpointGenAiAdvancedFeaturesConfig(d.Get("gen_ai_advanced_features_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("gen_ai_advanced_features_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(genAiAdvancedFeaturesConfigProp)) && (ok || !reflect.DeepEqual(v, genAiAdvancedFeaturesConfigProp)) {
+		obj["genAiAdvancedFeaturesConfig"] = genAiAdvancedFeaturesConfigProp
 	}
 	effectiveLabelsProp, err := expandVertexAIEndpointEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
@@ -430,6 +470,106 @@ func expandVertexAIEndpointPredictRequestResponseLoggingConfigBigqueryDestinatio
 }
 
 func expandVertexAIEndpointDedicatedEndpointEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIEndpointClientConnectionConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedInferenceTimeout, err := expandVertexAIEndpointClientConnectionConfigInferenceTimeout(original["inference_timeout"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInferenceTimeout); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["inferenceTimeout"] = transformedInferenceTimeout
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIEndpointClientConnectionConfigInferenceTimeout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIEndpointGdcConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedZone, err := expandVertexAIEndpointGdcConfigZone(original["zone"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedZone); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["zone"] = transformedZone
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIEndpointGdcConfigZone(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIEndpointGenAiAdvancedFeaturesConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedRagConfig, err := expandVertexAIEndpointGenAiAdvancedFeaturesConfigRagConfig(original["rag_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["ragConfig"] = transformedRagConfig
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIEndpointGenAiAdvancedFeaturesConfigRagConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEnableRag, err := expandVertexAIEndpointGenAiAdvancedFeaturesConfigRagConfigEnableRag(original["enable_rag"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enableRag"] = transformedEnableRag
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIEndpointGenAiAdvancedFeaturesConfigRagConfigEnableRag(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
