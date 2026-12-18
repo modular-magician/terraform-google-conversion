@@ -247,6 +247,13 @@ func expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigs(v in
 			transformed["voice"] = transformedVoice
 		}
 
+		transformedPronunciations, err := expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsPronunciations(original["pronunciations"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPronunciations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["pronunciations"] = transformedPronunciations
+		}
+
 		transformedLanguage, err := tpgresource.ExpandString(original["language"], d, config)
 		if err != nil {
 			return nil, err
@@ -309,6 +316,57 @@ func expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsVoice
 	return v, nil
 }
 
+func expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsPronunciations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedPhrase, err := expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsPronunciationsPhrase(original["phrase"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPhrase); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["phrase"] = transformedPhrase
+		}
+
+		transformedPhoneticEncoding, err := expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsPronunciationsPhoneticEncoding(original["phonetic_encoding"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPhoneticEncoding); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["phoneticEncoding"] = transformedPhoneticEncoding
+		}
+
+		transformedPronunciation, err := expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsPronunciationsPronunciation(original["pronunciation"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPronunciation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["pronunciation"] = transformedPronunciation
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsPronunciationsPhrase(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsPronunciationsPhoneticEncoding(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowEnvironmentTextToSpeechSettingsSynthesizeSpeechConfigsPronunciationsPronunciation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandDialogflowEnvironmentFulfillment(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -335,6 +393,13 @@ func expandDialogflowEnvironmentFulfillment(v interface{}, d tpgresource.Terrafo
 		transformed["displayName"] = transformedDisplayName
 	}
 
+	transformedEnabled, err := expandDialogflowEnvironmentFulfillmentEnabled(original["enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnabled); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enabled"] = transformedEnabled
+	}
+
 	transformedFeatures, err := expandDialogflowEnvironmentFulfillmentFeatures(original["features"], d, config)
 	if err != nil {
 		return nil, err
@@ -357,6 +422,10 @@ func expandDialogflowEnvironmentFulfillmentName(v interface{}, d tpgresource.Ter
 }
 
 func expandDialogflowEnvironmentFulfillmentDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowEnvironmentFulfillmentEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
