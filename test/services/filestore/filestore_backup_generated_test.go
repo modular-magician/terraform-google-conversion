@@ -28,6 +28,9 @@ func TestAccFilestoreBackup(t *testing.T) {
 			Name: "TestAccFilestoreBackup_filestoreBackupBasicExample",
 		},
 		{
+			Name: "TestAccFilestoreBackup_filestoreBackupCmekExample",
+		},
+		{
 			Name: "TestAccFilestoreBackup_update",
 		},
 		{
