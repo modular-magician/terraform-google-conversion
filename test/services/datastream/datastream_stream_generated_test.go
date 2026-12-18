@@ -49,6 +49,12 @@ func TestAccDatastreamStream(t *testing.T) {
 		{
 			Name: "TestAccDatastreamStream_update",
 		},
+		{
+			Name: "TestAccDatastreamStream_dataverseUpdate",
+		},
+		{
+			Name: "TestAccDatastreamStream_serviceNowUpdate",
+		},
 	}
 
 	for _, tt := range tests {

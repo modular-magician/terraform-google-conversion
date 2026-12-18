@@ -426,6 +426,126 @@ A duration in seconds with up to nine fractional digits, terminated by 's'. Exam
 							DiffSuppressFunc: tpgresource.ProjectNumberDiffSuppress,
 							Description:      `Source connection profile resource. Format: projects/{project}/locations/{location}/connectionProfiles/{name}`,
 						},
+						"dataverse_source_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `Dataverse data source configuration.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"polling_interval": {
+										Type:     schema.TypeString,
+										Required: true,
+										Description: `Incremental sync polling interval for all objects. The duration must be from 5 minutes to 24 hours, inclusive.
+A duration in seconds with up to nine fractional digits, terminated by 's'. Example: "300s".`,
+									},
+									"exclude_objects": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Description: `The objects to exclude from the stream.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"objects": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `Source objects in the catalog.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"object_name": {
+																Type:        schema.TypeString,
+																Required:    true,
+																Description: `The object name.`,
+															},
+															"properties": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `Source properties. When unspecified as part of exclude objects, excludes nothing.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"property_name": {
+																			Type:        schema.TypeString,
+																			Required:    true,
+																			Description: `The property name.`,
+																		},
+																		"primary_key": {
+																			Type:        schema.TypeBool,
+																			Optional:    true,
+																			Description: `Whether or not the property is a primary key.`,
+																		},
+																		"properties": {
+																			Type:         schema.TypeString,
+																			Optional:     true,
+																			ValidateFunc: validation.StringIsJSON,
+																			StateFunc:    func(v interface{}) string { s, _ := structure.NormalizeJsonString(v); return s },
+																			Description: `Nested source properties, encoded as a JSON string representing a list of SourceProperty objects.
+When unspecified as part of exclude objects, excludes nothing.`,
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
+											},
+										},
+									},
+									"include_objects": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Description: `The objects to retrieve from the source.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"objects": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `Source objects in the catalog.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"object_name": {
+																Type:        schema.TypeString,
+																Required:    true,
+																Description: `The object name.`,
+															},
+															"properties": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `Source properties. When unspecified as part of include objects, includes everything.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"property_name": {
+																			Type:        schema.TypeString,
+																			Required:    true,
+																			Description: `The property name.`,
+																		},
+																		"primary_key": {
+																			Type:        schema.TypeBool,
+																			Optional:    true,
+																			Description: `Whether or not the property is a primary key.`,
+																		},
+																		"properties": {
+																			Type:         schema.TypeString,
+																			Optional:     true,
+																			ValidateFunc: validation.StringIsJSON,
+																			StateFunc:    func(v interface{}) string { s, _ := structure.NormalizeJsonString(v); return s },
+																			Description: `Nested source properties, encoded as a JSON string representing a list of SourceProperty objects.
+When unspecified as part of include objects, includes everything.`,
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+						},
 						"mongodb_source_config": {
 							Type:        schema.TypeList,
 							Optional:    true,
@@ -546,7 +666,7 @@ should be non-negative and less than or equal to 50. If not set
 									},
 								},
 							},
-							ExactlyOneOf: []string{"source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
 						},
 						"mysql_source_config": {
 							Type:        schema.TypeList,
@@ -754,7 +874,7 @@ If not set (or set to 0), the system's default value will be used.`,
 									},
 								},
 							},
-							ExactlyOneOf: []string{"source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
 						},
 						"oracle_source_config": {
 							Type:        schema.TypeList,
@@ -921,7 +1041,7 @@ If not set (or set to 0), the system's default value will be used.`,
 									},
 								},
 							},
-							ExactlyOneOf: []string{"source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
 						},
 						"postgresql_source_config": {
 							Type:        schema.TypeList,
@@ -1104,7 +1224,7 @@ negative. If not set (or set to 0), the system's default value will be used.`,
 									},
 								},
 							},
-							ExactlyOneOf: []string{"source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
 						},
 						"salesforce_source_config": {
 							Type:        schema.TypeList,
@@ -1200,7 +1320,127 @@ negative. If not set (or set to 0), the system's default value will be used.`,
 									},
 								},
 							},
-							ExactlyOneOf: []string{"source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+						},
+						"service_now_source_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `ServiceNow data source configuration.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"polling_interval": {
+										Type:     schema.TypeString,
+										Required: true,
+										Description: `Incremental sync polling interval for all objects. The duration must be from 5 minutes to 24 hours, inclusive.
+A duration in seconds with up to nine fractional digits, terminated by 's'. Example: "300s".`,
+									},
+									"exclude_objects": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Description: `The objects to exclude from the stream.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"objects": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `Source objects in the catalog.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"object_name": {
+																Type:        schema.TypeString,
+																Required:    true,
+																Description: `The object name.`,
+															},
+															"properties": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `Source properties. When unspecified as part of exclude objects, excludes nothing.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"property_name": {
+																			Type:        schema.TypeString,
+																			Required:    true,
+																			Description: `The property name.`,
+																		},
+																		"primary_key": {
+																			Type:        schema.TypeBool,
+																			Optional:    true,
+																			Description: `Whether or not the property is a primary key.`,
+																		},
+																		"properties": {
+																			Type:         schema.TypeString,
+																			Optional:     true,
+																			ValidateFunc: validation.StringIsJSON,
+																			StateFunc:    func(v interface{}) string { s, _ := structure.NormalizeJsonString(v); return s },
+																			Description: `Nested source properties, encoded as a JSON string representing a list of SourceProperty objects.
+When unspecified as part of exclude objects, excludes nothing.`,
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
+											},
+										},
+									},
+									"include_objects": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Description: `The objects to retrieve from the source.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"objects": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `Source objects in the catalog.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"object_name": {
+																Type:        schema.TypeString,
+																Required:    true,
+																Description: `The object name.`,
+															},
+															"properties": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `Source properties. When unspecified as part of include objects, includes everything.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"property_name": {
+																			Type:        schema.TypeString,
+																			Required:    true,
+																			Description: `The property name.`,
+																		},
+																		"primary_key": {
+																			Type:        schema.TypeBool,
+																			Optional:    true,
+																			Description: `Whether or not the property is a primary key.`,
+																		},
+																		"properties": {
+																			Type:         schema.TypeString,
+																			Optional:     true,
+																			ValidateFunc: validation.StringIsJSON,
+																			StateFunc:    func(v interface{}) string { s, _ := structure.NormalizeJsonString(v); return s },
+																			Description: `Nested source properties, encoded as a JSON string representing a list of SourceProperty objects.
+When unspecified as part of include objects, includes everything.`,
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
 						},
 						"spanner_source_config": {
 							Type:        schema.TypeList,
@@ -1356,7 +1596,7 @@ negative. If not set (or set to 0), the system's default value will be used.`,
 									},
 								},
 							},
-							ExactlyOneOf: []string{"source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
 						},
 						"sql_server_source_config": {
 							Type:        schema.TypeList,
@@ -1521,7 +1761,7 @@ https://learn.microsoft.com/en-us/sql/t-sql/data-types/data-types-transact-sql?v
 									},
 								},
 							},
-							ExactlyOneOf: []string{"source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
+							ExactlyOneOf: []string{"source_config.0.dataverse_source_config", "source_config.0.mongodb_source_config", "source_config.0.mysql_source_config", "source_config.0.oracle_source_config", "source_config.0.postgresql_source_config", "source_config.0.salesforce_source_config", "source_config.0.service_now_source_config", "source_config.0.spanner_source_config", "source_config.0.sql_server_source_config"},
 						},
 					},
 				},
