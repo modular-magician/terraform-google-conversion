@@ -237,6 +237,14 @@ would be set up. This is optional, and only relevant in case the network
 is a shared VPC. If this is not specified, the endpoint would be set up
 in the VPC host project.`,
 									},
+									"requested_ip_address": {
+										Type:     schema.TypeString,
+										Optional: true,
+										ForceNew: true,
+										Description: `The desired IP address for the instance. If not specified, an IP will be automatically allocated.
+The IP must be from the subnetwork range configured in the Service Connection Policy.
+This effective IP address is set in the 'ip_addresses' field.`,
+									},
 								},
 							},
 						},
@@ -467,10 +475,21 @@ resource, see the 'google_tags_tag_value' resource.`,
 				Description:  `The name of the Filestore zone of the instance.`,
 				ExactlyOneOf: []string{"location", "zone"},
 			},
+			"capacity_step_size_gb": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The incremental increase or decrease in capacity, designated in some number of GB.`,
+			},
 			"create_time": {
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `Creation timestamp in RFC3339 text format.`,
+			},
+			"custom_performance_supported": {
+				Type:     schema.TypeBool,
+				Computed: true,
+				Description: `Indicates whether this instance supports configuring its performance.
+If true, the user can configure the instance's performance by using the 'performance_config' field.`,
 			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
@@ -500,6 +519,54 @@ resource, see the 'google_tags_tag_value' resource.`,
 				Computed: true,
 				Description: `Server-specified ETag for the instance resource to prevent
 simultaneous updates from overwriting each other.`,
+			},
+			"max_capacity_gb": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The maximum capacity of the instance in GB.`,
+			},
+			"min_capacity_gb": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The minimum capacity of the instance in GB.`,
+			},
+			"performance_limits": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The enforced performance limits, calculated from the instance's performance configuration.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The instance state.
+Possible values include: 'CREATING', 'READY', 'REPAIRING', 'DELETING', 'ERROR', 'RESTORING', 'SUSPENDED', 'SUSPENDING', 'RESUMING', 'REVERTING', 'PROMOTING'.`,
+			},
+			"status_message": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Additional information about the instance state, if available.`,
+			},
+			"suspension_reasons": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Field indicates all the reasons the instance is in "SUSPENDED" state.
+Possible values include: 'KMS_KEY_ISSUE'.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
 			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
