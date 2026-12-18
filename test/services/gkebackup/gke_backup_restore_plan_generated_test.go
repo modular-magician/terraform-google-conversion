@@ -52,6 +52,9 @@ func TestAccGKEBackupRestorePlan(t *testing.T) {
 			Name: "TestAccGKEBackupRestorePlan_gkebackupRestoreplanVolumeResExample",
 		},
 		{
+			Name: "TestAccGKEBackupRestorePlan_gkebackupRestoreplanSubstitutionRulesExample",
+		},
+		{
 			Name: "TestAccGKEBackupRestorePlan_update",
 		},
 	}
