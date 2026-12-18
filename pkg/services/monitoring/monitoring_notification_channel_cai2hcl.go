@@ -143,7 +143,7 @@ func (c *MonitoringNotificationChannelCai2hclConverter) convertResourceData(asse
 		return nil, nil
 	}
 
-	outputFields := map[string]struct{}{"name": struct{}{}, "verification_status": struct{}{}}
+	outputFields := map[string]struct{}{"creation_record": struct{}{}, "mutation_records": struct{}{}, "name": struct{}{}, "verification_status": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//monitoring.googleapis.com/{{name}}", outputFields, hclData)
 
 	hclData["labels"] = flattenMonitoringNotificationChannelLabels(res["labels"], d, config)
