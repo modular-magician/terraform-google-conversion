@@ -133,7 +133,7 @@ func (c *ArtifactRegistryRepositoryCai2hclConverter) convertResourceData(asset c
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "effective_labels": struct{}{}, "name": struct{}{}, "registry_uri": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "effective_labels": struct{}{}, "name": struct{}{}, "registry_uri": struct{}{}, "satisfies_pzi": struct{}{}, "satisfies_pzs": struct{}{}, "size_bytes": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//artifactregistry.googleapis.com/projects/{{project}}/locations/{{location}}/repositories/{{repository_id}}", outputFields, hclData)
 
 	hclData["format"] = flattenArtifactRegistryRepositoryFormat(res["format"], d, config)
@@ -483,6 +483,8 @@ func flattenArtifactRegistryRepositoryRemoteRepositoryConfigAptRepository(v inte
 	transformed := make(map[string]interface{})
 	transformed["public_repository"] =
 		flattenArtifactRegistryRepositoryRemoteRepositoryConfigAptRepositoryPublicRepository(original["publicRepository"], d, config)
+	transformed["custom_repository"] =
+		flattenArtifactRegistryRepositoryRemoteRepositoryConfigAptRepositoryCustomRepository(original["customRepository"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -510,6 +512,31 @@ func flattenArtifactRegistryRepositoryRemoteRepositoryConfigAptRepositoryPublicR
 }
 
 func flattenArtifactRegistryRepositoryRemoteRepositoryConfigAptRepositoryPublicRepositoryRepositoryPath(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenArtifactRegistryRepositoryRemoteRepositoryConfigAptRepositoryCustomRepository(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["uri"] =
+		flattenArtifactRegistryRepositoryRemoteRepositoryConfigAptRepositoryCustomRepositoryUri(original["uri"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenArtifactRegistryRepositoryRemoteRepositoryConfigAptRepositoryCustomRepositoryUri(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return "unknown"
 	}
@@ -704,6 +731,8 @@ func flattenArtifactRegistryRepositoryRemoteRepositoryConfigYumRepository(v inte
 	transformed := make(map[string]interface{})
 	transformed["public_repository"] =
 		flattenArtifactRegistryRepositoryRemoteRepositoryConfigYumRepositoryPublicRepository(original["publicRepository"], d, config)
+	transformed["custom_repository"] =
+		flattenArtifactRegistryRepositoryRemoteRepositoryConfigYumRepositoryCustomRepository(original["customRepository"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -731,6 +760,31 @@ func flattenArtifactRegistryRepositoryRemoteRepositoryConfigYumRepositoryPublicR
 }
 
 func flattenArtifactRegistryRepositoryRemoteRepositoryConfigYumRepositoryPublicRepositoryRepositoryPath(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenArtifactRegistryRepositoryRemoteRepositoryConfigYumRepositoryCustomRepository(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["uri"] =
+		flattenArtifactRegistryRepositoryRemoteRepositoryConfigYumRepositoryCustomRepositoryUri(original["uri"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenArtifactRegistryRepositoryRemoteRepositoryConfigYumRepositoryCustomRepositoryUri(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return "unknown"
 	}
