@@ -98,6 +98,9 @@ func TestAccComputeInstance(t *testing.T) {
 			Name: "TestAccComputeInstance_networkTier",
 		},
 		{
+			Name: "TestAccComputeInstance_accessConfigName",
+		},
+		{
 			Name: "TestAccComputeInstance_diskEncryption",
 		},
 		{
