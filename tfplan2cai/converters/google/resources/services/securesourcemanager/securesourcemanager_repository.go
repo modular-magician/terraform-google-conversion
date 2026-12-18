@@ -236,6 +236,13 @@ func expandSecureSourceManagerRepositoryScanConfig(v interface{}, d tpgresource.
 		transformed["secretScanConfig"] = transformedSecretScanConfig
 	}
 
+	transformedVulnerabilityScanConfig, err := expandSecureSourceManagerRepositoryScanConfigVulnerabilityScanConfig(original["vulnerability_scan_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedVulnerabilityScanConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["vulnerabilityScanConfig"] = transformedVulnerabilityScanConfig
+	}
+
 	return transformed, nil
 }
 
@@ -273,5 +280,31 @@ func expandSecureSourceManagerRepositoryScanConfigSecretScanConfigEnabled(v inte
 }
 
 func expandSecureSourceManagerRepositoryScanConfigSecretScanConfigInspectTemplate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSecureSourceManagerRepositoryScanConfigVulnerabilityScanConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEnabled, err := expandSecureSourceManagerRepositoryScanConfigVulnerabilityScanConfigEnabled(original["enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enabled"] = transformedEnabled
+	}
+
+	return transformed, nil
+}
+
+func expandSecureSourceManagerRepositoryScanConfigVulnerabilityScanConfigEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
