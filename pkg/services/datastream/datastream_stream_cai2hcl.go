@@ -192,6 +192,8 @@ func flattenDatastreamStreamSourceConfig(v interface{}, d *schema.ResourceData, 
 		flattenDatastreamStreamSourceConfigSpannerSourceConfig(original["spannerSourceConfig"], d, config)
 	transformed["mongodb_source_config"] =
 		flattenDatastreamStreamSourceConfigMongodbSourceConfig(original["mongodbSourceConfig"], d, config)
+	transformed["salesforce_marketing_cloud_source_config"] =
+		flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfig(original["salesforceMarketingCloudSourceConfig"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -1614,13 +1616,24 @@ func flattenDatastreamStreamSourceConfigSalesforceSourceConfigIncludeObjectsObje
 			continue
 		}
 		transformed = append(transformed, map[string]interface{}{
-			"name": flattenDatastreamStreamSourceConfigSalesforceSourceConfigIncludeObjectsObjectsFieldsName(original["name"], d, config),
+			"name":      flattenDatastreamStreamSourceConfigSalesforceSourceConfigIncludeObjectsObjectsFieldsName(original["name"], d, config),
+			"data_type": flattenDatastreamStreamSourceConfigSalesforceSourceConfigIncludeObjectsObjectsFieldsDataType(original["dataType"], d, config),
 		})
 	}
 	return transformed
 }
 
 func flattenDatastreamStreamSourceConfigSalesforceSourceConfigIncludeObjectsObjectsFieldsName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceSourceConfigIncludeObjectsObjectsFieldsDataType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
 	}
@@ -1687,13 +1700,24 @@ func flattenDatastreamStreamSourceConfigSalesforceSourceConfigExcludeObjectsObje
 			continue
 		}
 		transformed = append(transformed, map[string]interface{}{
-			"name": flattenDatastreamStreamSourceConfigSalesforceSourceConfigExcludeObjectsObjectsFieldsName(original["name"], d, config),
+			"name":      flattenDatastreamStreamSourceConfigSalesforceSourceConfigExcludeObjectsObjectsFieldsName(original["name"], d, config),
+			"data_type": flattenDatastreamStreamSourceConfigSalesforceSourceConfigExcludeObjectsObjectsFieldsDataType(original["dataType"], d, config),
 		})
 	}
 	return transformed
 }
 
 func flattenDatastreamStreamSourceConfigSalesforceSourceConfigExcludeObjectsObjectsFieldsName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceSourceConfigExcludeObjectsObjectsFieldsDataType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
 	}
@@ -2247,6 +2271,232 @@ func flattenDatastreamStreamSourceConfigMongodbSourceConfigMaxConcurrentBackfill
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["include_objects"] =
+		flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjects(original["includeObjects"], d, config)
+	transformed["exclude_objects"] =
+		flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjects(original["excludeObjects"], d, config)
+	transformed["polling_interval"] =
+		flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigPollingInterval(original["pollingInterval"], d, config)
+	transformed["full_refresh_polling_interval"] =
+		flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigFullRefreshPollingInterval(original["fullRefreshPollingInterval"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjects(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["objects"] =
+		flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjects(original["objects"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjects(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"object_name": flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsObjectName(original["objectName"], d, config),
+			"properties":  flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsProperties(original["properties"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsObjectName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsProperties(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"property_name": flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsPropertiesPropertyName(original["propertyName"], d, config),
+			"primary_key":   flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsPropertiesPrimaryKey(original["primaryKey"], d, config),
+			"properties":    flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsPropertiesProperties(original["properties"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsPropertiesPropertyName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsPropertiesPrimaryKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigIncludeObjectsObjectsPropertiesProperties(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		log.Printf("[ERROR] failed to marshal schema to JSON: %v", err)
+	}
+	return string(b)
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjects(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["objects"] =
+		flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjects(original["objects"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjects(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"object_name": flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsObjectName(original["objectName"], d, config),
+			"properties":  flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsProperties(original["properties"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsObjectName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsProperties(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"property_name": flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsPropertiesPropertyName(original["propertyName"], d, config),
+			"primary_key":   flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsPropertiesPrimaryKey(original["primaryKey"], d, config),
+			"properties":    flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsPropertiesProperties(original["properties"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsPropertiesPropertyName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsPropertiesPrimaryKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigExcludeObjectsObjectsPropertiesProperties(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		log.Printf("[ERROR] failed to marshal schema to JSON: %v", err)
+	}
+	return string(b)
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigPollingInterval(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamStreamSourceConfigSalesforceMarketingCloudSourceConfigFullRefreshPollingInterval(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
 }
 
 func flattenDatastreamStreamDestinationConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
