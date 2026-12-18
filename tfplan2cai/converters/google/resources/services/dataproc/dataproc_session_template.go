@@ -118,6 +118,12 @@ func GetDataprocSessionTemplateApiObject(d tpgresource.TerraformResourceData, co
 	} else if v, ok := d.GetOkExists("name"); !tpgresource.IsEmptyValue(reflect.ValueOf(nameProp)) && (ok || !reflect.DeepEqual(v, nameProp)) {
 		obj["name"] = nameProp
 	}
+	displayNameProp, err := expandDataprocSessionTemplateDisplayName(d.Get("display_name"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("display_name"); !tpgresource.IsEmptyValue(reflect.ValueOf(displayNameProp)) && (ok || !reflect.DeepEqual(v, displayNameProp)) {
+		obj["displayName"] = displayNameProp
+	}
 	runtimeConfigProp, err := expandDataprocSessionTemplateRuntimeConfig(d.Get("runtime_config"), d, config)
 	if err != nil {
 		return nil, err
@@ -153,6 +159,10 @@ func GetDataprocSessionTemplateApiObject(d tpgresource.TerraformResourceData, co
 }
 
 func expandDataprocSessionTemplateName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocSessionTemplateDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
