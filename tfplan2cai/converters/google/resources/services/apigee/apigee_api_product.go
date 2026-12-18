@@ -214,6 +214,36 @@ func GetApigeeApiProductApiObject(d tpgresource.TerraformResourceData, config *t
 	} else if v, ok := d.GetOkExists("space"); !tpgresource.IsEmptyValue(reflect.ValueOf(spaceProp)) && (ok || !reflect.DeepEqual(v, spaceProp)) {
 		obj["space"] = spaceProp
 	}
+	llmQuotaProp, err := expandApigeeApiProductLlmQuota(d.Get("llm_quota"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("llm_quota"); !tpgresource.IsEmptyValue(reflect.ValueOf(llmQuotaProp)) && (ok || !reflect.DeepEqual(v, llmQuotaProp)) {
+		obj["llmQuota"] = llmQuotaProp
+	}
+	llmQuotaIntervalProp, err := expandApigeeApiProductLlmQuotaInterval(d.Get("llm_quota_interval"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("llm_quota_interval"); !tpgresource.IsEmptyValue(reflect.ValueOf(llmQuotaIntervalProp)) && (ok || !reflect.DeepEqual(v, llmQuotaIntervalProp)) {
+		obj["llmQuotaInterval"] = llmQuotaIntervalProp
+	}
+	llmQuotaTimeUnitProp, err := expandApigeeApiProductLlmQuotaTimeUnit(d.Get("llm_quota_time_unit"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("llm_quota_time_unit"); !tpgresource.IsEmptyValue(reflect.ValueOf(llmQuotaTimeUnitProp)) && (ok || !reflect.DeepEqual(v, llmQuotaTimeUnitProp)) {
+		obj["llmQuotaTimeUnit"] = llmQuotaTimeUnitProp
+	}
+	llmOperationGroupProp, err := expandApigeeApiProductLlmOperationGroup(d.Get("llm_operation_group"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("llm_operation_group"); !tpgresource.IsEmptyValue(reflect.ValueOf(llmOperationGroupProp)) && (ok || !reflect.DeepEqual(v, llmOperationGroupProp)) {
+		obj["llmOperationGroup"] = llmOperationGroupProp
+	}
+	payloadOperationGroupProp, err := expandApigeeApiProductPayloadOperationGroup(d.Get("payload_operation_group"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("payload_operation_group"); !tpgresource.IsEmptyValue(reflect.ValueOf(payloadOperationGroupProp)) && (ok || !reflect.DeepEqual(v, payloadOperationGroupProp)) {
+		obj["payloadOperationGroup"] = payloadOperationGroupProp
+	}
 
 	return obj, nil
 }
@@ -918,5 +948,422 @@ func expandApigeeApiProductQuotaCounterScope(v interface{}, d tpgresource.Terraf
 }
 
 func expandApigeeApiProductSpace(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmQuota(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmQuotaInterval(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmQuotaTimeUnit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroup(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedOperationConfigs, err := expandApigeeApiProductLlmOperationGroupOperationConfigs(original["operation_configs"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOperationConfigs); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["operationConfigs"] = transformedOperationConfigs
+	}
+
+	return transformed, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigs(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	v = v.(*schema.Set).List()
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedApiSource, err := expandApigeeApiProductLlmOperationGroupOperationConfigsApiSource(original["api_source"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedApiSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["apiSource"] = transformedApiSource
+		}
+
+		transformedLlmOperations, err := expandApigeeApiProductLlmOperationGroupOperationConfigsLlmOperations(original["llm_operations"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedLlmOperations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["llmOperations"] = transformedLlmOperations
+		}
+
+		transformedLlmTokenQuota, err := expandApigeeApiProductLlmOperationGroupOperationConfigsLlmTokenQuota(original["llm_token_quota"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedLlmTokenQuota); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["llmTokenQuota"] = transformedLlmTokenQuota
+		}
+
+		transformedAttributes, err := expandApigeeApiProductLlmOperationGroupOperationConfigsAttributes(original["attributes"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAttributes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["attributes"] = transformedAttributes
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsApiSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsLlmOperations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedResource, err := expandApigeeApiProductLlmOperationGroupOperationConfigsLlmOperationsResource(original["resource"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedResource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["resource"] = transformedResource
+		}
+
+		transformedMethods, err := expandApigeeApiProductLlmOperationGroupOperationConfigsLlmOperationsMethods(original["methods"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedMethods); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["methods"] = transformedMethods
+		}
+
+		transformedModel, err := expandApigeeApiProductLlmOperationGroupOperationConfigsLlmOperationsModel(original["model"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedModel); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["model"] = transformedModel
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsLlmOperationsResource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsLlmOperationsMethods(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	v = v.(*schema.Set).List()
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsLlmOperationsModel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsLlmTokenQuota(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedLimit, err := expandApigeeApiProductLlmOperationGroupOperationConfigsLlmTokenQuotaLimit(original["limit"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLimit); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["limit"] = transformedLimit
+	}
+
+	transformedInterval, err := expandApigeeApiProductLlmOperationGroupOperationConfigsLlmTokenQuotaInterval(original["interval"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInterval); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["interval"] = transformedInterval
+	}
+
+	transformedTimeUnit, err := expandApigeeApiProductLlmOperationGroupOperationConfigsLlmTokenQuotaTimeUnit(original["time_unit"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTimeUnit); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["timeUnit"] = transformedTimeUnit
+	}
+
+	return transformed, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsLlmTokenQuotaLimit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsLlmTokenQuotaInterval(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsLlmTokenQuotaTimeUnit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsAttributes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	v = v.(*schema.Set).List()
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedName, err := expandApigeeApiProductLlmOperationGroupOperationConfigsAttributesName(original["name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["name"] = transformedName
+		}
+
+		transformedValue, err := expandApigeeApiProductLlmOperationGroupOperationConfigsAttributesValue(original["value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["value"] = transformedValue
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsAttributesName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductLlmOperationGroupOperationConfigsAttributesValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroup(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedOperationConfigs, err := expandApigeeApiProductPayloadOperationGroupOperationConfigs(original["operation_configs"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOperationConfigs); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["operationConfigs"] = transformedOperationConfigs
+	}
+
+	return transformed, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigs(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	v = v.(*schema.Set).List()
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedApiSource, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsApiSource(original["api_source"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedApiSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["apiSource"] = transformedApiSource
+		}
+
+		transformedOperations, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsOperations(original["operations"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedOperations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["operations"] = transformedOperations
+		}
+
+		transformedQuota, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsQuota(original["quota"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedQuota); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["quota"] = transformedQuota
+		}
+
+		transformedAttributes, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsAttributes(original["attributes"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAttributes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["attributes"] = transformedAttributes
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsApiSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsOperations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedOperation, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsOperationsOperation(original["operation"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedOperation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["operation"] = transformedOperation
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsOperationsOperation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsQuota(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedLimit, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsQuotaLimit(original["limit"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLimit); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["limit"] = transformedLimit
+	}
+
+	transformedInterval, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsQuotaInterval(original["interval"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInterval); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["interval"] = transformedInterval
+	}
+
+	transformedTimeUnit, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsQuotaTimeUnit(original["time_unit"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTimeUnit); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["timeUnit"] = transformedTimeUnit
+	}
+
+	return transformed, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsQuotaLimit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsQuotaInterval(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsQuotaTimeUnit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsAttributes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	v = v.(*schema.Set).List()
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedName, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsAttributesName(original["name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["name"] = transformedName
+		}
+
+		transformedValue, err := expandApigeeApiProductPayloadOperationGroupOperationConfigsAttributesValue(original["value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["value"] = transformedValue
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsAttributesName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeApiProductPayloadOperationGroupOperationConfigsAttributesValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
