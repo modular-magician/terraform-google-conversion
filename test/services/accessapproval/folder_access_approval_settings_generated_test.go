@@ -25,7 +25,7 @@ func TestAccAccessApprovalFolderSettings(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccAccessApprovalSettings/folder",
+			Name: "TestAccAccessApprovalSettings/FolderSettings_updateExample",
 		},
 	}
 
