@@ -25,10 +25,13 @@ func TestAccEventarcMessageBus(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccEventarcMessageBus/basic",
+			Name: "TestAccEventarcMessageBus/MessageBus_basicExample",
 		},
 		{
-			Name: "TestAccEventarcMessageBus",
+			Name: "TestAccEventarcMessageBus/MessageBus_cryptoKeyExample",
+		},
+		{
+			Name: "TestAccEventarcMessageBus/MessageBus_updateExample",
 		},
 	}
 
