@@ -144,6 +144,7 @@ func (c *CloudAssetFolderFeedCai2hclConverter) convertResourceData(asset caiasse
 	hclData["asset_names"] = flattenCloudAssetFolderFeedAssetNames(res["assetNames"], d, config)
 	hclData["asset_types"] = flattenCloudAssetFolderFeedAssetTypes(res["assetTypes"], d, config)
 	hclData["content_type"] = flattenCloudAssetFolderFeedContentType(res["contentType"], d, config)
+	hclData["relationship_types"] = flattenCloudAssetFolderFeedRelationshipTypes(res["relationshipTypes"], d, config)
 	hclData["feed_output_config"] = flattenCloudAssetFolderFeedFeedOutputConfig(res["feedOutputConfig"], d, config)
 	hclData["condition"] = flattenCloudAssetFolderFeedCondition(res["condition"], d, config)
 
@@ -166,6 +167,10 @@ func flattenCloudAssetFolderFeedAssetTypes(v interface{}, d *schema.ResourceData
 }
 
 func flattenCloudAssetFolderFeedContentType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenCloudAssetFolderFeedRelationshipTypes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 

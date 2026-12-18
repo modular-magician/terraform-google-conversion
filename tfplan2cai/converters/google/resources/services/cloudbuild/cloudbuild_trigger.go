@@ -191,6 +191,18 @@ func GetCloudBuildTriggerApiObject(d tpgresource.TerraformResourceData, config *
 	} else if v, ok := d.GetOkExists("include_build_logs"); !tpgresource.IsEmptyValue(reflect.ValueOf(includeBuildLogsProp)) && (ok || !reflect.DeepEqual(v, includeBuildLogsProp)) {
 		obj["includeBuildLogs"] = includeBuildLogsProp
 	}
+	eventTypeProp, err := expandCloudBuildTriggerEventType(d.Get("event_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("event_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(eventTypeProp)) && (ok || !reflect.DeepEqual(v, eventTypeProp)) {
+		obj["eventType"] = eventTypeProp
+	}
+	autodetectProp, err := expandCloudBuildTriggerAutodetect(d.Get("autodetect"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("autodetect"); !tpgresource.IsEmptyValue(reflect.ValueOf(autodetectProp)) && (ok || !reflect.DeepEqual(v, autodetectProp)) {
+		obj["autodetect"] = autodetectProp
+	}
 	filenameProp, err := expandCloudBuildTriggerFilename(d.Get("filename"), d, config)
 	if err != nil {
 		return nil, err
@@ -282,6 +294,25 @@ func GetCloudBuildTriggerApiObject(d tpgresource.TerraformResourceData, config *
 		obj["developerConnectEventConfig"] = developerConnectEventConfigProp
 	}
 
+	return resourceCloudBuildTriggerEncoder(d, config, obj)
+}
+
+func resourceCloudBuildTriggerEncoder(d tpgresource.TerraformResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
+	if build, ok := obj["build"].(map[string]interface{}); ok {
+		if deps, ok := build["dependencies"].([]interface{}); ok {
+			for _, raw := range deps {
+				dep, ok := raw.(map[string]interface{})
+				if !ok {
+					continue
+				}
+				_, hasGit := dep["gitSource"]
+				_, hasArtifact := dep["genericArtifact"]
+				if (hasGit || hasArtifact) && dep["empty"] == false {
+					delete(dep, "empty")
+				}
+			}
+		}
+	}
 	return obj, nil
 }
 
@@ -317,6 +348,14 @@ func expandCloudBuildTriggerServiceAccount(v interface{}, d tpgresource.Terrafor
 }
 
 func expandCloudBuildTriggerIncludeBuildLogs(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerEventType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerAutodetect(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -1194,6 +1233,13 @@ func expandCloudBuildTriggerBuild(v interface{}, d tpgresource.TerraformResource
 		transformed["source"] = transformedSource
 	}
 
+	transformedDependencies, err := expandCloudBuildTriggerBuildDependencies(original["dependencies"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDependencies); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dependencies"] = transformedDependencies
+	}
+
 	transformedTags, err := expandCloudBuildTriggerBuildTags(original["tags"], d, config)
 	if err != nil {
 		return nil, err
@@ -1271,6 +1317,20 @@ func expandCloudBuildTriggerBuild(v interface{}, d tpgresource.TerraformResource
 		transformed["options"] = transformedOptions
 	}
 
+	transformedServiceAccount, err := expandCloudBuildTriggerBuildServiceAccount(original["service_account"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedServiceAccount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["serviceAccount"] = transformedServiceAccount
+	}
+
+	transformedGitConfig, err := expandCloudBuildTriggerBuildGitConfig(original["git_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGitConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gitConfig"] = transformedGitConfig
+	}
+
 	return transformed, nil
 }
 
@@ -1298,6 +1358,34 @@ func expandCloudBuildTriggerBuildSource(v interface{}, d tpgresource.TerraformRe
 		return nil, err
 	} else if val := reflect.ValueOf(transformedRepoSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["repoSource"] = transformedRepoSource
+	}
+
+	transformedGitSource, err := expandCloudBuildTriggerBuildSourceGitSource(original["git_source"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGitSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gitSource"] = transformedGitSource
+	}
+
+	transformedStorageSourceManifest, err := expandCloudBuildTriggerBuildSourceStorageSourceManifest(original["storage_source_manifest"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStorageSourceManifest); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["storageSourceManifest"] = transformedStorageSourceManifest
+	}
+
+	transformedConnectedRepository, err := expandCloudBuildTriggerBuildSourceConnectedRepository(original["connected_repository"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedConnectedRepository); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["connectedRepository"] = transformedConnectedRepository
+	}
+
+	transformedDeveloperConnectConfig, err := expandCloudBuildTriggerBuildSourceDeveloperConnectConfig(original["developer_connect_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDeveloperConnectConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["developerConnectConfig"] = transformedDeveloperConnectConfig
 	}
 
 	return transformed, nil
@@ -1336,6 +1424,13 @@ func expandCloudBuildTriggerBuildSourceStorageSource(v interface{}, d tpgresourc
 		transformed["generation"] = transformedGeneration
 	}
 
+	transformedSourceFetcher, err := expandCloudBuildTriggerBuildSourceStorageSourceSourceFetcher(original["source_fetcher"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSourceFetcher); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sourceFetcher"] = transformedSourceFetcher
+	}
+
 	return transformed, nil
 }
 
@@ -1348,6 +1443,10 @@ func expandCloudBuildTriggerBuildSourceStorageSourceObject(v interface{}, d tpgr
 }
 
 func expandCloudBuildTriggerBuildSourceStorageSourceGeneration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceStorageSourceSourceFetcher(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -1461,6 +1560,392 @@ func expandCloudBuildTriggerBuildSourceRepoSourceCommitSha(v interface{}, d tpgr
 	return v, nil
 }
 
+func expandCloudBuildTriggerBuildSourceGitSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUrl, err := expandCloudBuildTriggerBuildSourceGitSourceUrl(original["url"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUrl); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["url"] = transformedUrl
+	}
+
+	transformedDir, err := expandCloudBuildTriggerBuildSourceGitSourceDir(original["dir"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDir); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dir"] = transformedDir
+	}
+
+	transformedRevision, err := expandCloudBuildTriggerBuildSourceGitSourceRevision(original["revision"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRevision); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["revision"] = transformedRevision
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildSourceGitSourceUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceGitSourceDir(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceGitSourceRevision(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceStorageSourceManifest(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedBucket, err := expandCloudBuildTriggerBuildSourceStorageSourceManifestBucket(original["bucket"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBucket); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bucket"] = transformedBucket
+	}
+
+	transformedObject, err := expandCloudBuildTriggerBuildSourceStorageSourceManifestObject(original["object"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedObject); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["object"] = transformedObject
+	}
+
+	transformedGeneration, err := expandCloudBuildTriggerBuildSourceStorageSourceManifestGeneration(original["generation"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGeneration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["generation"] = transformedGeneration
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildSourceStorageSourceManifestBucket(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceStorageSourceManifestObject(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceStorageSourceManifestGeneration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceConnectedRepository(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedRepository, err := expandCloudBuildTriggerBuildSourceConnectedRepositoryRepository(original["repository"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRepository); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["repository"] = transformedRepository
+	}
+
+	transformedDir, err := expandCloudBuildTriggerBuildSourceConnectedRepositoryDir(original["dir"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDir); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dir"] = transformedDir
+	}
+
+	transformedRevision, err := expandCloudBuildTriggerBuildSourceConnectedRepositoryRevision(original["revision"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRevision); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["revision"] = transformedRevision
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildSourceConnectedRepositoryRepository(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceConnectedRepositoryDir(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceConnectedRepositoryRevision(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceDeveloperConnectConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedGitRepositoryLink, err := expandCloudBuildTriggerBuildSourceDeveloperConnectConfigGitRepositoryLink(original["git_repository_link"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGitRepositoryLink); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gitRepositoryLink"] = transformedGitRepositoryLink
+	}
+
+	transformedDir, err := expandCloudBuildTriggerBuildSourceDeveloperConnectConfigDir(original["dir"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDir); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dir"] = transformedDir
+	}
+
+	transformedRevision, err := expandCloudBuildTriggerBuildSourceDeveloperConnectConfigRevision(original["revision"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRevision); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["revision"] = transformedRevision
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildSourceDeveloperConnectConfigGitRepositoryLink(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceDeveloperConnectConfigDir(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildSourceDeveloperConnectConfigRevision(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependencies(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedEmpty, err := expandCloudBuildTriggerBuildDependenciesEmpty(original["empty"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["empty"] = transformedEmpty
+		}
+
+		transformedGitSource, err := expandCloudBuildTriggerBuildDependenciesGitSource(original["git_source"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedGitSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["gitSource"] = transformedGitSource
+		}
+
+		transformedGenericArtifact, err := expandCloudBuildTriggerBuildDependenciesGenericArtifact(original["generic_artifact"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedGenericArtifact); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["genericArtifact"] = transformedGenericArtifact
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesEmpty(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedRepository, err := expandCloudBuildTriggerBuildDependenciesGitSourceRepository(original["repository"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRepository); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["repository"] = transformedRepository
+	}
+
+	transformedRevision, err := expandCloudBuildTriggerBuildDependenciesGitSourceRevision(original["revision"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRevision); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["revision"] = transformedRevision
+	}
+
+	transformedRecurseSubmodules, err := expandCloudBuildTriggerBuildDependenciesGitSourceRecurseSubmodules(original["recurse_submodules"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRecurseSubmodules); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["recurseSubmodules"] = transformedRecurseSubmodules
+	}
+
+	transformedDepth, err := expandCloudBuildTriggerBuildDependenciesGitSourceDepth(original["depth"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDepth); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["depth"] = transformedDepth
+	}
+
+	transformedDestPath, err := expandCloudBuildTriggerBuildDependenciesGitSourceDestPath(original["dest_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDestPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["destPath"] = transformedDestPath
+	}
+
+	transformedFetchTags, err := expandCloudBuildTriggerBuildDependenciesGitSourceFetchTags(original["fetch_tags"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFetchTags); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["fetchTags"] = transformedFetchTags
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSourceRepository(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUrl, err := expandCloudBuildTriggerBuildDependenciesGitSourceRepositoryUrl(original["url"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUrl); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["url"] = transformedUrl
+	}
+
+	transformedDeveloperConnect, err := expandCloudBuildTriggerBuildDependenciesGitSourceRepositoryDeveloperConnect(original["developer_connect"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDeveloperConnect); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["developerConnect"] = transformedDeveloperConnect
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSourceRepositoryUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSourceRepositoryDeveloperConnect(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSourceRevision(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSourceRecurseSubmodules(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSourceDepth(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSourceDestPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGitSourceFetchTags(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGenericArtifact(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedResource, err := expandCloudBuildTriggerBuildDependenciesGenericArtifactResource(original["resource"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resource"] = transformedResource
+	}
+
+	transformedDestPath, err := expandCloudBuildTriggerBuildDependenciesGenericArtifactDestPath(original["dest_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDestPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["destPath"] = transformedDestPath
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGenericArtifactResource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildDependenciesGenericArtifactDestPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandCloudBuildTriggerBuildTags(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -1558,6 +2043,13 @@ func expandCloudBuildTriggerBuildAvailableSecrets(v interface{}, d tpgresource.T
 		transformed["secretManager"] = transformedSecretManager
 	}
 
+	transformedInline, err := expandCloudBuildTriggerBuildAvailableSecretsInline(original["inline"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInline); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["inline"] = transformedInline
+	}
+
 	return transformed, nil
 }
 
@@ -1599,6 +2091,53 @@ func expandCloudBuildTriggerBuildAvailableSecretsSecretManagerVersionName(v inte
 
 func expandCloudBuildTriggerBuildAvailableSecretsSecretManagerEnv(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandCloudBuildTriggerBuildAvailableSecretsInline(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedKmsKeyName, err := expandCloudBuildTriggerBuildAvailableSecretsInlineKmsKeyName(original["kms_key_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKmsKeyName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["kmsKeyName"] = transformedKmsKeyName
+		}
+
+		transformedEnvMap, err := expandCloudBuildTriggerBuildAvailableSecretsInlineEnvMap(original["env_map"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedEnvMap); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["envMap"] = transformedEnvMap
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandCloudBuildTriggerBuildAvailableSecretsInlineKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildAvailableSecretsInlineEnvMap(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandCloudBuildTriggerBuildStep(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -1712,6 +2251,41 @@ func expandCloudBuildTriggerBuildStep(v interface{}, d tpgresource.TerraformReso
 			transformed["allowExitCodes"] = transformedAllowExitCodes
 		}
 
+		transformedAutomapSubstitutions, err := expandCloudBuildTriggerBuildStepAutomapSubstitutions(original["automap_substitutions"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAutomapSubstitutions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["automapSubstitutions"] = transformedAutomapSubstitutions
+		}
+
+		transformedExitCode, err := expandCloudBuildTriggerBuildStepExitCode(original["exit_code"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedExitCode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["exitCode"] = transformedExitCode
+		}
+
+		transformedPullTiming, err := expandCloudBuildTriggerBuildStepPullTiming(original["pull_timing"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPullTiming); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["pullTiming"] = transformedPullTiming
+		}
+
+		transformedResults, err := expandCloudBuildTriggerBuildStepResults(original["results"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedResults); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["results"] = transformedResults
+		}
+
+		transformedStatus, err := expandCloudBuildTriggerBuildStepStatus(original["status"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedStatus); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["status"] = transformedStatus
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -1809,6 +2383,106 @@ func expandCloudBuildTriggerBuildStepAllowExitCodes(v interface{}, d tpgresource
 	return v, nil
 }
 
+func expandCloudBuildTriggerBuildStepAutomapSubstitutions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildStepExitCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildStepPullTiming(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedStartTime, err := expandCloudBuildTriggerBuildStepPullTimingStartTime(original["start_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStartTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["startTime"] = transformedStartTime
+	}
+
+	transformedEndTime, err := expandCloudBuildTriggerBuildStepPullTimingEndTime(original["end_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEndTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["endTime"] = transformedEndTime
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildStepPullTimingStartTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildStepPullTimingEndTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildStepResults(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedName, err := expandCloudBuildTriggerBuildStepResultsName(original["name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["name"] = transformedName
+		}
+
+		transformedAttestationContent, err := expandCloudBuildTriggerBuildStepResultsAttestationContent(original["attestation_content"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAttestationContent); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["attestationContent"] = transformedAttestationContent
+		}
+
+		transformedAttestationType, err := expandCloudBuildTriggerBuildStepResultsAttestationType(original["attestation_type"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAttestationType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["attestationType"] = transformedAttestationType
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandCloudBuildTriggerBuildStepResultsName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildStepResultsAttestationContent(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildStepResultsAttestationType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildStepStatus(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandCloudBuildTriggerBuildArtifacts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -1854,6 +2528,27 @@ func expandCloudBuildTriggerBuildArtifacts(v interface{}, d tpgresource.Terrafor
 		return nil, err
 	} else if val := reflect.ValueOf(transformedNpmPackages); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["npmPackages"] = transformedNpmPackages
+	}
+
+	transformedGoModules, err := expandCloudBuildTriggerBuildArtifactsGoModules(original["go_modules"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGoModules); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["goModules"] = transformedGoModules
+	}
+
+	transformedOci, err := expandCloudBuildTriggerBuildArtifactsOci(original["oci"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOci); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["oci"] = transformedOci
+	}
+
+	transformedGenericArtifacts, err := expandCloudBuildTriggerBuildArtifactsGenericArtifacts(original["generic_artifacts"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGenericArtifacts); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["genericArtifacts"] = transformedGenericArtifacts
 	}
 
 	return transformed, nil
@@ -1971,6 +2666,13 @@ func expandCloudBuildTriggerBuildArtifactsMavenArtifacts(v interface{}, d tpgres
 			transformed["path"] = transformedPath
 		}
 
+		transformedDeployFolder, err := expandCloudBuildTriggerBuildArtifactsMavenArtifactsDeployFolder(original["deploy_folder"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDeployFolder); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["deployFolder"] = transformedDeployFolder
+		}
+
 		transformedArtifactId, err := expandCloudBuildTriggerBuildArtifactsMavenArtifactsArtifactId(original["artifact_id"], d, config)
 		if err != nil {
 			return nil, err
@@ -2002,6 +2704,10 @@ func expandCloudBuildTriggerBuildArtifactsMavenArtifactsRepository(v interface{}
 }
 
 func expandCloudBuildTriggerBuildArtifactsMavenArtifactsPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsMavenArtifactsDeployFolder(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -2094,6 +2800,181 @@ func expandCloudBuildTriggerBuildArtifactsNpmPackagesRepository(v interface{}, d
 }
 
 func expandCloudBuildTriggerBuildArtifactsNpmPackagesPackagePath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGoModules(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedRepositoryName, err := expandCloudBuildTriggerBuildArtifactsGoModulesRepositoryName(original["repository_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedRepositoryName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["repositoryName"] = transformedRepositoryName
+		}
+
+		transformedRepositoryLocation, err := expandCloudBuildTriggerBuildArtifactsGoModulesRepositoryLocation(original["repository_location"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedRepositoryLocation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["repositoryLocation"] = transformedRepositoryLocation
+		}
+
+		transformedRepositoryProjectId, err := expandCloudBuildTriggerBuildArtifactsGoModulesRepositoryProjectId(original["repository_project_id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedRepositoryProjectId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["repositoryProjectId"] = transformedRepositoryProjectId
+		}
+
+		transformedSourcePath, err := expandCloudBuildTriggerBuildArtifactsGoModulesSourcePath(original["source_path"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSourcePath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["sourcePath"] = transformedSourcePath
+		}
+
+		transformedModulePath, err := expandCloudBuildTriggerBuildArtifactsGoModulesModulePath(original["module_path"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedModulePath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["modulePath"] = transformedModulePath
+		}
+
+		transformedModuleVersion, err := expandCloudBuildTriggerBuildArtifactsGoModulesModuleVersion(original["module_version"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedModuleVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["moduleVersion"] = transformedModuleVersion
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGoModulesRepositoryName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGoModulesRepositoryLocation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGoModulesRepositoryProjectId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGoModulesSourcePath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGoModulesModulePath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGoModulesModuleVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsOci(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedFile, err := expandCloudBuildTriggerBuildArtifactsOciFile(original["file"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedFile); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["file"] = transformedFile
+		}
+
+		transformedRegistryPath, err := expandCloudBuildTriggerBuildArtifactsOciRegistryPath(original["registry_path"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedRegistryPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["registryPath"] = transformedRegistryPath
+		}
+
+		transformedTags, err := expandCloudBuildTriggerBuildArtifactsOciTags(original["tags"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedTags); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["tags"] = transformedTags
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsOciFile(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsOciRegistryPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsOciTags(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGenericArtifacts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedFolder, err := expandCloudBuildTriggerBuildArtifactsGenericArtifactsFolder(original["folder"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedFolder); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["folder"] = transformedFolder
+		}
+
+		transformedRegistryPath, err := expandCloudBuildTriggerBuildArtifactsGenericArtifactsRegistryPath(original["registry_path"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedRegistryPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["registryPath"] = transformedRegistryPath
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGenericArtifactsFolder(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildArtifactsGenericArtifactsRegistryPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -2207,6 +3088,48 @@ func expandCloudBuildTriggerBuildOptions(v interface{}, d tpgresource.TerraformR
 		transformed["volumes"] = transformedVolumes
 	}
 
+	transformedAutomapSubstitutions, err := expandCloudBuildTriggerBuildOptionsAutomapSubstitutions(original["automap_substitutions"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAutomapSubstitutions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["automapSubstitutions"] = transformedAutomapSubstitutions
+	}
+
+	transformedDefaultLogsBucketBehavior, err := expandCloudBuildTriggerBuildOptionsDefaultLogsBucketBehavior(original["default_logs_bucket_behavior"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDefaultLogsBucketBehavior); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["defaultLogsBucketBehavior"] = transformedDefaultLogsBucketBehavior
+	}
+
+	transformedEnableStructuredLogging, err := expandCloudBuildTriggerBuildOptionsEnableStructuredLogging(original["enable_structured_logging"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnableStructuredLogging); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enableStructuredLogging"] = transformedEnableStructuredLogging
+	}
+
+	transformedPool, err := expandCloudBuildTriggerBuildOptionsPool(original["pool"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPool); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pool"] = transformedPool
+	}
+
+	transformedPubsubTopic, err := expandCloudBuildTriggerBuildOptionsPubsubTopic(original["pubsub_topic"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPubsubTopic); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pubsubTopic"] = transformedPubsubTopic
+	}
+
+	transformedResolvedWorkerRelease, err := expandCloudBuildTriggerBuildOptionsResolvedWorkerRelease(original["resolved_worker_release"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResolvedWorkerRelease); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resolvedWorkerRelease"] = transformedResolvedWorkerRelease
+	}
+
 	return transformed, nil
 }
 
@@ -2299,6 +3222,126 @@ func expandCloudBuildTriggerBuildOptionsVolumesName(v interface{}, d tpgresource
 }
 
 func expandCloudBuildTriggerBuildOptionsVolumesPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsAutomapSubstitutions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsDefaultLogsBucketBehavior(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsEnableStructuredLogging(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsPool(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedName, err := expandCloudBuildTriggerBuildOptionsPoolName(original["name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["name"] = transformedName
+	}
+
+	transformedWorkerRelease, err := expandCloudBuildTriggerBuildOptionsPoolWorkerRelease(original["worker_release"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedWorkerRelease); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["workerRelease"] = transformedWorkerRelease
+	}
+
+	transformedResolvedWorkerRelease, err := expandCloudBuildTriggerBuildOptionsPoolResolvedWorkerRelease(original["resolved_worker_release"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResolvedWorkerRelease); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resolvedWorkerRelease"] = transformedResolvedWorkerRelease
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsPoolName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsPoolWorkerRelease(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsPoolResolvedWorkerRelease(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsPubsubTopic(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildOptionsResolvedWorkerRelease(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildServiceAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildTriggerBuildGitConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedHttp, err := expandCloudBuildTriggerBuildGitConfigHttp(original["http"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedHttp); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["http"] = transformedHttp
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildGitConfigHttp(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedProxySecretVersionName, err := expandCloudBuildTriggerBuildGitConfigHttpProxySecretVersionName(original["proxy_secret_version_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProxySecretVersionName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["proxySecretVersionName"] = transformedProxySecretVersionName
+	}
+
+	return transformed, nil
+}
+
+func expandCloudBuildTriggerBuildGitConfigHttpProxySecretVersionName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
