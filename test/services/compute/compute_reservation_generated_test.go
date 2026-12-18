@@ -34,6 +34,9 @@ func TestAccComputeReservation(t *testing.T) {
 			Name: "TestAccComputeReservation_reservationSharingPolicyExample",
 		},
 		{
+			Name: "TestAccComputeReservation_reservationResourcePoliciesExample",
+		},
+		{
 			Name: "TestAccComputeReservation_sharedReservationBasicExample",
 		},
 		{
@@ -53,6 +56,9 @@ func TestAccComputeReservation(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeReservation_earlyAccessMaintenance",
+		},
+		{
+			Name: "TestAccComputeReservation_schedulingType",
 		},
 	}
 
@@ -82,6 +88,7 @@ func TestAccComputeReservation(t *testing.T) {
 					"params",
 					"params.resource_manager_tags",
 					"provider",
+					"scheduling_type",
 					"share_settings",
 					"share_settings.project_map",
 					"share_settings.projects",

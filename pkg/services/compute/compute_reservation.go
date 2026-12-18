@@ -52,6 +52,45 @@ func computeReservationProjectMapDiffSuppress(k, old, new string, d *schema.Reso
 	return false
 }
 
+func computeReservationResourcePoliciesDiffSuppress(k, old, new string, _ *schema.ResourceData) bool {
+	if strings.HasSuffix(k, ".%") || old == "" || new == "" {
+		return false
+	}
+	oldRel, err := tpgresource.GetRelativePath(old)
+	if err != nil {
+		oldRel = old
+	}
+	newRel, err := tpgresource.GetRelativePath(new)
+	if err != nil {
+		newRel = new
+	}
+	if oldRel == newRel {
+		return true
+	}
+	// Compute Engine returns resourcePolicies values with the canonical project number
+	// (projects/<project_number>/regions/<region>/resourcePolicies/<name>), while users
+	// commonly supply a self_link or relative path using the project ID or partial path.
+	oldParts := strings.Split(oldRel, "/")
+	newParts := strings.Split(newRel, "/")
+	if len(oldParts) == 6 && len(newParts) == 6 &&
+		oldParts[0] == "projects" && newParts[0] == "projects" &&
+		oldParts[2] == newParts[2] && oldParts[3] == newParts[3] &&
+		oldParts[4] == newParts[4] && oldParts[5] == newParts[5] {
+		_, oldIsNum := strconv.ParseInt(oldParts[1], 10, 64)
+		_, newIsNum := strconv.ParseInt(newParts[1], 10, 64)
+		if (oldIsNum == nil) != (newIsNum == nil) {
+			return true
+		}
+	}
+	if strings.HasPrefix(newRel, "regions/") && strings.HasSuffix(oldRel, "/"+newRel) {
+		return true
+	}
+	if strings.HasPrefix(oldRel, "regions/") && strings.HasSuffix(newRel, "/"+oldRel) {
+		return true
+	}
+	return false
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -307,6 +346,25 @@ and values are in the format tagValues/456.`,
 					},
 				},
 			},
+			"resource_policies": {
+				Type:             schema.TypeMap,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: computeReservationResourcePoliciesDiffSuppress,
+				Description: `Resource policies to be added to this reservation. The key is defined by user,
+and the value is resource policy url. This is to define placement policy with
+reservation.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"scheduling_type": {
+				Type:         schema.TypeString,
+				Computed:     true,
+				Optional:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"GROUPED", "INDEPENDENT", ""}),
+				Description: `Specifies the scheduling type for planned maintenance on this reservation.
+
+~> **Note:** Compute Engine only allows updating 'scheduling_type' in place on Hypercompute Cluster reservations ('deployment_type' set). On standard reservations ('deployment_type' unset), changing this field forces recreation of the reservation. Possible values: ["GROUPED", "INDEPENDENT"]`,
+			},
 			"share_settings": {
 				Type:        schema.TypeList,
 				Computed:    true,
@@ -354,11 +412,32 @@ consume this reservation. Otherwise, it can be consumed by VMs with
 affinity for any reservation. Defaults to false.`,
 				Default: false,
 			},
+			"advanced_deployment_control": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Advanced control for cluster management, applicable only to DENSE deployment type reservations.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"aggregate_reservation": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Reservation for aggregated resources, providing shape flexibility.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"commitment": {
 				Type:     schema.TypeString,
 				Computed: true,
 				Description: `Full or partial URL to a parent commitment. This field displays for
 reservations that are tied to a commitment.`,
+			},
+			"confidential_compute_type": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The confidential compute type for this reservation. Possible values include 'CONFIDENTIAL_COMPUTE_TYPE_BMSAI' and 'CONFIDENTIAL_COMPUTE_TYPE_TDX'.`,
 			},
 			"creation_timestamp": {
 				Type:        schema.TypeString,
@@ -386,6 +465,19 @@ reservations that are tied to a commitment.`,
 				Description: `Full or partial URL to parent commitments. This field displays for reservations that are tied to multiple commitments.`,
 				Elem: &schema.Schema{
 					Type: schema.TypeString,
+				},
+			},
+			"protection_tier": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The protection tier for this reservation. Possible values include 'STANDARD' and 'CAPACITY_OPTIMIZED'.`,
+			},
+			"resource_metadata": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Metadata about the resource.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
 				},
 			},
 			"resource_status": {
