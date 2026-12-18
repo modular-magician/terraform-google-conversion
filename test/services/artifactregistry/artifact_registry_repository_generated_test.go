@@ -49,7 +49,13 @@ func TestAccArtifactRegistryRepository(t *testing.T) {
 			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteAptExample",
 		},
 		{
+			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteAptCustomExample",
+		},
+		{
 			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteYumExample",
+		},
+		{
+			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteYumCustomExample",
 		},
 		{
 			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryCleanupExample",
