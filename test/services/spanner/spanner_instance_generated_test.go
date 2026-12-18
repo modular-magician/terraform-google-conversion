@@ -42,6 +42,12 @@ func TestAccSpannerInstance(t *testing.T) {
 			Name: "TestAccSpannerInstance_spannerInstanceMultiRegionalExample",
 		},
 		{
+			Name: "TestAccSpannerInstance_spannerInstanceFreeInstanceExample",
+		},
+		{
+			Name: "TestAccSpannerInstance_spannerInstanceTagsExample",
+		},
+		{
 			Name: "TestAccSpannerInstance_basic",
 		},
 		{
@@ -112,6 +118,7 @@ func TestAccSpannerInstance(t *testing.T) {
 					"lifecycle",
 					"processing_units",
 					"provider",
+					"tags",
 					"timeouts",
 				},
 				"google_spanner_instance",
