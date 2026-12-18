@@ -133,7 +133,7 @@ func (c *MonitoringAlertPolicyCai2hclConverter) convertResourceData(asset caiass
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"creation_record": struct{}{}, "name": struct{}{}}
+	outputFields := map[string]struct{}{"creation_record": struct{}{}, "mutation_record": struct{}{}, "name": struct{}{}, "validity": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//monitoring.googleapis.com/{{name}}", outputFields, hclData)
 
 	hclData["display_name"] = flattenMonitoringAlertPolicyDisplayName(res["displayName"], d, config)
