@@ -184,6 +184,13 @@ func expandDNSPolicyAlternativeNameServerConfig(v interface{}, d tpgresource.Ter
 		transformed["outboundEndpoints"] = transformedOutboundEndpoints
 	}
 
+	transformedKind, err := expandDNSPolicyAlternativeNameServerConfigKind(original["kind"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kind"] = transformedKind
+	}
+
 	return transformed, nil
 }
 
@@ -208,11 +215,25 @@ func expandDNSPolicyAlternativeNameServerConfigTargetNameServers(v interface{}, 
 			transformed["ipv4Address"] = transformedIpv4Address
 		}
 
+		transformedIpv6Address, err := expandDNSPolicyAlternativeNameServerConfigTargetNameServersIpv6Address(original["ipv6_address"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedIpv6Address); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["ipv6Address"] = transformedIpv6Address
+		}
+
 		transformedForwardingPath, err := expandDNSPolicyAlternativeNameServerConfigTargetNameServersForwardingPath(original["forwarding_path"], d, config)
 		if err != nil {
 			return nil, err
 		} else if val := reflect.ValueOf(transformedForwardingPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 			transformed["forwardingPath"] = transformedForwardingPath
+		}
+
+		transformedKind, err := expandDNSPolicyAlternativeNameServerConfigTargetNameServersKind(original["kind"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["kind"] = transformedKind
 		}
 
 		req = append(req, transformed)
@@ -224,7 +245,15 @@ func expandDNSPolicyAlternativeNameServerConfigTargetNameServersIpv4Address(v in
 	return v, nil
 }
 
+func expandDNSPolicyAlternativeNameServerConfigTargetNameServersIpv6Address(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandDNSPolicyAlternativeNameServerConfigTargetNameServersForwardingPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDNSPolicyAlternativeNameServerConfigTargetNameServersKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -248,12 +277,27 @@ func expandDNSPolicyAlternativeNameServerConfigOutboundEndpoints(v interface{}, 
 			transformed["name"] = transformedName
 		}
 
+		transformedKind, err := expandDNSPolicyAlternativeNameServerConfigOutboundEndpointsKind(original["kind"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["kind"] = transformedKind
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
 }
 
 func expandDNSPolicyAlternativeNameServerConfigOutboundEndpointsName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDNSPolicyAlternativeNameServerConfigOutboundEndpointsKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDNSPolicyAlternativeNameServerConfigKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -280,6 +324,13 @@ func expandDNSPolicyDns64Config(v interface{}, d tpgresource.TerraformResourceDa
 		transformed["scope"] = transformedScope
 	}
 
+	transformedKind, err := expandDNSPolicyDns64ConfigKind(original["kind"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kind"] = transformedKind
+	}
+
 	return transformed, nil
 }
 
@@ -302,10 +353,25 @@ func expandDNSPolicyDns64ConfigScope(v interface{}, d tpgresource.TerraformResou
 		transformed["allQueries"] = transformedAllQueries
 	}
 
+	transformedKind, err := expandDNSPolicyDns64ConfigScopeKind(original["kind"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kind"] = transformedKind
+	}
+
 	return transformed, nil
 }
 
 func expandDNSPolicyDns64ConfigScopeAllQueries(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDNSPolicyDns64ConfigScopeKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDNSPolicyDns64ConfigKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -342,6 +408,13 @@ func expandDNSPolicyNetworks(v interface{}, d tpgresource.TerraformResourceData,
 			transformed["networkUrl"] = transformedNetworkUrl
 		}
 
+		transformedKind, err := expandDNSPolicyNetworksKind(original["kind"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["kind"] = transformedKind
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -358,4 +431,8 @@ func expandDNSPolicyNetworksNetworkUrl(v interface{}, d tpgresource.TerraformRes
 		return "", err
 	}
 	return tpgresource.ConvertSelfLinkToV1(url), nil
+}
+
+func expandDNSPolicyNetworksKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
