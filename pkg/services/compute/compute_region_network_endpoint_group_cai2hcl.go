@@ -133,12 +133,14 @@ func (c *ComputeRegionNetworkEndpointGroupCai2hclConverter) convertResourceData(
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"generated_id": struct{}{}}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "effective_annotations": struct{}{}, "generated_id": struct{}{}, "size": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/regions/{{region}}/networkEndpointGroups/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenComputeRegionNetworkEndpointGroupName(res["name"], d, config)
 	hclData["description"] = flattenComputeRegionNetworkEndpointGroupDescription(res["description"], d, config)
 	hclData["network_endpoint_type"] = flattenComputeRegionNetworkEndpointGroupNetworkEndpointType(res["networkEndpointType"], d, config)
+	hclData["default_port"] = flattenComputeRegionNetworkEndpointGroupDefaultPort(res["defaultPort"], d, config)
+	hclData["annotations"] = flattenComputeRegionNetworkEndpointGroupAnnotations(res["annotations"], d, config)
 	hclData["psc_target_service"] = flattenComputeRegionNetworkEndpointGroupPscTargetService(res["pscTargetService"], d, config)
 	hclData["network"] = flattenComputeRegionNetworkEndpointGroupNetwork(res["network"], d, config)
 	hclData["subnetwork"] = flattenComputeRegionNetworkEndpointGroupSubnetwork(res["subnetwork"], d, config)
@@ -180,6 +182,27 @@ func flattenComputeRegionNetworkEndpointGroupDescription(v interface{}, d *schem
 }
 
 func flattenComputeRegionNetworkEndpointGroupNetworkEndpointType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeRegionNetworkEndpointGroupDefaultPort(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenComputeRegionNetworkEndpointGroupAnnotations(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
