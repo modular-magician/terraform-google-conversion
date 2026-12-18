@@ -112,6 +112,12 @@ func GetDiscoveryEngineUserStoreCaiObject(d tpgresource.TerraformResourceData, c
 
 func GetDiscoveryEngineUserStoreApiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	displayNameProp, err := expandDiscoveryEngineUserStoreDisplayName(d.Get("display_name"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("display_name"); !tpgresource.IsEmptyValue(reflect.ValueOf(displayNameProp)) && (ok || !reflect.DeepEqual(v, displayNameProp)) {
+		obj["displayName"] = displayNameProp
+	}
 	defaultLicenseConfigProp, err := expandDiscoveryEngineUserStoreDefaultLicenseConfig(d.Get("default_license_config"), d, config)
 	if err != nil {
 		return nil, err
@@ -132,6 +138,10 @@ func GetDiscoveryEngineUserStoreApiObject(d tpgresource.TerraformResourceData, c
 	}
 
 	return obj, nil
+}
+
+func expandDiscoveryEngineUserStoreDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandDiscoveryEngineUserStoreDefaultLicenseConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
