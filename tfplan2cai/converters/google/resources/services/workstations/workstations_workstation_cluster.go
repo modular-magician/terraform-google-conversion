@@ -142,6 +142,12 @@ func GetWorkstationsWorkstationClusterApiObject(d tpgresource.TerraformResourceD
 	} else if v, ok := d.GetOkExists("workstation_launch_url"); !tpgresource.IsEmptyValue(reflect.ValueOf(workstationLaunchUrlProp)) && (ok || !reflect.DeepEqual(v, workstationLaunchUrlProp)) {
 		obj["workstationLaunchUrl"] = workstationLaunchUrlProp
 	}
+	consoleBaseUrlProp, err := expandWorkstationsWorkstationClusterConsoleBaseUrl(d.Get("console_base_url"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("console_base_url"); !tpgresource.IsEmptyValue(reflect.ValueOf(consoleBaseUrlProp)) && (ok || !reflect.DeepEqual(v, consoleBaseUrlProp)) {
+		obj["consoleBaseUrl"] = consoleBaseUrlProp
+	}
 	etagProp, err := expandWorkstationsWorkstationClusterEtag(d.Get("etag"), d, config)
 	if err != nil {
 		return nil, err
@@ -159,6 +165,12 @@ func GetWorkstationsWorkstationClusterApiObject(d tpgresource.TerraformResourceD
 		return nil, err
 	} else if v, ok := d.GetOkExists("domain_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(domainConfigProp)) && (ok || !reflect.DeepEqual(v, domainConfigProp)) {
 		obj["domainConfig"] = domainConfigProp
+	}
+	gatewayConfigProp, err := expandWorkstationsWorkstationClusterGatewayConfig(d.Get("gateway_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("gateway_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(gatewayConfigProp)) && (ok || !reflect.DeepEqual(v, gatewayConfigProp)) {
+		obj["gatewayConfig"] = gatewayConfigProp
 	}
 	tagsProp, err := expandWorkstationsWorkstationClusterTags(d.Get("tags"), d, config)
 	if err != nil {
@@ -199,6 +211,10 @@ func expandWorkstationsWorkstationClusterWorkstationAuthorizationUrl(v interface
 }
 
 func expandWorkstationsWorkstationClusterWorkstationLaunchUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationClusterConsoleBaseUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -288,6 +304,32 @@ func expandWorkstationsWorkstationClusterDomainConfig(v interface{}, d tpgresour
 }
 
 func expandWorkstationsWorkstationClusterDomainConfigDomain(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationClusterGatewayConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedHttp2Enabled, err := expandWorkstationsWorkstationClusterGatewayConfigHttp2Enabled(original["http2_enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["http2Enabled"] = transformedHttp2Enabled
+	}
+
+	return transformed, nil
+}
+
+func expandWorkstationsWorkstationClusterGatewayConfigHttp2Enabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
