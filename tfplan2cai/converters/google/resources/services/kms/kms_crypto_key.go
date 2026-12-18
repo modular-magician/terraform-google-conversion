@@ -177,6 +177,14 @@ func resourceKMSCryptoKeyEncoder(d tpgresource.TerraformResourceData, meta inter
 		obj["nextRotationTime"] = nextRotation
 	}
 
+	// Preserve an explicitly configured empty key_access_justifications_policy {} block (deny-all)
+	// on Create, because omitting it allows all access (or uses the default policy).
+	if v, ok := d.Get("key_access_justifications_policy").([]interface{}); ok && len(v) > 0 {
+		if _, exists := obj["keyAccessJustificationsPolicy"]; !exists {
+			obj["keyAccessJustificationsPolicy"] = map[string]interface{}{}
+		}
+	}
+
 	// set to false if it is not true explicitly
 	if !(d.Get("skip_initial_version_creation").(bool)) {
 		if err := d.Set("skip_initial_version_creation", false); err != nil {
@@ -249,8 +257,13 @@ func expandKMSCryptoKeyKeyAccessJustificationsPolicy(v interface{}, d tpgresourc
 		return nil, nil
 	}
 	l := v.([]interface{})
-	if len(l) == 0 || l[0] == nil {
+	if len(l) == 0 {
 		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
 	}
 	raw := l[0]
 	original := raw.(map[string]interface{})
@@ -259,7 +272,7 @@ func expandKMSCryptoKeyKeyAccessJustificationsPolicy(v interface{}, d tpgresourc
 	transformedAllowedAccessReasons, err := expandKMSCryptoKeyKeyAccessJustificationsPolicyAllowedAccessReasons(original["allowed_access_reasons"], d, config)
 	if err != nil {
 		return nil, err
-	} else if val := reflect.ValueOf(transformedAllowedAccessReasons); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+	} else {
 		transformed["allowedAccessReasons"] = transformedAllowedAccessReasons
 	}
 
