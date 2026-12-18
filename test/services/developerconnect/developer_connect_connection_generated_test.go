@@ -52,6 +52,15 @@ func TestAccDeveloperConnectConnection(t *testing.T) {
 			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionHttpConnBearerExample",
 		},
 		{
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGitProxyConfigExample",
+		},
+		{
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGithubEnterpriseOrganizationExample",
+		},
+		{
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionSecureSourceManagerInstanceExample",
+		},
+		{
 			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGithubUpdate",
 		},
 		{
