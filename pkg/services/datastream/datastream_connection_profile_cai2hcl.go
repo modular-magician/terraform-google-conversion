@@ -145,6 +145,7 @@ func (c *DatastreamConnectionProfileCai2hclConverter) convertResourceData(asset 
 	hclData["postgresql_profile"] = flattenDatastreamConnectionProfilePostgresqlProfile(res["postgresqlProfile"], d, config)
 	hclData["sql_server_profile"] = flattenDatastreamConnectionProfileSqlServerProfile(res["sqlServerProfile"], d, config)
 	hclData["mongodb_profile"] = flattenDatastreamConnectionProfileMongodbProfile(res["mongodbProfile"], d, config)
+	hclData["workday_profile"] = flattenDatastreamConnectionProfileWorkdayProfile(res["workdayProfile"], d, config)
 	hclData["forward_ssh_connectivity"] = flattenDatastreamConnectionProfileForwardSshConnectivity(res["forwardSshConnectivity"], d, config)
 	hclData["private_connectivity"] = flattenDatastreamConnectionProfilePrivateConnectivity(res["privateConnectivity"], d, config)
 
@@ -569,9 +570,8 @@ func flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerVerificat
 	transformed := make(map[string]interface{})
 	transformed["ca_certificate"] =
 		flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerVerificationCaCertificate(original["caCertificate"], d, config)
-	if tgcresource.AllValuesAreNil(transformed) {
-		return nil
-	}
+	transformed["server_certificate_hostname"] =
+		flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerVerificationServerCertificateHostname(original["serverCertificateHostname"], d, config)
 	return []interface{}{transformed}
 }
 
@@ -582,6 +582,16 @@ func flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerVerificat
 	transformed := v.(string)
 	if transformed == "" {
 		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerVerificationServerCertificateHostname(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
 	}
 	return v
 }
@@ -598,9 +608,8 @@ func flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerAndClient
 		flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerAndClientVerificationClientKey(original["clientKey"], d, config)
 	transformed["ca_certificate"] =
 		flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerAndClientVerificationCaCertificate(original["caCertificate"], d, config)
-	if tgcresource.AllValuesAreNil(transformed) {
-		return nil
-	}
+	transformed["server_certificate_hostname"] =
+		flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerAndClientVerificationServerCertificateHostname(original["serverCertificateHostname"], d, config)
 	return []interface{}{transformed}
 }
 
@@ -633,6 +642,16 @@ func flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerAndClient
 	transformed := v.(string)
 	if transformed == "" {
 		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamConnectionProfilePostgresqlProfileSslConfigServerAndClientVerificationServerCertificateHostname(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
 	}
 	return v
 }
@@ -934,6 +953,155 @@ func flattenDatastreamConnectionProfileMongodbProfileStandardConnectionFormat(v 
 }
 
 func flattenDatastreamConnectionProfileMongodbProfileStandardConnectionFormatDirectConnection(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfile(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["host"] =
+		flattenDatastreamConnectionProfileWorkdayProfileHost(original["host"], d, config)
+	transformed["tenant"] =
+		flattenDatastreamConnectionProfileWorkdayProfileTenant(original["tenant"], d, config)
+	transformed["oauth_refresh_token_credentials"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentials(original["oauthRefreshTokenCredentials"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileHost(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileTenant(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentials(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["oauth_client_credentials"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentials(original["oauthClientCredentials"], d, config)
+	transformed["refresh_token"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsRefreshToken(original["refreshToken"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentials(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["client_id"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentialsClientId(original["clientId"], d, config)
+	transformed["client_secret"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentialsClientSecret(original["clientSecret"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentialsClientId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentialsClientSecret(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["raw_value"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentialsClientSecretRawValue(original["rawValue"], d, config)
+	transformed["secret_version"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentialsClientSecretSecretVersion(original["secretVersion"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentialsClientSecretRawValue(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsOauthClientCredentialsClientSecretSecretVersion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsRefreshToken(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["raw_value"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsRefreshTokenRawValue(original["rawValue"], d, config)
+	transformed["secret_version"] =
+		flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsRefreshTokenSecretVersion(original["secretVersion"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsRefreshTokenRawValue(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatastreamConnectionProfileWorkdayProfileOauthRefreshTokenCredentialsRefreshTokenSecretVersion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
 	return v
 }
 
