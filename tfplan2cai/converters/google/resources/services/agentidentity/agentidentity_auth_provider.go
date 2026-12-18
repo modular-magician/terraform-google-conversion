@@ -517,11 +517,32 @@ func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProvider(v inte
 		transformed["customIssuer"] = transformedCustomIssuer
 	}
 
+	transformedGoogleAccount, err := expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderGoogleAccount(original["google_account"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["googleAccount"] = transformedGoogleAccount
+	}
+
+	transformedIdJagInput, err := expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdJagInput(original["id_jag_input"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["idJagInput"] = transformedIdJagInput
+	}
+
 	transformedIdTokenInput, err := expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdTokenInput(original["id_token_input"], d, config)
 	if err != nil {
 		return nil, err
 	} else if val := reflect.ValueOf(transformedIdTokenInput); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["idTokenInput"] = transformedIdTokenInput
+	}
+
+	transformedWorkforceIdentityFederation, err := expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderWorkforceIdentityFederation(original["workforce_identity_federation"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["workforceIdentityFederation"] = transformedWorkforceIdentityFederation
 	}
 
 	return transformed, nil
@@ -638,6 +659,42 @@ func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderCustomI
 	return v, nil
 }
 
+func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderGoogleAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdJagInput(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
 func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdTokenInput(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -649,6 +706,13 @@ func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdToken
 	raw := l[0]
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
+
+	transformedAgentIdentityPool, err := expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdTokenInputAgentIdentityPool(original["agent_identity_pool"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["agentIdentityPool"] = transformedAgentIdentityPool
+	}
 
 	transformedIdJagAdditionalClaims, err := expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdTokenInputIdJagAdditionalClaims(original["id_jag_additional_claims"], d, config)
 	if err != nil {
@@ -667,6 +731,24 @@ func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdToken
 	return transformed, nil
 }
 
+func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdTokenInputAgentIdentityPool(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
 func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdTokenInputIdJagAdditionalClaims(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	b := []byte(v.(string))
 	if len(b) == 0 {
@@ -681,6 +763,24 @@ func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdToken
 
 func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderIdTokenInputIdJagAuthProvider(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandAgentIdentityAuthProviderAuthProviderTypeParamsXaaAuthProviderWorkforceIdentityFederation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
 }
 
 func expandAgentIdentityAuthProviderBlockedScopes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
