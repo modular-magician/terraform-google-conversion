@@ -134,6 +134,111 @@ are not able to manage its users.`,
 				Optional:    true,
 				Description: `Whether to enable email link user authentication.`,
 			},
+			"recaptcha_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `The reCAPTCHA Enterprise integration config for the tenant.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"email_password_enforcement_state": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"OFF", "AUDIT", "ENFORCE", ""}),
+							Description: `The reCAPTCHA config for the email/password provider, containing the enforcement status.
+The email/password provider contains all email-related user flows protected by reCAPTCHA. Possible values: ["OFF", "AUDIT", "ENFORCE"]`,
+						},
+						"managed_rules": {
+							Type:     schema.TypeList,
+							Optional: true,
+							Description: `The managed rules for authentication action based on reCAPTCHA scores.
+The rules are shared across providers for a given tenant project.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"action": {
+										Type:         schema.TypeString,
+										Required:     true,
+										ValidateFunc: verify.ValidateEnum([]string{"BLOCK"}),
+										Description: `The action taken if the reCAPTCHA score of a request is within the
+interval [start_score, end_score]. Possible values: ["BLOCK"]`,
+									},
+									"end_score": {
+										Type:     schema.TypeFloat,
+										Optional: true,
+										Description: `The end score (inclusive) of the score range for an action.
+Must be a value between 0.0 and 1.0, at 11 discrete values;
+e.g. 0.0, 0.1, 0.2, 0.3, ... 0.9, 1.0.
+A score of 0.0 indicates the riskiest request (likely a bot),
+whereas 1.0 indicates the safest request (likely a human).`,
+									},
+								},
+							},
+						},
+						"phone_enforcement_state": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"OFF", "ENFORCE", ""}),
+							Description: `The reCAPTCHA config for the phone provider, containing the enforcement status.
+The phone provider contains all SMS-related user flows protected by reCAPTCHA. Possible values: ["OFF", "ENFORCE"]`,
+						},
+						"recaptcha_keys": {
+							Type:        schema.TypeSet,
+							Computed:    true,
+							Optional:    true,
+							Description: `The reCAPTCHA Enterprise keys used by the tenant.`,
+							Elem:        identityplatformTenantRecaptchaConfigRecaptchaKeysSchema(),
+							// Default schema.HashSchema is used.
+						},
+						"toll_fraud_managed_rules": {
+							Type:     schema.TypeList,
+							Optional: true,
+							Description: `The managed rules for the authentication action based on reCAPTCHA toll
+fraud risk scores. Toll fraud managed rules only take effect when
+'phone_enforcement_state' is 'ENFORCE' and 'use_sms_toll_fraud_protection'
+is true.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"action": {
+										Type:         schema.TypeString,
+										Required:     true,
+										ValidateFunc: verify.ValidateEnum([]string{"BLOCK"}),
+										Description: `The action taken if the reCAPTCHA score of a request is within the
+interval [start_score, end_score]. Possible values: ["BLOCK"]`,
+									},
+									"start_score": {
+										Type:     schema.TypeFloat,
+										Optional: true,
+										Description: `The start score (inclusive) for an action.
+Must be a value between 0.0 and 1.0, at 11 discrete values;
+e.g. 0.0, 0.1, 0.2, 0.3, ... 0.9, 1.0.
+A score of 0.0 indicates the safest request (likely legitimate),
+whereas 1.0 indicates the riskiest request (likely toll fraud).`,
+									},
+								},
+							},
+						},
+						"use_account_defender": {
+							Type:     schema.TypeBool,
+							Optional: true,
+							Description: `Whether to use the account defender for reCAPTCHA assessment.
+Defaults to 'false'.`,
+						},
+						"use_sms_bot_score": {
+							Type:     schema.TypeBool,
+							Optional: true,
+							Description: `Whether to use the reCAPTCHA Enterprise bot score for the reCAPTCHA phone provider.
+Can only be true when 'phone_enforcement_state' is 'ENFORCE'.`,
+						},
+						"use_sms_toll_fraud_protection": {
+							Type:     schema.TypeBool,
+							Optional: true,
+							Description: `Whether to use the reCAPTCHA Enterprise SMS toll fraud protection risk score
+for the reCAPTCHA phone provider. Can only be true when 'phone_enforcement_state'
+is 'ENFORCE'.`,
+						},
+					},
+				},
+			},
 			"name": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -147,5 +252,24 @@ are not able to manage its users.`,
 			},
 		},
 		UseJSONNumber: true,
+	}
+}
+
+func identityplatformTenantRecaptchaConfigRecaptchaKeysSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"key": {
+				Type:     schema.TypeString,
+				Required: true,
+				Description: `The reCAPTCHA Enterprise key resource name, e.g.
+"projects/{project}/keys/{key}".`,
+			},
+			"type": {
+				Type:         schema.TypeString,
+				Required:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"WEB", "IOS", "ANDROID"}),
+				Description:  `The client's platform type. Possible values: ["WEB", "IOS", "ANDROID"]`,
+			},
+		},
 	}
 }
