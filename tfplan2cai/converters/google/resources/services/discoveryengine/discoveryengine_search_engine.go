@@ -184,6 +184,12 @@ func GetDiscoveryEngineSearchEngineApiObject(d tpgresource.TerraformResourceData
 	} else if v, ok := d.GetOkExists("model_configs"); !tpgresource.IsEmptyValue(reflect.ValueOf(modelConfigsProp)) && (ok || !reflect.DeepEqual(v, modelConfigsProp)) {
 		obj["modelConfigs"] = modelConfigsProp
 	}
+	sessionConfigProp, err := expandDiscoveryEngineSearchEngineSessionConfig(d.Get("session_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("session_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(sessionConfigProp)) && (ok || !reflect.DeepEqual(v, sessionConfigProp)) {
+		obj["sessionConfig"] = sessionConfigProp
+	}
 
 	return resourceDiscoveryEngineSearchEngineEncoder(d, config, obj)
 }
@@ -430,4 +436,63 @@ func expandDiscoveryEngineSearchEngineModelConfigs(v interface{}, d tpgresource.
 		m[k] = val.(string)
 	}
 	return m, nil
+}
+
+func expandDiscoveryEngineSearchEngineSessionConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSessionManagementPolicy, err := expandDiscoveryEngineSearchEngineSessionConfigSessionManagementPolicy(original["session_management_policy"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSessionManagementPolicy); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sessionManagementPolicy"] = transformedSessionManagementPolicy
+	}
+
+	transformedSessionTtl, err := expandDiscoveryEngineSearchEngineSessionConfigSessionTtl(original["session_ttl"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSessionTtl); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sessionTtl"] = transformedSessionTtl
+	}
+
+	return transformed, nil
+}
+
+func expandDiscoveryEngineSearchEngineSessionConfigSessionManagementPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDiscoveryEngineSearchEngineSessionConfigSessionTtl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDays, err := expandDiscoveryEngineSearchEngineSessionConfigSessionTtlDays(original["days"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDays); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["days"] = transformedDays
+	}
+
+	return transformed, nil
+}
+
+func expandDiscoveryEngineSearchEngineSessionConfigSessionTtlDays(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
