@@ -38,6 +38,9 @@ func TestAccFilestoreInstance(t *testing.T) {
 			Name: "TestAccFilestoreInstance_filestoreInstanceProtocolExample",
 		},
 		{
+			Name: "TestAccFilestoreInstance_filestoreInstancePscExample",
+		},
+		{
 			Name: "TestAccFilestoreInstance_update",
 		},
 		{
@@ -54,9 +57,6 @@ func TestAccFilestoreInstance(t *testing.T) {
 		},
 		{
 			Name: "TestAccFilestoreInstance_replication",
-		},
-		{
-			Name: "TestAccFilestoreInstance_psc",
 		},
 		{
 			Name: "TestAccFilestoreInstance_nfsExportOptionsNetwork_update",
