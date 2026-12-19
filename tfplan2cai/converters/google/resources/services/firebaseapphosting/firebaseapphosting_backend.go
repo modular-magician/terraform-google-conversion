@@ -142,6 +142,12 @@ func GetFirebaseAppHostingBackendApiObject(d tpgresource.TerraformResourceData, 
 	} else if v, ok := d.GetOkExists("environment"); !tpgresource.IsEmptyValue(reflect.ValueOf(environmentProp)) && (ok || !reflect.DeepEqual(v, environmentProp)) {
 		obj["environment"] = environmentProp
 	}
+	requestLogsDisabledProp, err := expandFirebaseAppHostingBackendRequestLogsDisabled(d.Get("request_logs_disabled"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("request_logs_disabled"); !tpgresource.IsEmptyValue(reflect.ValueOf(requestLogsDisabledProp)) && (ok || !reflect.DeepEqual(v, requestLogsDisabledProp)) {
+		obj["requestLogsDisabled"] = requestLogsDisabledProp
+	}
 	etagProp, err := expandFirebaseAppHostingBackendEtag(d.Get("etag"), d, config)
 	if err != nil {
 		return nil, err
@@ -187,6 +193,10 @@ func expandFirebaseAppHostingBackendDisplayName(v interface{}, d tpgresource.Ter
 }
 
 func expandFirebaseAppHostingBackendEnvironment(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBackendRequestLogsDisabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
