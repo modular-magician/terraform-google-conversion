@@ -45,6 +45,15 @@ func TestAccDatastreamConnectionProfile(t *testing.T) {
 			Name: "TestAccDatastreamConnectionProfile_datastreamConnectionProfilePostgresSecretManagerExample",
 		},
 		{
+			Name: "TestAccDatastreamConnectionProfile_datastreamConnectionProfilePostgresqlSslServerVerificationExample",
+		},
+		{
+			Name: "TestAccDatastreamConnectionProfile_datastreamConnectionProfilePostgresqlSslServerAndClientVerificationExample",
+		},
+		{
+			Name: "TestAccDatastreamConnectionProfile_datastreamConnectionProfileWorkdayExample",
+		},
+		{
 			Name: "TestAccDatastreamConnectionProfile_sshKey_update",
 		},
 		{
@@ -85,13 +94,14 @@ func TestAccDatastreamConnectionProfile(t *testing.T) {
 					"mongodb_profile.ssl_config.secret_manager_stored_client_key",
 					"mysql_profile.password",
 					"postgresql_profile.password",
-					"postgresql_profile.ssl_config.server_and_client_verification",
 					"postgresql_profile.ssl_config.server_and_client_verification.ca_certificate",
 					"postgresql_profile.ssl_config.server_and_client_verification.client_certificate",
 					"postgresql_profile.ssl_config.server_and_client_verification.client_key",
 					"postgresql_profile.ssl_config.server_verification.ca_certificate",
 					"provider",
 					"timeouts",
+					"workday_profile.oauth_refresh_token_credentials.oauth_client_credentials.client_secret.raw_value",
+					"workday_profile.oauth_refresh_token_credentials.refresh_token.raw_value",
 				},
 				"google_datastream_connection_profile",
 			)
