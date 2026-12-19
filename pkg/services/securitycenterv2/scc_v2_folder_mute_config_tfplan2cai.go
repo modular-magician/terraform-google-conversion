@@ -135,6 +135,12 @@ func GetSecurityCenterV2FolderMuteConfigCaiObject(d tpgresource.TerraformResourc
 	} else if v, ok := d.GetOkExists("type"); !tpgresource.IsEmptyValue(reflect.ValueOf(typeProp)) && (ok || !reflect.DeepEqual(v, typeProp)) {
 		obj["type"] = typeProp
 	}
+	expiryTimeProp, err := expandSecurityCenterV2FolderMuteConfigExpiryTime(d.Get("expiry_time"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("expiry_time"); !tpgresource.IsEmptyValue(reflect.ValueOf(expiryTimeProp)) && (ok || !reflect.DeepEqual(v, expiryTimeProp)) {
+		obj["expiryTime"] = expiryTimeProp
+	}
 
 	return obj, nil
 }
@@ -148,5 +154,9 @@ func expandSecurityCenterV2FolderMuteConfigFilter(v interface{}, d tpgresource.T
 }
 
 func expandSecurityCenterV2FolderMuteConfigType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSecurityCenterV2FolderMuteConfigExpiryTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }

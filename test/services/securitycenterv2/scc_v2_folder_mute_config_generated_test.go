@@ -25,7 +25,7 @@ func TestAccSecurityCenterV2FolderMuteConfig(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccSecurityCenterV2FolderMuteConfig_update",
+			Name: "TestAccSecurityCenterV2FolderMuteConfig_sccV2FolderMuteConfigUpdateExample",
 		},
 	}
 

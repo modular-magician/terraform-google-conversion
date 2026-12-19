@@ -133,12 +133,13 @@ func (c *SecurityCenterV2FolderMuteConfigCai2hclConverter) convertResourceData(a
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "most_recent_editor": struct{}{}, "name": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "crypto_key_name": struct{}{}, "most_recent_editor": struct{}{}, "name": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//securitycenter.googleapis.com/folders/{{folder}}/locations/{{location}}/muteConfigs/{{mute_config_id}}", outputFields, hclData)
 
 	hclData["description"] = flattenSecurityCenterV2FolderMuteConfigDescription(res["description"], d, config)
 	hclData["filter"] = flattenSecurityCenterV2FolderMuteConfigFilter(res["filter"], d, config)
 	hclData["type"] = flattenSecurityCenterV2FolderMuteConfigType(res["type"], d, config)
+	hclData["expiry_time"] = flattenSecurityCenterV2FolderMuteConfigExpiryTime(res["expiryTime"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -178,6 +179,16 @@ func flattenSecurityCenterV2FolderMuteConfigType(v interface{}, d *schema.Resour
 	transformed := v.(string)
 	if transformed == "" {
 		return "unknown"
+	}
+	return v
+}
+
+func flattenSecurityCenterV2FolderMuteConfigExpiryTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
 	}
 	return v
 }
