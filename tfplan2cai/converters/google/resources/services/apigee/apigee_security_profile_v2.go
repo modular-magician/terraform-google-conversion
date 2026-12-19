@@ -124,6 +124,12 @@ func GetApigeeSecurityProfileV2ApiObject(d tpgresource.TerraformResourceData, co
 	} else if v, ok := d.GetOkExists("profile_assessment_configs"); !tpgresource.IsEmptyValue(reflect.ValueOf(profileAssessmentConfigsProp)) && (ok || !reflect.DeepEqual(v, profileAssessmentConfigsProp)) {
 		obj["profileAssessmentConfigs"] = profileAssessmentConfigsProp
 	}
+	riskAssessmentTypeProp, err := expandApigeeSecurityProfileV2RiskAssessmentType(d.Get("risk_assessment_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("risk_assessment_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(riskAssessmentTypeProp)) && (ok || !reflect.DeepEqual(v, riskAssessmentTypeProp)) {
+		obj["riskAssessmentType"] = riskAssessmentTypeProp
+	}
 
 	return obj, nil
 }
@@ -148,6 +154,13 @@ func expandApigeeSecurityProfileV2ProfileAssessmentConfigs(v interface{}, d tpgr
 			transformed["weight"] = transformedWeight
 		}
 
+		transformedInclude, err := expandApigeeSecurityProfileV2ProfileAssessmentConfigsInclude(original["include"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedInclude); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["include"] = transformedInclude
+		}
+
 		transformedAssessment, err := tpgresource.ExpandString(original["assessment"], d, config)
 		if err != nil {
 			return nil, err
@@ -158,5 +171,35 @@ func expandApigeeSecurityProfileV2ProfileAssessmentConfigs(v interface{}, d tpgr
 }
 
 func expandApigeeSecurityProfileV2ProfileAssessmentConfigsWeight(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeSecurityProfileV2ProfileAssessmentConfigsInclude(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedGatewayTypes, err := expandApigeeSecurityProfileV2ProfileAssessmentConfigsIncludeGatewayTypes(original["gateway_types"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGatewayTypes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gatewayTypes"] = transformedGatewayTypes
+	}
+
+	return transformed, nil
+}
+
+func expandApigeeSecurityProfileV2ProfileAssessmentConfigsIncludeGatewayTypes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApigeeSecurityProfileV2RiskAssessmentType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
