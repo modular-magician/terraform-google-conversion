@@ -158,6 +158,7 @@ func (c *ComputeTargetHttpsProxyCai2hclConverter) convertResourceData(asset caia
 	hclData["proxy_bind"] = flattenComputeTargetHttpsProxyProxyBind(res["proxyBind"], d, config)
 	hclData["http_keep_alive_timeout_sec"] = flattenComputeTargetHttpsProxyHttpKeepAliveTimeoutSec(res["httpKeepAliveTimeoutSec"], d, config)
 	hclData["server_tls_policy"] = flattenComputeTargetHttpsProxyServerTlsPolicy(res["serverTlsPolicy"], d, config)
+	hclData["authorization_policy"] = flattenComputeTargetHttpsProxyAuthorizationPolicy(res["authorizationPolicy"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -275,6 +276,16 @@ func flattenComputeTargetHttpsProxyServerTlsPolicy(v interface{}, d *schema.Reso
 		return v
 	}
 	return relative
+}
+
+func flattenComputeTargetHttpsProxyAuthorizationPolicy(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
 }
 
 func resourceComputeTargetHttpsProxyDecoder(d *schema.ResourceData, meta interface{}, res map[string]interface{}) (map[string]interface{}, error) {

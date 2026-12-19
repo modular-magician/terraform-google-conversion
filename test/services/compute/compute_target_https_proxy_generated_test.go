@@ -37,6 +37,9 @@ func TestAccComputeTargetHttpsProxy(t *testing.T) {
 			Name: "TestAccComputeTargetHttpsProxy_targetHttpsProxyFingerprintExample",
 		},
 		{
+			Name: "TestAccComputeTargetHttpsProxy_targetHttpsProxyAuthorizationPolicyExample",
+		},
+		{
 			Name: "TestAccComputeTargetHttpsProxy_update",
 		},
 		{

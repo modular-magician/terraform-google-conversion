@@ -94,6 +94,25 @@ character, which cannot be a dash.`,
 				Description: `A reference to the UrlMap resource that defines the mapping from URL
 to the BackendService.`,
 			},
+			"authorization_policy": {
+				Type:             schema.TypeString,
+				Optional:         true,
+				DiffSuppressFunc: tpgresource.CompareResourceNames,
+				Description: `A URL referring to a networksecurity.AuthorizationPolicy resource that describes
+how the proxy should authorize inbound traffic. If left blank, access will not be
+restricted by an authorization policy.
+
+Refer to the AuthorizationPolicy resource for additional details.
+
+authorizationPolicy only applies to a global TargetHttpsProxy attached to
+globalForwardingRules with the loadBalancingScheme set to INTERNAL_SELF_MANAGED.
+
+If you remove this field from your configuration at the same time as
+deleting or recreating a referenced AuthorizationPolicy resource, you will
+receive an error indicating the resource is in use. Use
+lifecycle.create_before_destroy within the AuthorizationPolicy resource to
+avoid this.`,
+			},
 			"certificate_manager_certificates": {
 				Type:             schema.TypeList,
 				Optional:         true,

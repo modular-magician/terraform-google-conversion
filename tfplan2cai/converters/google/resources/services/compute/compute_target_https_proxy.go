@@ -184,6 +184,12 @@ func GetComputeTargetHttpsProxyApiObject(d tpgresource.TerraformResourceData, co
 	} else if v, ok := d.GetOkExists("server_tls_policy"); !tpgresource.IsEmptyValue(reflect.ValueOf(serverTlsPolicyProp)) && (ok || !reflect.DeepEqual(v, serverTlsPolicyProp)) {
 		obj["serverTlsPolicy"] = serverTlsPolicyProp
 	}
+	authorizationPolicyProp, err := expandComputeTargetHttpsProxyAuthorizationPolicy(d.Get("authorization_policy"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("authorization_policy"); !tpgresource.IsEmptyValue(reflect.ValueOf(authorizationPolicyProp)) && (ok || !reflect.DeepEqual(v, authorizationPolicyProp)) {
+		obj["authorizationPolicy"] = authorizationPolicyProp
+	}
 	fingerprintProp, err := expandComputeTargetHttpsProxyFingerprint(d.Get("fingerprint"), d, config)
 	if err != nil {
 		return nil, err
@@ -210,6 +216,15 @@ func resourceComputeTargetHttpsProxyEncoder(d tpgresource.TerraformResourceData,
 	// the association.
 	if _, ok := obj["serverTlsPolicy"]; !ok {
 		obj["serverTlsPolicy"] = nil
+	}
+
+	// Send null for authorizationPolicy only during PATCH updates when authorization_policy changed to unset.
+	// Guarding on fingerprint and d.HasChange avoids sending null during Create, custom POST updates, or
+	// unrelated server_tls_policy PATCHes on EXTERNAL proxies.
+	if _, hasFp := obj["fingerprint"]; hasFp {
+		if _, ok := obj["authorizationPolicy"]; !ok && d.HasChange("authorization_policy") {
+			obj["authorizationPolicy"] = nil
+		}
 	}
 
 	return obj, nil
@@ -301,6 +316,10 @@ func expandComputeTargetHttpsProxyHttpKeepAliveTimeoutSec(v interface{}, d tpgre
 }
 
 func expandComputeTargetHttpsProxyServerTlsPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeTargetHttpsProxyAuthorizationPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
