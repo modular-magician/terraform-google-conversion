@@ -130,6 +130,12 @@ func GetVertexAIFeatureGroupApiObject(d tpgresource.TerraformResourceData, confi
 	} else if v, ok := d.GetOkExists("big_query"); !tpgresource.IsEmptyValue(reflect.ValueOf(bigQueryProp)) && (ok || !reflect.DeepEqual(v, bigQueryProp)) {
 		obj["bigQuery"] = bigQueryProp
 	}
+	serviceAgentTypeProp, err := expandVertexAIFeatureGroupServiceAgentType(d.Get("service_agent_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("service_agent_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(serviceAgentTypeProp)) && (ok || !reflect.DeepEqual(v, serviceAgentTypeProp)) {
+		obj["serviceAgentType"] = serviceAgentTypeProp
+	}
 	effectiveLabelsProp, err := expandVertexAIFeatureGroupEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -174,6 +180,27 @@ func expandVertexAIFeatureGroupBigQuery(v interface{}, d tpgresource.TerraformRe
 		transformed["entityIdColumns"] = transformedEntityIdColumns
 	}
 
+	transformedStaticDataSource, err := expandVertexAIFeatureGroupBigQueryStaticDataSource(original["static_data_source"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["staticDataSource"] = transformedStaticDataSource
+	}
+
+	transformedTimeSeries, err := expandVertexAIFeatureGroupBigQueryTimeSeries(original["time_series"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTimeSeries); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["timeSeries"] = transformedTimeSeries
+	}
+
+	transformedDense, err := expandVertexAIFeatureGroupBigQueryDense(original["dense"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["dense"] = transformedDense
+	}
+
 	return transformed, nil
 }
 
@@ -204,6 +231,44 @@ func expandVertexAIFeatureGroupBigQueryBigQuerySourceInputUri(v interface{}, d t
 }
 
 func expandVertexAIFeatureGroupBigQueryEntityIdColumns(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIFeatureGroupBigQueryStaticDataSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIFeatureGroupBigQueryTimeSeries(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedTimestampColumn, err := expandVertexAIFeatureGroupBigQueryTimeSeriesTimestampColumn(original["timestamp_column"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTimestampColumn); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["timestampColumn"] = transformedTimestampColumn
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIFeatureGroupBigQueryTimeSeriesTimestampColumn(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIFeatureGroupBigQueryDense(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIFeatureGroupServiceAgentType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
