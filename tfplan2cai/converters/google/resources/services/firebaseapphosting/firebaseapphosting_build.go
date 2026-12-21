@@ -124,6 +124,12 @@ func GetFirebaseAppHostingBuildApiObject(d tpgresource.TerraformResourceData, co
 	} else if v, ok := d.GetOkExists("etag"); !tpgresource.IsEmptyValue(reflect.ValueOf(etagProp)) && (ok || !reflect.DeepEqual(v, etagProp)) {
 		obj["etag"] = etagProp
 	}
+	configProp, err := expandFirebaseAppHostingBuildConfig(d.Get("config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("config"); !tpgresource.IsEmptyValue(reflect.ValueOf(configProp)) && (ok || !reflect.DeepEqual(v, configProp)) {
+		obj["config"] = configProp
+	}
 	sourceProp, err := expandFirebaseAppHostingBuildSource(d.Get("source"), d, config)
 	if err != nil {
 		return nil, err
@@ -151,6 +157,280 @@ func expandFirebaseAppHostingBuildDisplayName(v interface{}, d tpgresource.Terra
 }
 
 func expandFirebaseAppHostingBuildEtag(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedRunConfig, err := expandFirebaseAppHostingBuildConfigRunConfig(original["run_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRunConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["runConfig"] = transformedRunConfig
+	}
+
+	transformedEnv, err := expandFirebaseAppHostingBuildConfigEnv(original["env"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnv); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["env"] = transformedEnv
+	}
+
+	transformedEffectiveEnv, err := expandFirebaseAppHostingBuildConfigEffectiveEnv(original["effective_env"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEffectiveEnv); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["effectiveEnv"] = transformedEffectiveEnv
+	}
+
+	return transformed, nil
+}
+
+func expandFirebaseAppHostingBuildConfigRunConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedCpu, err := expandFirebaseAppHostingBuildConfigRunConfigCpu(original["cpu"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCpu); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cpu"] = transformedCpu
+	}
+
+	transformedMemoryMib, err := expandFirebaseAppHostingBuildConfigRunConfigMemoryMib(original["memory_mib"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMemoryMib); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["memoryMib"] = transformedMemoryMib
+	}
+
+	transformedConcurrency, err := expandFirebaseAppHostingBuildConfigRunConfigConcurrency(original["concurrency"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedConcurrency); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["concurrency"] = transformedConcurrency
+	}
+
+	transformedMaxInstances, err := expandFirebaseAppHostingBuildConfigRunConfigMaxInstances(original["max_instances"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMaxInstances); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["maxInstances"] = transformedMaxInstances
+	}
+
+	transformedMinInstances, err := expandFirebaseAppHostingBuildConfigRunConfigMinInstances(original["min_instances"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMinInstances); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["minInstances"] = transformedMinInstances
+	}
+
+	return transformed, nil
+}
+
+func expandFirebaseAppHostingBuildConfigRunConfigCpu(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigRunConfigMemoryMib(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigRunConfigConcurrency(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigRunConfigMaxInstances(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigRunConfigMinInstances(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEnv(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedVariable, err := expandFirebaseAppHostingBuildConfigEnvVariable(original["variable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedVariable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["variable"] = transformedVariable
+		}
+
+		transformedValue, err := expandFirebaseAppHostingBuildConfigEnvValue(original["value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["value"] = transformedValue
+		}
+
+		transformedSecret, err := expandFirebaseAppHostingBuildConfigEnvSecret(original["secret"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSecret); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["secret"] = transformedSecret
+		}
+
+		transformedAvailability, err := expandFirebaseAppHostingBuildConfigEnvAvailability(original["availability"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAvailability); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["availability"] = transformedAvailability
+		}
+
+		transformedOrigin, err := expandFirebaseAppHostingBuildConfigEnvOrigin(original["origin"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedOrigin); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["origin"] = transformedOrigin
+		}
+
+		transformedOriginFileName, err := expandFirebaseAppHostingBuildConfigEnvOriginFileName(original["origin_file_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedOriginFileName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["originFileName"] = transformedOriginFileName
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEnvVariable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEnvValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEnvSecret(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEnvAvailability(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEnvOrigin(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEnvOriginFileName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEffectiveEnv(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedVariable, err := expandFirebaseAppHostingBuildConfigEffectiveEnvVariable(original["variable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedVariable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["variable"] = transformedVariable
+		}
+
+		transformedValue, err := expandFirebaseAppHostingBuildConfigEffectiveEnvValue(original["value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["value"] = transformedValue
+		}
+
+		transformedSecret, err := expandFirebaseAppHostingBuildConfigEffectiveEnvSecret(original["secret"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSecret); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["secret"] = transformedSecret
+		}
+
+		transformedAvailability, err := expandFirebaseAppHostingBuildConfigEffectiveEnvAvailability(original["availability"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAvailability); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["availability"] = transformedAvailability
+		}
+
+		transformedOrigin, err := expandFirebaseAppHostingBuildConfigEffectiveEnvOrigin(original["origin"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedOrigin); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["origin"] = transformedOrigin
+		}
+
+		transformedOriginFileName, err := expandFirebaseAppHostingBuildConfigEffectiveEnvOriginFileName(original["origin_file_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedOriginFileName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["originFileName"] = transformedOriginFileName
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEffectiveEnvVariable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEffectiveEnvValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEffectiveEnvSecret(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEffectiveEnvAvailability(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEffectiveEnvOrigin(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppHostingBuildConfigEffectiveEnvOriginFileName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
