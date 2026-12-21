@@ -28,7 +28,7 @@ func TestAccSecurityCenterV2OrganizationMuteConfig(t *testing.T) {
 			Name: "TestAccSecurityCenterV2OrganizationMuteConfig_sccV2OrganizationMuteConfigBasicExample",
 		},
 		{
-			Name: "TestAccSecurityCenterV2OrganizationMuteConfig_update",
+			Name: "TestAccSecurityCenterV2OrganizationMuteConfig_sccV2OrganizationMuteConfigUpdateExample",
 		},
 	}
 
