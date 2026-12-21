@@ -130,6 +130,24 @@ func GetMonitoringGenericServiceApiObject(d tpgresource.TerraformResourceData, c
 	} else if v, ok := d.GetOkExists("basic_service"); !tpgresource.IsEmptyValue(reflect.ValueOf(basicServiceProp)) && (ok || !reflect.DeepEqual(v, basicServiceProp)) {
 		obj["basicService"] = basicServiceProp
 	}
+	gkeNamespaceProp, err := expandMonitoringGenericServiceGkeNamespace(d.Get("gke_namespace"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("gke_namespace"); !tpgresource.IsEmptyValue(reflect.ValueOf(gkeNamespaceProp)) && (ok || !reflect.DeepEqual(v, gkeNamespaceProp)) {
+		obj["gkeNamespace"] = gkeNamespaceProp
+	}
+	gkeWorkloadProp, err := expandMonitoringGenericServiceGkeWorkload(d.Get("gke_workload"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("gke_workload"); !tpgresource.IsEmptyValue(reflect.ValueOf(gkeWorkloadProp)) && (ok || !reflect.DeepEqual(v, gkeWorkloadProp)) {
+		obj["gkeWorkload"] = gkeWorkloadProp
+	}
+	gkeServiceProp, err := expandMonitoringGenericServiceGkeService(d.Get("gke_service"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("gke_service"); !tpgresource.IsEmptyValue(reflect.ValueOf(gkeServiceProp)) && (ok || !reflect.DeepEqual(v, gkeServiceProp)) {
+		obj["gkeService"] = gkeServiceProp
+	}
 
 	return obj, nil
 }
@@ -191,4 +209,214 @@ func expandMonitoringGenericServiceBasicServiceServiceLabels(v interface{}, d tp
 		m[k] = val.(string)
 	}
 	return m, nil
+}
+
+func expandMonitoringGenericServiceGkeNamespace(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedProjectId, err := expandMonitoringGenericServiceGkeNamespaceProjectId(original["project_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProjectId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["projectId"] = transformedProjectId
+	}
+
+	transformedLocation, err := expandMonitoringGenericServiceGkeNamespaceLocation(original["location"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLocation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["location"] = transformedLocation
+	}
+
+	transformedClusterName, err := expandMonitoringGenericServiceGkeNamespaceClusterName(original["cluster_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClusterName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clusterName"] = transformedClusterName
+	}
+
+	transformedNamespaceName, err := expandMonitoringGenericServiceGkeNamespaceNamespaceName(original["namespace_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNamespaceName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["namespaceName"] = transformedNamespaceName
+	}
+
+	return transformed, nil
+}
+
+func expandMonitoringGenericServiceGkeNamespaceProjectId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeNamespaceLocation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeNamespaceClusterName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeNamespaceNamespaceName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeWorkload(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedProjectId, err := expandMonitoringGenericServiceGkeWorkloadProjectId(original["project_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProjectId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["projectId"] = transformedProjectId
+	}
+
+	transformedLocation, err := expandMonitoringGenericServiceGkeWorkloadLocation(original["location"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLocation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["location"] = transformedLocation
+	}
+
+	transformedClusterName, err := expandMonitoringGenericServiceGkeWorkloadClusterName(original["cluster_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClusterName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clusterName"] = transformedClusterName
+	}
+
+	transformedNamespaceName, err := expandMonitoringGenericServiceGkeWorkloadNamespaceName(original["namespace_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNamespaceName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["namespaceName"] = transformedNamespaceName
+	}
+
+	transformedTopLevelControllerType, err := expandMonitoringGenericServiceGkeWorkloadTopLevelControllerType(original["top_level_controller_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTopLevelControllerType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["topLevelControllerType"] = transformedTopLevelControllerType
+	}
+
+	transformedTopLevelControllerName, err := expandMonitoringGenericServiceGkeWorkloadTopLevelControllerName(original["top_level_controller_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTopLevelControllerName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["topLevelControllerName"] = transformedTopLevelControllerName
+	}
+
+	return transformed, nil
+}
+
+func expandMonitoringGenericServiceGkeWorkloadProjectId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeWorkloadLocation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeWorkloadClusterName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeWorkloadNamespaceName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeWorkloadTopLevelControllerType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeWorkloadTopLevelControllerName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeService(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedProjectId, err := expandMonitoringGenericServiceGkeServiceProjectId(original["project_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProjectId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["projectId"] = transformedProjectId
+	}
+
+	transformedLocation, err := expandMonitoringGenericServiceGkeServiceLocation(original["location"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLocation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["location"] = transformedLocation
+	}
+
+	transformedClusterName, err := expandMonitoringGenericServiceGkeServiceClusterName(original["cluster_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClusterName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clusterName"] = transformedClusterName
+	}
+
+	transformedNamespaceName, err := expandMonitoringGenericServiceGkeServiceNamespaceName(original["namespace_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNamespaceName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["namespaceName"] = transformedNamespaceName
+	}
+
+	transformedServiceName, err := expandMonitoringGenericServiceGkeServiceServiceName(original["service_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedServiceName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["serviceName"] = transformedServiceName
+	}
+
+	return transformed, nil
+}
+
+func expandMonitoringGenericServiceGkeServiceProjectId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeServiceLocation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeServiceClusterName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeServiceNamespaceName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringGenericServiceGkeServiceServiceName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
