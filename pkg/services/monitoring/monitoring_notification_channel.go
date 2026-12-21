@@ -169,6 +169,22 @@ to a different credential configuration in the config will require an apply to u
 				Description: `User-supplied key/value data that does not need to conform to the corresponding NotificationChannelDescriptor's schema, unlike the labels field. This field is intended to be used for organizing and identifying the NotificationChannel objects.The field can contain up to 64 entries. Each key and value is limited to 63 Unicode characters or 128 bytes, whichever is smaller. Labels and values can contain only lowercase letters, numerals, underscores, and dashes. Keys must begin with a letter.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
+			"creation_record": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Record of the creation of this channel.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"mutation_records": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Records of the modification of this channel.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
