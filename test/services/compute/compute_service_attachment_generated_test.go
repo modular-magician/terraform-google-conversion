@@ -43,6 +43,9 @@ func TestAccComputeServiceAttachment(t *testing.T) {
 			Name: "TestAccComputeServiceAttachment_serviceAttachmentCrossRegionIlbExample",
 		},
 		{
+			Name: "TestAccComputeServiceAttachment_serviceAttachmentMetadataExample",
+		},
+		{
 			Name: "TestAccComputeServiceAttachment_serviceAttachmentBasicExampleUpdate",
 		},
 		{
