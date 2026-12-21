@@ -738,6 +738,12 @@ func TestAccContainerCluster(t *testing.T) {
 		{
 			Name: "TestAccContainerCluster_withWizSensorConfigEnableSecretSyncInPlace",
 		},
+		{
+			Name: "TestAccContainerCluster_withLinuxNodeConfigFields",
+		},
+		{
+			Name: "TestAccContainerCluster_withNodePoolLinuxNodeConfigFields",
+		},
 	}
 
 	for _, tt := range tests {
