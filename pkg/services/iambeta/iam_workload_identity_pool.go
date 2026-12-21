@@ -304,6 +304,12 @@ can be created within 'SYSTEM_TRUST_DOMAIN' mode pools. All identities within a
     * 'spiffe://<trust-domain>/ns/<kubernetes-namespace>/sa/<kubernetes-service-account>'
     * 'spiffe://<trust-domain>/resources/<resource-scope>/<resource-name>' Possible values: ["FEDERATION_ONLY", "TRUST_DOMAIN", "SYSTEM_TRUST_DOMAIN"]`,
 			},
+			"expire_time": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `Time after which the workload identity pool will be permanently purged and
+cannot be recovered.`,
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
