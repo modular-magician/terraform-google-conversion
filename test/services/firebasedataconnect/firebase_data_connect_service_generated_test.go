@@ -31,6 +31,9 @@ func TestAccFirebaseDataConnectService(t *testing.T) {
 			Name: "TestAccFirebaseDataConnectService_firebasedataconnectServiceWithForceDeletionExample",
 		},
 		{
+			Name: "TestAccFirebaseDataConnectService_firebasedataconnectServiceSchemasExample",
+		},
+		{
 			Name: "TestAccFirebaseDataConnectService_Update",
 		},
 	}
