@@ -37,6 +37,9 @@ func TestAccComputeSnapshot(t *testing.T) {
 			Name: "TestAccComputeSnapshot_snapshotChainnameExample",
 		},
 		{
+			Name: "TestAccComputeSnapshot_snapshotResourceManagerTagsExample",
+		},
+		{
 			Name: "TestAccComputeSnapshot_encryption",
 		},
 		{
@@ -55,7 +58,7 @@ func TestAccComputeSnapshot(t *testing.T) {
 			Name: "TestAccComputeSnapshot_snapshotType",
 		},
 		{
-			Name: "TestAccComputeSnapshot_resourceManagerTags",
+			Name: "TestAccComputeSnapshot_guestFlushFalse",
 		},
 	}
 
