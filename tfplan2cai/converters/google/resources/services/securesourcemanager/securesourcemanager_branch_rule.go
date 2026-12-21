@@ -142,6 +142,12 @@ func GetSecureSourceManagerBranchRuleApiObject(d tpgresource.TerraformResourceDa
 	} else if v, ok := d.GetOkExists("minimum_approvals_count"); !tpgresource.IsEmptyValue(reflect.ValueOf(minimumApprovalsCountProp)) && (ok || !reflect.DeepEqual(v, minimumApprovalsCountProp)) {
 		obj["minimumApprovalsCount"] = minimumApprovalsCountProp
 	}
+	requireCodeOwnerApprovalProp, err := expandSecureSourceManagerBranchRuleRequireCodeOwnerApproval(d.Get("require_code_owner_approval"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("require_code_owner_approval"); !tpgresource.IsEmptyValue(reflect.ValueOf(requireCodeOwnerApprovalProp)) && (ok || !reflect.DeepEqual(v, requireCodeOwnerApprovalProp)) {
+		obj["requireCodeOwnerApproval"] = requireCodeOwnerApprovalProp
+	}
 	requireCommentsResolvedProp, err := expandSecureSourceManagerBranchRuleRequireCommentsResolved(d.Get("require_comments_resolved"), d, config)
 	if err != nil {
 		return nil, err
@@ -159,6 +165,12 @@ func GetSecureSourceManagerBranchRuleApiObject(d tpgresource.TerraformResourceDa
 		return nil, err
 	} else if v, ok := d.GetOkExists("require_linear_history"); !tpgresource.IsEmptyValue(reflect.ValueOf(requireLinearHistoryProp)) && (ok || !reflect.DeepEqual(v, requireLinearHistoryProp)) {
 		obj["requireLinearHistory"] = requireLinearHistoryProp
+	}
+	requiredStatusChecksProp, err := expandSecureSourceManagerBranchRuleRequiredStatusChecks(d.Get("required_status_checks"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("required_status_checks"); !tpgresource.IsEmptyValue(reflect.ValueOf(requiredStatusChecksProp)) && (ok || !reflect.DeepEqual(v, requiredStatusChecksProp)) {
+		obj["requiredStatusChecks"] = requiredStatusChecksProp
 	}
 
 	return obj, nil
@@ -184,6 +196,10 @@ func expandSecureSourceManagerBranchRuleMinimumApprovalsCount(v interface{}, d t
 	return v, nil
 }
 
+func expandSecureSourceManagerBranchRuleRequireCodeOwnerApproval(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandSecureSourceManagerBranchRuleRequireCommentsResolved(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -193,5 +209,34 @@ func expandSecureSourceManagerBranchRuleAllowStaleReviews(v interface{}, d tpgre
 }
 
 func expandSecureSourceManagerBranchRuleRequireLinearHistory(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSecureSourceManagerBranchRuleRequiredStatusChecks(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedContext, err := expandSecureSourceManagerBranchRuleRequiredStatusChecksContext(original["context"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedContext); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["context"] = transformedContext
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandSecureSourceManagerBranchRuleRequiredStatusChecksContext(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
