@@ -101,9 +101,16 @@ func ResourceRedisCluster() *schema.Resource {
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
+						"automated_backup_mode": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"DISABLED", "ENABLED", ""}),
+							Description:  `The automated backup mode. If the mode is disabled, the other fields will be ignored. Default value: "ENABLED" Possible values: ["DISABLED", "ENABLED"]`,
+							Default:      "ENABLED",
+						},
 						"fixed_frequency_schedule": {
 							Type:        schema.TypeList,
-							Required:    true,
+							Optional:    true,
 							Description: `Trigger automated backups at a fixed frequency.`,
 							MaxItems:    1,
 							Elem: &schema.Resource{
@@ -130,13 +137,66 @@ An API may choose to allow the value "24:00:00" for scenarios like business clos
 						},
 						"retention": {
 							Type:     schema.TypeString,
-							Required: true,
+							Computed: true,
+							Optional: true,
 							Description: `How long to keep automated backups before the backups are deleted.
 The value should be between 1 day and 365 days. If not specified, the default value is 35 days.
 A duration in seconds with up to nine fractional digits, ending with 's'. Example: "3.5s".`,
 						},
 					},
 				},
+			},
+			"cluster_endpoints": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
+				Description: `A list of cluster endpoints for configuring auto-created Private Service Connect (PSC)
+connections during cluster creation. Mutually exclusive with 'psc_configs'.
+For user-registered PSC connections, use the 'google_redis_cluster_user_created_connections' resource.
+This field is non-authoritative on read: only auto-created ('psc_auto_connection') endpoints are
+read (user-created 'psc_connection' entries are ignored), API-expanded duplicate connection pairs
+(discovery and port-mapping) are deduplicated per '(network, project_id)', and when configured,
+only the configured endpoints are tracked in state.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"connections": {
+							Type:        schema.TypeList,
+							Required:    true,
+							ForceNew:    true,
+							Description: `A group of PSC connections. They are created in the same VPC network, one for each service attachment in the cluster.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"psc_auto_connection": {
+										Type:        schema.TypeList,
+										Required:    true,
+										ForceNew:    true,
+										Description: `Detailed information of a PSC connection that is created through service connectivity automation.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"network": {
+													Type:     schema.TypeString,
+													Required: true,
+													ForceNew: true,
+													Description: `The consumer network where the IP address resides, in the form of
+projects/{project_id}/global/networks/{network_id}.`,
+												},
+												"project_id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													ForceNew:    true,
+													Description: `The consumer project_id where the forwarding rule is created from.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				ConflictsWith: []string{"psc_configs"},
 			},
 			"cross_cluster_replication_config": {
 				Type:        schema.TypeList,
@@ -440,6 +500,7 @@ projects/{network_project_id_or_number}/global/networks/{network_id}.`,
 						},
 					},
 				},
+				ConflictsWith: []string{"cluster_endpoints"},
 			},
 			"redis_configs": {
 				Type:     schema.TypeMap,

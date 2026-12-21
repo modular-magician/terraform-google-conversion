@@ -188,11 +188,15 @@ attachment must be created with this option. Default value: "NONE" Possible valu
 			"interconnect": {
 				Type:             schema.TypeString,
 				Optional:         true,
-				ForceNew:         true,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description: `URL of the underlying Interconnect object that this attachment's
 traffic will traverse through. Required if type is DEDICATED, must not
-be set if type is PARTNER.`,
+be set if type is PARTNER.
+
+For DEDICATED attachments, switching between the name-based URL
+('selfLink') and the ID-based URL ('selfLinkWithId') of the Interconnect
+updates the attachment in place; the API rejects the update if the two
+URLs reference different Interconnects. Other changes force replacement.`,
 			},
 			"ipsec_internal_addresses": {
 				Type:     schema.TypeList,
@@ -455,16 +459,16 @@ otherwise the request will fail with error 412 conditionNotMet.`,
 			"pairing_key": {
 				Type:     schema.TypeString,
 				Computed: true,
-				Description: `[Output only for type PARTNER. Not present for DEDICATED]. The opaque
-identifier of an PARTNER attachment used to initiate provisioning with
-a selected partner. Of the form "XXXXX/region/domain"`,
+				Description: `The opaque identifier of an PARTNER attachment used to initiate
+provisioning with a selected partner. Of the form "XXXXX/region/domain".
+Only populated for type 'PARTNER'; not present for 'DEDICATED'.`,
 			},
 			"partner_asn": {
 				Type:     schema.TypeString,
 				Computed: true,
-				Description: `[Output only for type PARTNER. Not present for DEDICATED]. Optional
-BGP ASN for the router that should be supplied by a layer 3 Partner if
-they configured BGP on behalf of the customer.`,
+				Description: `Optional BGP ASN for the router that should be supplied by a layer 3
+Partner if they configured BGP on behalf of the customer. Only populated
+for type 'PARTNER'; not present for 'DEDICATED'.`,
 			},
 			"private_interconnect_info": {
 				Type:     schema.TypeList,
