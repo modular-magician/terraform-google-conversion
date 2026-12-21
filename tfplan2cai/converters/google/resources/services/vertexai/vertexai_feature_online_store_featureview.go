@@ -50,6 +50,50 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+func resourceVertexAIFeatureOnlineStoreFeatureviewServiceAgentTypeCustomDiff(_ context.Context, diff *schema.ResourceDiff, _ interface{}) error {
+	if diff.Id() == "" {
+		return nil
+	}
+	if err := resourceVertexAIFeatureOnlineStoreFeatureviewServiceAgentTypeCustomDiffFunc(diff); err != nil {
+		return err
+	}
+	if diff.HasChange("service_agent_type") {
+		_, newVal := diff.GetChange("service_agent_type")
+		continuous, _ := diff.Get("sync_config.0.continuous").(bool)
+		if newStr, ok := newVal.(string); ok && newStr == "SERVICE_AGENT_TYPE_FEATURE_VIEW" && !continuous {
+			return diff.SetNewComputed("service_account_email")
+		}
+	}
+	return nil
+}
+
+func resourceVertexAIFeatureOnlineStoreFeatureviewServiceAgentTypeCustomDiffFunc(diff tpgresource.TerraformResourceDiff) error {
+	if !diff.HasChange("service_agent_type") {
+		return nil
+	}
+	oldVal, newVal := diff.GetChange("service_agent_type")
+	oldStr, _ := oldVal.(string)
+	newStr, _ := newVal.(string)
+	oldEmailVal, _ := diff.GetChange("service_account_email")
+	oldEmail, _ := oldEmailVal.(string)
+
+	// Changing away from SERVICE_AGENT_TYPE_FEATURE_VIEW (or from an existing FeatureView
+	// service account) is not supported in-place by the API.
+	if (oldStr == "SERVICE_AGENT_TYPE_FEATURE_VIEW" || oldEmail != "") && newStr != "SERVICE_AGENT_TYPE_FEATURE_VIEW" {
+		return diff.ForceNew("service_agent_type")
+	}
+
+	// Changing to SERVICE_AGENT_TYPE_FEATURE_VIEW is not supported in-place when continuous
+	// sync is enabled and a FeatureView service account has not yet been provisioned.
+	if newStr == "SERVICE_AGENT_TYPE_FEATURE_VIEW" && oldEmail == "" {
+		if continuous, ok := diff.Get("sync_config.0.continuous").(bool); ok && continuous {
+			return diff.ForceNew("service_agent_type")
+		}
+	}
+
+	return nil
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -135,6 +179,12 @@ func GetVertexAIFeatureOnlineStoreFeatureviewApiObject(d tpgresource.TerraformRe
 		return nil, err
 	} else if v, ok := d.GetOkExists("vector_search_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(vectorSearchConfigProp)) && (ok || !reflect.DeepEqual(v, vectorSearchConfigProp)) {
 		obj["vectorSearchConfig"] = vectorSearchConfigProp
+	}
+	serviceAgentTypeProp, err := expandVertexAIFeatureOnlineStoreFeatureviewServiceAgentType(d.Get("service_agent_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("service_agent_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(serviceAgentTypeProp)) && (ok || !reflect.DeepEqual(v, serviceAgentTypeProp)) {
+		obj["serviceAgentType"] = serviceAgentTypeProp
 	}
 	effectiveLabelsProp, err := expandVertexAIFeatureOnlineStoreFeatureviewEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
@@ -418,6 +468,10 @@ func expandVertexAIFeatureOnlineStoreFeatureviewVectorSearchConfigBruteForceConf
 }
 
 func expandVertexAIFeatureOnlineStoreFeatureviewVectorSearchConfigEmbeddingDimension(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIFeatureOnlineStoreFeatureviewServiceAgentType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
