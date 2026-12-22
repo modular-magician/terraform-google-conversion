@@ -37,6 +37,15 @@ func TestAccComputeSnapshot(t *testing.T) {
 			Name: "TestAccComputeSnapshot_snapshotChainnameExample",
 		},
 		{
+			Name: "TestAccComputeSnapshot_snapshotResourceManagerTagsExample",
+		},
+		{
+			Name: "TestAccComputeSnapshot_snapshotSourceInstantSnapshotEncryptionKeyExample",
+		},
+		{
+			Name: "TestAccComputeSnapshot_snapshotSourceInstantSnapshotEncryptionKeyDefaultSaExample",
+		},
+		{
 			Name: "TestAccComputeSnapshot_encryption",
 		},
 		{
@@ -55,7 +64,7 @@ func TestAccComputeSnapshot(t *testing.T) {
 			Name: "TestAccComputeSnapshot_snapshotType",
 		},
 		{
-			Name: "TestAccComputeSnapshot_resourceManagerTags",
+			Name: "TestAccComputeSnapshot_guestFlushFalse",
 		},
 	}
 
@@ -86,6 +95,7 @@ func TestAccComputeSnapshot(t *testing.T) {
 					"snapshot_encryption_key.rsa_encrypted_key",
 					"source_disk_encryption_key",
 					"source_instant_snapshot",
+					"source_instant_snapshot_encryption_key",
 					"timeouts",
 					"zone",
 				},
