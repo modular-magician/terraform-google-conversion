@@ -143,13 +143,16 @@ func (c *ComputeDiskCai2hclConverter) convertResourceData(asset caiasset.Asset, 
 		return nil, nil
 	}
 
-	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "disk_id": struct{}{}, "effective_labels": struct{}{}, "label_fingerprint": struct{}{}, "last_attach_timestamp": struct{}{}, "last_detach_timestamp": struct{}{}, "source_disk_id": struct{}{}, "source_image_id": struct{}{}, "source_instant_snapshot_id": struct{}{}, "source_snapshot_id": struct{}{}, "terraform_labels": struct{}{}, "users": struct{}{}}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "disk_id": struct{}{}, "effective_labels": struct{}{}, "label_fingerprint": struct{}{}, "last_attach_timestamp": struct{}{}, "last_detach_timestamp": struct{}{}, "source_disk_id": struct{}{}, "source_image_id": struct{}{}, "source_instant_snapshot_id": struct{}{}, "source_machine_image_id": struct{}{}, "source_snapshot_id": struct{}{}, "terraform_labels": struct{}{}, "users": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/zones/{{zone}}/disks/{{name}}", outputFields, hclData)
 
 	hclData["source_image_encryption_key"] = flattenComputeDiskSourceImageEncryptionKey(res["sourceImageEncryptionKey"], d, config)
 	hclData["source_instant_snapshot"] = flattenComputeDiskSourceInstantSnapshot(res["sourceInstantSnapshot"], d, config)
 	hclData["disk_encryption_key"] = flattenComputeDiskDiskEncryptionKey(res["diskEncryptionKey"], d, config)
 	hclData["source_snapshot_encryption_key"] = flattenComputeDiskSourceSnapshotEncryptionKey(res["sourceSnapshotEncryptionKey"], d, config)
+	hclData["source_machine_image"] = flattenComputeDiskSourceMachineImage(res["sourceMachineImage"], d, config)
+	hclData["source_machine_image_disk_device_name"] = flattenComputeDiskSourceMachineImageDiskDeviceName(res["sourceMachineImageDiskDeviceName"], d, config)
+	hclData["source_machine_image_encryption_key"] = flattenComputeDiskSourceMachineImageEncryptionKey(res["sourceMachineImageEncryptionKey"], d, config)
 	hclData["source_storage_object"] = flattenComputeDiskSourceStorageObject(res["sourceStorageObject"], d, config)
 	hclData["description"] = flattenComputeDiskDescription(res["description"], d, config)
 	hclData["labels"] = flattenComputeDiskLabels(res["labels"], d, config)
@@ -168,6 +171,7 @@ func (c *ComputeDiskCai2hclConverter) convertResourceData(asset caiasset.Asset, 
 	hclData["params"] = flattenComputeDiskParams(res["params"], d, config)
 	hclData["guest_os_features"] = flattenComputeDiskGuestOsFeatures(res["guestOsFeatures"], d, config)
 	hclData["licenses"] = flattenComputeDiskLicenses(res["licenses"], d, config)
+	hclData["license_codes"] = flattenComputeDiskLicenseCodes(res["licenseCodes"], d, config)
 	hclData["storage_pool"] = flattenComputeDiskStoragePool(res["storagePool"], d, config)
 	hclData["access_mode"] = flattenComputeDiskAccessMode(res["accessMode"], d, config)
 	hclData["zone"] = flattenComputeDiskZone(res["zone"], d, config)
@@ -340,6 +344,62 @@ func flattenComputeDiskSourceSnapshotEncryptionKeyKmsKeySelfLink(v interface{}, 
 }
 
 func flattenComputeDiskSourceSnapshotEncryptionKeyKmsKeyServiceAccount(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenComputeDiskSourceMachineImage(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenComputeDiskSourceMachineImageDiskDeviceName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenComputeDiskSourceMachineImageEncryptionKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["kms_key_name"] =
+		flattenComputeDiskSourceMachineImageEncryptionKeyKmsKeyName(original["kmsKeyName"], d, config)
+	transformed["kms_key_service_account"] =
+		flattenComputeDiskSourceMachineImageEncryptionKeyKmsKeyServiceAccount(original["kmsKeyServiceAccount"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeDiskSourceMachineImageEncryptionKeyKmsKeyName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenComputeDiskSourceMachineImageEncryptionKeyKmsKeyServiceAccount(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
 	}
@@ -578,6 +638,10 @@ func flattenComputeDiskLicenses(v interface{}, d *schema.ResourceData, config *t
 		return v
 	}
 	return tpgresource.ConvertAndMapStringArr(v.([]interface{}), tpgresource.ConvertSelfLinkToV1)
+}
+
+func flattenComputeDiskLicenseCodes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeDiskStoragePool(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
