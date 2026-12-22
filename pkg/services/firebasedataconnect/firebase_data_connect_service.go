@@ -40,6 +40,20 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
+// The API sets schema_migration to MIGRATE_COMPATIBLE when neither
+// schema_validation nor schema_migration is configured. Suppress that server
+// default only while schema_validation is also unset, so that configuring
+// schema_validation still clears schema_migration.
+func firebasedataconnectServiceSchemaMigrationDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
+	if d == nil || old != "MIGRATE_COMPATIBLE" || new != "" || !strings.HasSuffix(k, ".schema_migration") {
+		return false
+	}
+	prefix := strings.TrimSuffix(k, ".schema_migration")
+	_, newValidation := d.GetChange(prefix + ".schema_validation")
+	newVal, _ := newValidation.(string)
+	return newVal == ""
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -112,6 +126,88 @@ Please refer to the field 'effective_annotations' for all of the annotations pre
 **Note**: This field is non-authoritative, and will only manage the labels present in your configuration.
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"schemas": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Optional: true,
+				Description: `The list of schemas in this service. Only a single 'main' schema with a
+PostgreSQL datasource can be configured on the service.
+
+Schemas returned on the service are a summary view that only includes
+each schema's 'name', 'datasources', and 'source'.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"datasources": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The data sources linked in the schema.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"postgresql": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `PostgreSQL configurations.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"cloud_sql": {
+													Type:        schema.TypeList,
+													Required:    true,
+													Description: `Cloud SQL configurations.`,
+													MaxItems:    1,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"instance": {
+																Type:     schema.TypeString,
+																Required: true,
+																Description: `Name of the CloudSQL instance, in the format:
+'''
+projects/{project}/locations/{location}/instances/{instance}
+'''`,
+															},
+														},
+													},
+												},
+												"database": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `Name of the PostgreSQL database.`,
+												},
+												"schema": {
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: `User-configured PostgreSQL schema. Defaults to "public" if not specified.`,
+												},
+												"schema_migration": {
+													Type:             schema.TypeString,
+													Optional:         true,
+													ValidateFunc:     verify.ValidateEnum([]string{"MIGRATE_COMPATIBLE", ""}),
+													DiffSuppressFunc: firebasedataconnectServiceSchemaMigrationDiffSuppress,
+													Description: `Configure how to perform automatic PostgreSQL schema migration before
+deploying the FDC schema. This is an additive-only operation.
+Mutually exclusive with 'schema_validation'. If neither 'schema_validation'
+nor 'schema_migration' is specified, the server defaults 'schema_migration'
+to 'MIGRATE_COMPATIBLE'. Possible values: ["MIGRATE_COMPATIBLE"]`,
+												},
+												"schema_validation": {
+													Type:         schema.TypeString,
+													Optional:     true,
+													ValidateFunc: verify.ValidateEnum([]string{"NONE", "STRICT", "COMPATIBLE", ""}),
+													Description: `Configure how much PostgreSQL schema validation to perform against the
+live database before deploying the FDC schema.
+Mutually exclusive with 'schema_migration'. If neither 'schema_validation'
+nor 'schema_migration' is specified, the server defaults 'schema_migration'
+to 'MIGRATE_COMPATIBLE'. Possible values: ["NONE", "STRICT", "COMPATIBLE"]`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
 			},
 			"create_time": {
 				Type:        schema.TypeString,
