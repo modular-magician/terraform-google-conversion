@@ -123,11 +123,57 @@ func ResourceColabNotebookExecution() *schema.Resource {
 										ForceNew:    true,
 										Description: `The type of hardware accelerator used by the runtime. If specified, acceleratorCount must also be specified.`,
 									},
+									"gpu_partition_size": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `The Nvidia GPU partition size. When specified, the requested accelerators will be partitioned into smaller GPU partitions. The partition size must be a value supported by the requested accelerator. Refer to [Nvidia GPU Partitioning](https://cloud.google.com/kubernetes-engine/docs/how-to/gpus-multi#multi-instance_gpu_partitions) for the available partition sizes.`,
+									},
 									"machine_type": {
 										Type:        schema.TypeString,
 										Optional:    true,
 										ForceNew:    true,
 										Description: `The Compute Engine machine type selected for the runtime.`,
+									},
+									"reservation_affinity": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `Configuration controlling how this resource consumes reservation capacity.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"reservation_affinity_type": {
+													Type:     schema.TypeString,
+													Required: true,
+													ForceNew: true,
+													Description: `Specifies the reservation affinity type.
+Possible values are: 'NO_RESERVATION', 'ANY_RESERVATION', 'SPECIFIC_RESERVATION'.
+See [ReservationAffinity](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/ReservationAffinity) for details.`,
+												},
+												"key": {
+													Type:        schema.TypeString,
+													Optional:    true,
+													ForceNew:    true,
+													Description: `Corresponds to the label key of a reservation resource. To target a 'SPECIFIC_RESERVATION' by name, use 'compute.googleapis.com/reservation-name' as the key and specify the name of your reservation as its value.`,
+												},
+												"values": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													ForceNew:    true,
+													Description: `Corresponds to the label values of a reservation resource. This must be the full resource name of the reservation or reservation block.`,
+													Elem: &schema.Schema{
+														Type: schema.TypeString,
+													},
+												},
+											},
+										},
+									},
+									"tpu_topology": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `The topology of the TPUs. Corresponds to the TPU topologies available from GKE. (Example: 'tpu_topology: "2x2x1"').`,
 									},
 								},
 							},
@@ -262,6 +308,24 @@ func ResourceColabNotebookExecution() *schema.Resource {
 				},
 				ExactlyOneOf: []string{"dataform_repository_source", "direct_notebook_source", "gcs_notebook_source"},
 			},
+			"encryption_spec": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Customer-managed encryption key spec for the notebook execution job. This field is auto-populated if the NotebookRuntimeTemplate has an encryption spec.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"kms_key_name": {
+							Type:        schema.TypeString,
+							Required:    true,
+							ForceNew:    true,
+							Description: `The Cloud KMS resource identifier of the customer managed encryption key used to protect a resource. Has the form: 'projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key'. The key needs to be in the same region as where the compute resource is created.`,
+						},
+					},
+				},
+			},
 			"execution_timeout": {
 				Type:        schema.TypeString,
 				Optional:    true,
@@ -305,6 +369,17 @@ func ResourceColabNotebookExecution() *schema.Resource {
 				ForceNew:    true,
 				Description: `The name of the kernel to use during notebook execution. If unset, the default kernel is used.`,
 			},
+			"labels": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				Description: `The labels with user-defined metadata to organize NotebookExecutionJobs.
+System reserved label keys are prefixed with 'aiplatform.googleapis.com/' and are immutable. Note that user-defined labels on a NotebookExecutionJob are inherited from the referenced NotebookRuntimeTemplate; non-system labels specified directly in the request are not persisted by the API.
+
+
+**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.
+Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
 			"notebook_execution_job_id": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -318,6 +393,12 @@ func ResourceColabNotebookExecution() *schema.Resource {
 				ForceNew:     true,
 				Description:  `The NotebookRuntimeTemplate to source compute configuration from.`,
 				ExactlyOneOf: []string{"custom_environment_spec", "notebook_runtime_template_resource_name"},
+			},
+			"schedule_resource_name": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The Schedule resource name if this job is triggered by one. Format: 'projects/{project_id}/locations/{location}/schedules/{schedule_id}'.`,
 			},
 			"service_account": {
 				Type:         schema.TypeString,
@@ -393,6 +474,43 @@ For example: gcr.io/{project_id}/{imageName}`,
 						},
 					},
 				},
+			},
+			"create_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Timestamp when this NotebookExecutionJob was created.`,
+			},
+			"effective_labels": {
+				Type:        schema.TypeMap,
+				Computed:    true,
+				ForceNew:    true,
+				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+			"job_state": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The state of the NotebookExecutionJob.`,
+			},
+			"status": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Populated when the NotebookExecutionJob is completed. When there is an error during notebook execution, the error details are populated.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"terraform_labels": {
+				Type:     schema.TypeMap,
+				Computed: true,
+				Description: `The combination of labels configured directly on the resource
+ and default labels configured on the provider.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Timestamp when this NotebookExecutionJob was most recently updated.`,
 			},
 			"project": {
 				Type:     schema.TypeString,
