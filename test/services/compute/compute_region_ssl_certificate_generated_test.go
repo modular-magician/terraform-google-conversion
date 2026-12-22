@@ -31,10 +31,19 @@ func TestAccComputeRegionSslCertificate(t *testing.T) {
 			Name: "TestAccComputeRegionSslCertificate_regionSslCertificateBasicWriteonlyExample",
 		},
 		{
+			Name: "TestAccComputeRegionSslCertificate_regionSslCertificateSelfManagedExample",
+		},
+		{
+			Name: "TestAccComputeRegionSslCertificate_regionSslCertificateSelfManagedWriteonlyExample",
+		},
+		{
 			Name: "TestAccComputeRegionSslCertificate_regionSslCertificateRandomProviderExample",
 		},
 		{
 			Name: "TestAccComputeRegionSslCertificate_regionSslCertificateTargetHttpsProxiesExample",
+		},
+		{
+			Name: "TestAccComputeRegionSslCertificate_migrateToSelfManaged",
 		},
 	}
 
@@ -61,6 +70,8 @@ func TestAccComputeRegionSslCertificate(t *testing.T) {
 					"name_prefix",
 					"private_key",
 					"provider",
+					"self_managed.certificate",
+					"self_managed.private_key",
 					"timeouts",
 				},
 				"google_compute_region_ssl_certificate",
