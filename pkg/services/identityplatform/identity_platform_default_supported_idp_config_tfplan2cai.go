@@ -135,6 +135,12 @@ func GetIdentityPlatformDefaultSupportedIdpConfigCaiObject(d tpgresource.Terrafo
 	} else if v, ok := d.GetOkExists("enabled"); !tpgresource.IsEmptyValue(reflect.ValueOf(enabledProp)) && (ok || !reflect.DeepEqual(v, enabledProp)) {
 		obj["enabled"] = enabledProp
 	}
+	appleSignInConfigProp, err := expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfig(d.Get("apple_sign_in_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("apple_sign_in_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(appleSignInConfigProp)) && (ok || !reflect.DeepEqual(v, appleSignInConfigProp)) {
+		obj["appleSignInConfig"] = appleSignInConfigProp
+	}
 
 	return obj, nil
 }
@@ -148,5 +154,86 @@ func expandIdentityPlatformDefaultSupportedIdpConfigClientSecret(v interface{}, 
 }
 
 func expandIdentityPlatformDefaultSupportedIdpConfigEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedBundleIds, err := expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigBundleIds(original["bundle_ids"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBundleIds); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bundleIds"] = transformedBundleIds
+	}
+
+	transformedCodeFlowConfig, err := expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfig(original["code_flow_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCodeFlowConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["codeFlowConfig"] = transformedCodeFlowConfig
+	}
+
+	return transformed, nil
+}
+
+func expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigBundleIds(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKeyId, err := expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigKeyId(original["key_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKeyId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["keyId"] = transformedKeyId
+	}
+
+	transformedPrivateKey, err := expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigPrivateKey(original["private_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateKey"] = transformedPrivateKey
+	}
+
+	transformedTeamId, err := expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigTeamId(original["team_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTeamId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["teamId"] = transformedTeamId
+	}
+
+	return transformed, nil
+}
+
+func expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigKeyId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigPrivateKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigTeamId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
