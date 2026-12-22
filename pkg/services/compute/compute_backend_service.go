@@ -1069,6 +1069,13 @@ Must be from 0 to 999,999,999 inclusive.`,
 					},
 				},
 			},
+			"metadatas": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				Description: `Deployment metadata associated with the resource.
+Only applicable when 'load_balancing_scheme' is set to 'INTERNAL_SELF_MANAGED'.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
 			"outlier_detection": {
 				Type:     schema.TypeList,
 				Optional: true,

@@ -37,7 +37,10 @@ func TestAccComputeReservation(t *testing.T) {
 			Name: "TestAccComputeReservation_sharedReservationBasicExample",
 		},
 		{
-			Name: "TestAccComputeReservation_update",
+			Name: "TestAccComputeReservation_reservationUpdateExample",
+		},
+		{
+			Name: "TestAccComputeReservation_sharedReservationUpdateExample",
 		},
 		{
 			Name: "TestAccComputeReservation_deleteAtTime",
