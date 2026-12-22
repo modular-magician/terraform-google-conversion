@@ -135,6 +135,12 @@ func GetCloudAssetOrganizationFeedCaiObject(d tpgresource.TerraformResourceData,
 	} else if v, ok := d.GetOkExists("content_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(contentTypeProp)) && (ok || !reflect.DeepEqual(v, contentTypeProp)) {
 		obj["contentType"] = contentTypeProp
 	}
+	relationshipTypesProp, err := expandCloudAssetOrganizationFeedRelationshipTypes(d.Get("relationship_types"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("relationship_types"); !tpgresource.IsEmptyValue(reflect.ValueOf(relationshipTypesProp)) && (ok || !reflect.DeepEqual(v, relationshipTypesProp)) {
+		obj["relationshipTypes"] = relationshipTypesProp
+	}
 	feedOutputConfigProp, err := expandCloudAssetOrganizationFeedFeedOutputConfig(d.Get("feed_output_config"), d, config)
 	if err != nil {
 		return nil, err
@@ -160,6 +166,10 @@ func expandCloudAssetOrganizationFeedAssetTypes(v interface{}, d tpgresource.Ter
 }
 
 func expandCloudAssetOrganizationFeedContentType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudAssetOrganizationFeedRelationshipTypes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
