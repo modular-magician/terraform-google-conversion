@@ -96,6 +96,7 @@ func TestAccDataplexDatascan(t *testing.T) {
 				[]string{
 					"count",
 					"data_documentation_spec.catalog_publishing_enabled",
+					"data_documentation_spec.custom_instructions",
 					"data_documentation_spec.generation_scopes",
 					"data_documentation_spec.sql_dialect",
 					"data_quality_spec.enable_catalog_based_rules",
