@@ -25,28 +25,35 @@ func TestAccMonitoringAlertPolicy(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccMonitoringAlertPolicy/basic",
+			Name: "TestAccMonitoringAlertPolicy_sql",
+			Skip: "Plan-only test; SQL alerts require additional GCP resources",
 		},
 		{
-			Name: "TestAccMonitoringAlertPolicy/forecast",
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyBasicExample",
 		},
 		{
-			Name: "TestAccMonitoringAlertPolicy/full",
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyEvaluationMissingDataExample",
 		},
 		{
-			Name: "TestAccMonitoringAlertPolicy/log",
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyForecastOptionsExample",
 		},
 		{
-			Name: "TestAccMonitoringAlertPolicy/mql",
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyPromqlConditionExample",
 		},
 		{
-			Name: "TestAccMonitoringAlertPolicy/promql",
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyUpdateExample",
 		},
 		{
-			Name: "TestAccMonitoringAlertPolicy/update",
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyFullExample",
 		},
 		{
-			Name: "TestAccMonitoringAlertPolicy",
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyMqlExample",
+		},
+		{
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyLogExample",
+		},
+		{
+			Name: "TestAccMonitoringAlertPolicy/AlertPolicy_monitoringAlertPolicyPromqlExample",
 		},
 	}
 
