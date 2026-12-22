@@ -200,6 +200,11 @@ func resourceGoogleComputeBackendServiceBackendHash(v interface{}) int {
 		buf.WriteString(fmt.Sprintf("%v-", v.(bool)))
 	}
 
+	// Omit empty preference so existing backends without preference keep the same hash.
+	if v, ok := m["preference"]; ok && v != nil && v.(string) != "" {
+		buf.WriteString(fmt.Sprintf("%v-", v))
+	}
+
 	log.Printf("[DEBUG] computed hash value of %v from %v", tpgresource.Hashcode(buf.String()), buf.String())
 	return tpgresource.Hashcode(buf.String())
 }
@@ -1068,6 +1073,13 @@ Must be from 0 to 999,999,999 inclusive.`,
 						},
 					},
 				},
+			},
+			"metadatas": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				Description: `Deployment metadata associated with the resource.
+Only applicable when 'load_balancing_scheme' is set to 'INTERNAL_SELF_MANAGED'.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"outlier_detection": {
 				Type:     schema.TypeList,

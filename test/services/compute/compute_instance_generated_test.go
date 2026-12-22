@@ -487,6 +487,12 @@ func TestAccComputeInstance(t *testing.T) {
 		{
 			Name: "TestAccComputeInstance_bootAndAttachedDisk_interface",
 		},
+		{
+			Name: "TestAccComputeInstance_bootDiskInitializeParamsAndDiskOutputs",
+		},
+		{
+			Name: "TestAccComputeInstance_bootDiskShieldedInstanceInitialState",
+		},
 	}
 
 	for _, tt := range tests {
