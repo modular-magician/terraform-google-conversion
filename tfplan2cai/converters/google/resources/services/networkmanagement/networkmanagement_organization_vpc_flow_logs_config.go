@@ -160,6 +160,12 @@ func GetNetworkManagementOrganizationVpcFlowLogsConfigApiObject(d tpgresource.Te
 	} else if v, ok := d.GetOkExists("cross_project_metadata"); !tpgresource.IsEmptyValue(reflect.ValueOf(crossProjectMetadataProp)) && (ok || !reflect.DeepEqual(v, crossProjectMetadataProp)) {
 		obj["crossProjectMetadata"] = crossProjectMetadataProp
 	}
+	connectionLoggingProp, err := expandNetworkManagementOrganizationVpcFlowLogsConfigConnectionLogging(d.Get("connection_logging"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("connection_logging"); !tpgresource.IsEmptyValue(reflect.ValueOf(connectionLoggingProp)) && (ok || !reflect.DeepEqual(v, connectionLoggingProp)) {
+		obj["connectionLogging"] = connectionLoggingProp
+	}
 	effectiveLabelsProp, err := expandNetworkManagementOrganizationVpcFlowLogsConfigEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -199,6 +205,10 @@ func expandNetworkManagementOrganizationVpcFlowLogsConfigFilterExpr(v interface{
 }
 
 func expandNetworkManagementOrganizationVpcFlowLogsConfigCrossProjectMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementOrganizationVpcFlowLogsConfigConnectionLogging(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
