@@ -208,12 +208,23 @@ func GetIntegrationConnectorsConnectionApiObject(d tpgresource.TerraformResource
 	} else if v, ok := d.GetOkExists("traffic_shaping_configs"); !tpgresource.IsEmptyValue(reflect.ValueOf(trafficShapingConfigsProp)) && (ok || !reflect.DeepEqual(v, trafficShapingConfigsProp)) {
 		obj["trafficShapingConfigs"] = trafficShapingConfigsProp
 	}
+	euaOauthAuthConfigProp, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfig(d.Get("eua_oauth_auth_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("eua_oauth_auth_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(euaOauthAuthConfigProp)) && (ok || !reflect.DeepEqual(v, euaOauthAuthConfigProp)) {
+		obj["euaOauthAuthConfig"] = euaOauthAuthConfigProp
+	}
 	effectiveLabelsProp, err := expandIntegrationConnectorsConnectionEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
 	} else if v, ok := d.GetOkExists("effective_labels"); !tpgresource.IsEmptyValue(reflect.ValueOf(effectiveLabelsProp)) && (ok || !reflect.DeepEqual(v, effectiveLabelsProp)) {
 		obj["labels"] = effectiveLabelsProp
 	}
+
+	return resourceIntegrationConnectorsConnectionEncoder(d, config, obj)
+}
+
+func resourceIntegrationConnectorsConnectionEncoder(d tpgresource.TerraformResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
 
 	return obj, nil
 }
@@ -1583,6 +1594,13 @@ func expandIntegrationConnectorsConnectionEventingConfig(v interface{}, d tpgres
 		transformed["authConfig"] = transformedAuthConfig
 	}
 
+	transformedListenerAuthConfig, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfig(original["listener_auth_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedListenerAuthConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["listenerAuthConfig"] = transformedListenerAuthConfig
+	}
+
 	transformedAdditionalVariable, err := expandIntegrationConnectorsConnectionEventingConfigAdditionalVariable(original["additional_variable"], d, config)
 	if err != nil {
 		return nil, err
@@ -1623,6 +1641,34 @@ func expandIntegrationConnectorsConnectionEventingConfig(v interface{}, d tpgres
 		return nil, err
 	} else if val := reflect.ValueOf(transformedEnrichmentConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["enrichmentConfig"] = transformedEnrichmentConfig
+	}
+
+	transformedProxyDestinationConfig, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfig(original["proxy_destination_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProxyDestinationConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["proxyDestinationConfig"] = transformedProxyDestinationConfig
+	}
+
+	transformedPrivateConnectivityEnabled, err := expandIntegrationConnectorsConnectionEventingConfigPrivateConnectivityEnabled(original["private_connectivity_enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateConnectivityEnabled); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateConnectivityEnabled"] = transformedPrivateConnectivityEnabled
+	}
+
+	transformedEventsListenerIngressEndpoint, err := expandIntegrationConnectorsConnectionEventingConfigEventsListenerIngressEndpoint(original["events_listener_ingress_endpoint"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEventsListenerIngressEndpoint); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["eventsListenerIngressEndpoint"] = transformedEventsListenerIngressEndpoint
+	}
+
+	transformedPrivateConnectivityAllowlistedProjects, err := expandIntegrationConnectorsConnectionEventingConfigPrivateConnectivityAllowlistedProjects(original["private_connectivity_allowlisted_projects"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateConnectivityAllowlistedProjects); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateConnectivityAllowlistedProjects"] = transformedPrivateConnectivityAllowlistedProjects
 	}
 
 	return transformed, nil
@@ -1961,6 +2007,738 @@ func expandIntegrationConnectorsConnectionEventingConfigAuthConfigUserPasswordPa
 	return v, nil
 }
 
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAuthType, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAuthType(original["auth_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authType"] = transformedAuthType
+	}
+
+	transformedAdditionalVariables, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariables(original["additional_variables"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAdditionalVariables); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["additionalVariables"] = transformedAdditionalVariables
+	}
+
+	transformedAuthKey, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAuthKey(original["auth_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authKey"] = transformedAuthKey
+	}
+
+	transformedUserPassword, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigUserPassword(original["user_password"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUserPassword); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["userPassword"] = transformedUserPassword
+	}
+
+	transformedOauth2JwtBearer, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearer(original["oauth2_jwt_bearer"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOauth2JwtBearer); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["oauth2JwtBearer"] = transformedOauth2JwtBearer
+	}
+
+	transformedOauth2ClientCredentials, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2ClientCredentials(original["oauth2_client_credentials"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOauth2ClientCredentials); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["oauth2ClientCredentials"] = transformedOauth2ClientCredentials
+	}
+
+	transformedSshPublicKey, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKey(original["ssh_public_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSshPublicKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sshPublicKey"] = transformedSshPublicKey
+	}
+
+	transformedOauth2AuthCodeFlow, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlow(original["oauth2_auth_code_flow"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOauth2AuthCodeFlow); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["oauth2AuthCodeFlow"] = transformedOauth2AuthCodeFlow
+	}
+
+	transformedOauth2AuthCodeFlowGoogleManaged, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowGoogleManaged(original["oauth2_auth_code_flow_google_managed"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOauth2AuthCodeFlowGoogleManaged); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["oauth2AuthCodeFlowGoogleManaged"] = transformedOauth2AuthCodeFlowGoogleManaged
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAuthType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariables(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedKey, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesKey(original["key"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["key"] = transformedKey
+		}
+
+		transformedIntValue, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesIntValue(original["int_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedIntValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["intValue"] = transformedIntValue
+		}
+
+		transformedStringValue, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesStringValue(original["string_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedStringValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["stringValue"] = transformedStringValue
+		}
+
+		transformedBoolValue, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesBoolValue(original["bool_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedBoolValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["boolValue"] = transformedBoolValue
+		}
+
+		transformedSecretValue, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesSecretValue(original["secret_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSecretValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["secretValue"] = transformedSecretValue
+		}
+
+		transformedEncryptionKeyValue, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesEncryptionKeyValue(original["encryption_key_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedEncryptionKeyValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["encryptionKeyValue"] = transformedEncryptionKeyValue
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesIntValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesStringValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesBoolValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesSecretValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesSecretValueSecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesSecretValueSecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesEncryptionKeyValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedType, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesEncryptionKeyValueType(original["type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["type"] = transformedType
+	}
+
+	transformedKmsKeyName, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesEncryptionKeyValueKmsKeyName(original["kms_key_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyName"] = transformedKmsKeyName
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesEncryptionKeyValueType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAdditionalVariablesEncryptionKeyValueKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigAuthKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigUserPassword(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUsername, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigUserPasswordUsername(original["username"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUsername); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["username"] = transformedUsername
+	}
+
+	transformedPassword, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigUserPasswordPassword(original["password"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPassword); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["password"] = transformedPassword
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigUserPasswordUsername(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigUserPasswordPassword(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigUserPasswordPasswordSecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigUserPasswordPasswordSecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearer(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedClientKey, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerClientKey(original["client_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClientKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clientKey"] = transformedClientKey
+	}
+
+	transformedJwtClaims, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerJwtClaims(original["jwt_claims"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedJwtClaims); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["jwtClaims"] = transformedJwtClaims
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerClientKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerClientKeySecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerClientKeySecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerJwtClaims(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedIssuer, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerJwtClaimsIssuer(original["issuer"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIssuer); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["issuer"] = transformedIssuer
+	}
+
+	transformedSubject, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerJwtClaimsSubject(original["subject"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSubject); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["subject"] = transformedSubject
+	}
+
+	transformedAudience, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerJwtClaimsAudience(original["audience"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAudience); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["audience"] = transformedAudience
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerJwtClaimsIssuer(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerJwtClaimsSubject(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2JwtBearerJwtClaimsAudience(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2ClientCredentials(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedClientId, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2ClientCredentialsClientId(original["client_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClientId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clientId"] = transformedClientId
+	}
+
+	transformedClientSecret, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2ClientCredentialsClientSecret(original["client_secret"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClientSecret); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clientSecret"] = transformedClientSecret
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2ClientCredentialsClientId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2ClientCredentialsClientSecret(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2ClientCredentialsClientSecretSecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2ClientCredentialsClientSecretSecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUsername, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeyUsername(original["username"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUsername); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["username"] = transformedUsername
+	}
+
+	transformedSshClientCert, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeySshClientCert(original["ssh_client_cert"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSshClientCert); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sshClientCert"] = transformedSshClientCert
+	}
+
+	transformedCertType, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeyCertType(original["cert_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCertType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["certType"] = transformedCertType
+	}
+
+	transformedSshClientCertPass, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeySshClientCertPass(original["ssh_client_cert_pass"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSshClientCertPass); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sshClientCertPass"] = transformedSshClientCertPass
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeyUsername(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeySshClientCert(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeySshClientCertSecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeySshClientCertSecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeyCertType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeySshClientCertPass(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeySshClientCertPassSecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigSshPublicKeySshClientCertPassSecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlow(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAuthCode, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowAuthCode(original["auth_code"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthCode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authCode"] = transformedAuthCode
+	}
+
+	transformedPkceVerifier, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowPkceVerifier(original["pkce_verifier"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPkceVerifier); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pkceVerifier"] = transformedPkceVerifier
+	}
+
+	transformedRedirectUri, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowRedirectUri(original["redirect_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRedirectUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["redirectUri"] = transformedRedirectUri
+	}
+
+	transformedClientId, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowClientId(original["client_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClientId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clientId"] = transformedClientId
+	}
+
+	transformedClientSecret, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowClientSecret(original["client_secret"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClientSecret); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clientSecret"] = transformedClientSecret
+	}
+
+	transformedScopes, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowScopes(original["scopes"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedScopes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["scopes"] = transformedScopes
+	}
+
+	transformedEnablePkce, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowEnablePkce(original["enable_pkce"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnablePkce); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enablePkce"] = transformedEnablePkce
+	}
+
+	transformedAuthUri, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowAuthUri(original["auth_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authUri"] = transformedAuthUri
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowAuthCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowPkceVerifier(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowRedirectUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowClientId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowClientSecret(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowClientSecretSecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowClientSecretSecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowScopes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowEnablePkce(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowAuthUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowGoogleManaged(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAuthCode, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowGoogleManagedAuthCode(original["auth_code"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthCode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authCode"] = transformedAuthCode
+	}
+
+	transformedRedirectUri, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowGoogleManagedRedirectUri(original["redirect_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRedirectUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["redirectUri"] = transformedRedirectUri
+	}
+
+	transformedScopes, err := expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowGoogleManagedScopes(original["scopes"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedScopes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["scopes"] = transformedScopes
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowGoogleManagedAuthCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowGoogleManagedRedirectUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigListenerAuthConfigOauth2AuthCodeFlowGoogleManagedScopes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandIntegrationConnectorsConnectionEventingConfigAdditionalVariable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -2180,6 +2958,91 @@ func expandIntegrationConnectorsConnectionEventingConfigEnrichmentConfigAppendAc
 	return v, nil
 }
 
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKey, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigKey(original["key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["key"] = transformedKey
+	}
+
+	transformedDestinations, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinations(original["destinations"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDestinations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["destinations"] = transformedDestinations
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedHost, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsHost(original["host"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedHost); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["host"] = transformedHost
+		}
+
+		transformedPort, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsPort(original["port"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPort); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["port"] = transformedPort
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsHost(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsPort(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigPrivateConnectivityEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigEventsListenerIngressEndpoint(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigPrivateConnectivityAllowlistedProjects(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandIntegrationConnectorsConnectionAsyncOperationsEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -2225,6 +3088,326 @@ func expandIntegrationConnectorsConnectionTrafficShapingConfigsQuotaLimit(v inte
 }
 
 func expandIntegrationConnectorsConnectionTrafficShapingConfigsDuration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAuthType, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAuthType(original["auth_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authType"] = transformedAuthType
+	}
+
+	transformedAdditionalVariables, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariables(original["additional_variables"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAdditionalVariables); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["additionalVariables"] = transformedAdditionalVariables
+	}
+
+	transformedAuthKey, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAuthKey(original["auth_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authKey"] = transformedAuthKey
+	}
+
+	transformedOauth2AuthCodeFlow, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlow(original["oauth2_auth_code_flow"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOauth2AuthCodeFlow); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["oauth2AuthCodeFlow"] = transformedOauth2AuthCodeFlow
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAuthType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariables(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedKey, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesKey(original["key"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["key"] = transformedKey
+		}
+
+		transformedIntValue, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesIntValue(original["int_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedIntValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["intValue"] = transformedIntValue
+		}
+
+		transformedStringValue, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesStringValue(original["string_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedStringValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["stringValue"] = transformedStringValue
+		}
+
+		transformedBoolValue, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesBoolValue(original["bool_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedBoolValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["boolValue"] = transformedBoolValue
+		}
+
+		transformedSecretValue, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesSecretValue(original["secret_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSecretValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["secretValue"] = transformedSecretValue
+		}
+
+		transformedEncryptionKeyValue, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesEncryptionKeyValue(original["encryption_key_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedEncryptionKeyValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["encryptionKeyValue"] = transformedEncryptionKeyValue
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesIntValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesStringValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesBoolValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesSecretValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesSecretValueSecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesSecretValueSecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesEncryptionKeyValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedType, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesEncryptionKeyValueType(original["type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["type"] = transformedType
+	}
+
+	transformedKmsKeyName, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesEncryptionKeyValueKmsKeyName(original["kms_key_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyName"] = transformedKmsKeyName
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesEncryptionKeyValueType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAdditionalVariablesEncryptionKeyValueKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigAuthKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlow(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAuthCode, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowAuthCode(original["auth_code"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthCode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authCode"] = transformedAuthCode
+	}
+
+	transformedPkceVerifier, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowPkceVerifier(original["pkce_verifier"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPkceVerifier); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pkceVerifier"] = transformedPkceVerifier
+	}
+
+	transformedRedirectUri, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowRedirectUri(original["redirect_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRedirectUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["redirectUri"] = transformedRedirectUri
+	}
+
+	transformedClientId, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowClientId(original["client_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClientId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clientId"] = transformedClientId
+	}
+
+	transformedClientSecret, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowClientSecret(original["client_secret"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClientSecret); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clientSecret"] = transformedClientSecret
+	}
+
+	transformedScopes, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowScopes(original["scopes"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedScopes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["scopes"] = transformedScopes
+	}
+
+	transformedEnablePkce, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowEnablePkce(original["enable_pkce"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enablePkce"] = transformedEnablePkce
+	}
+
+	transformedAuthUri, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowAuthUri(original["auth_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authUri"] = transformedAuthUri
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowAuthCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowPkceVerifier(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowRedirectUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowClientId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowClientSecret(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSecretVersion, err := expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowClientSecretSecretVersion(original["secret_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSecretVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["secretVersion"] = transformedSecretVersion
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowClientSecretSecretVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowScopes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowEnablePkce(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEuaOauthAuthConfigOauth2AuthCodeFlowAuthUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
