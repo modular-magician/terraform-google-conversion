@@ -133,13 +133,14 @@ func (c *ComputeGlobalNetworkEndpointGroupCai2hclConverter) convertResourceData(
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"generated_id": struct{}{}}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "effective_annotations": struct{}{}, "generated_id": struct{}{}, "size": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/global/networkEndpointGroups/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenComputeGlobalNetworkEndpointGroupName(res["name"], d, config)
 	hclData["description"] = flattenComputeGlobalNetworkEndpointGroupDescription(res["description"], d, config)
 	hclData["network_endpoint_type"] = flattenComputeGlobalNetworkEndpointGroupNetworkEndpointType(res["networkEndpointType"], d, config)
 	hclData["default_port"] = flattenComputeGlobalNetworkEndpointGroupDefaultPort(res["defaultPort"], d, config)
+	hclData["annotations"] = flattenComputeGlobalNetworkEndpointGroupAnnotations(res["annotations"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -191,4 +192,8 @@ func flattenComputeGlobalNetworkEndpointGroupDefaultPort(v interface{}, d *schem
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenComputeGlobalNetworkEndpointGroupAnnotations(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
