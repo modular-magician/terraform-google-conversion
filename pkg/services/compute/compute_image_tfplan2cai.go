@@ -117,6 +117,12 @@ func GetComputeImageCaiAssets(d tpgresource.TerraformResourceData, config *trans
 
 func GetComputeImageCaiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	architectureProp, err := expandComputeImageArchitecture(d.Get("architecture"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("architecture"); !tpgresource.IsEmptyValue(reflect.ValueOf(architectureProp)) && (ok || !reflect.DeepEqual(v, architectureProp)) {
+		obj["architecture"] = architectureProp
+	}
 	descriptionProp, err := expandComputeImageDescription(d.Get("description"), d, config)
 	if err != nil {
 		return nil, err
@@ -171,6 +177,12 @@ func GetComputeImageCaiObject(d tpgresource.TerraformResourceData, config *trans
 	} else if v, ok := d.GetOkExists("licenses"); !tpgresource.IsEmptyValue(reflect.ValueOf(licensesProp)) && (ok || !reflect.DeepEqual(v, licensesProp)) {
 		obj["licenses"] = licensesProp
 	}
+	licenseCodesProp, err := expandComputeImageLicenseCodes(d.Get("license_codes"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("license_codes"); !tpgresource.IsEmptyValue(reflect.ValueOf(licenseCodesProp)) && (ok || !reflect.DeepEqual(v, licenseCodesProp)) {
+		obj["licenseCodes"] = licenseCodesProp
+	}
 	nameProp, err := expandComputeImageName(d.Get("name"), d, config)
 	if err != nil {
 		return nil, err
@@ -213,6 +225,12 @@ func GetComputeImageCaiObject(d tpgresource.TerraformResourceData, config *trans
 	} else if v, ok := d.GetOkExists("source_snapshot"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceSnapshotProp)) && (ok || !reflect.DeepEqual(v, sourceSnapshotProp)) {
 		obj["sourceSnapshot"] = sourceSnapshotProp
 	}
+	sourceTypeProp, err := expandComputeImageSourceType(d.Get("source_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("source_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceTypeProp)) && (ok || !reflect.DeepEqual(v, sourceTypeProp)) {
+		obj["sourceType"] = sourceTypeProp
+	}
 	shieldedInstanceInitialStateProp, err := expandComputeImageShieldedInstanceInitialState(d.Get("shielded_instance_initial_state"), d, config)
 	if err != nil {
 		return nil, err
@@ -233,6 +251,10 @@ func GetComputeImageCaiObject(d tpgresource.TerraformResourceData, config *trans
 	}
 
 	return obj, nil
+}
+
+func expandComputeImageArchitecture(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandComputeImageDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -392,6 +414,10 @@ func expandComputeImageLicenses(v interface{}, d tpgresource.TerraformResourceDa
 		req = append(req, url)
 	}
 	return req, nil
+}
+
+func expandComputeImageLicenseCodes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandComputeImageName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -589,6 +615,10 @@ func expandComputeImageSourceSnapshot(v interface{}, d tpgresource.TerraformReso
 	}
 	url := tgcresource.GetFullUrl(config, f.RelativeLink(), "https://www.googleapis.com/compute/v1/")
 	return url, nil
+}
+
+func expandComputeImageSourceType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandComputeImageShieldedInstanceInitialState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
