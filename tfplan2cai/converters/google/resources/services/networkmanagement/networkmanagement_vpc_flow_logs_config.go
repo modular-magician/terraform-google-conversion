@@ -154,6 +154,12 @@ func GetNetworkManagementVpcFlowLogsConfigApiObject(d tpgresource.TerraformResou
 	} else if v, ok := d.GetOkExists("filter_expr"); !tpgresource.IsEmptyValue(reflect.ValueOf(filterExprProp)) && (ok || !reflect.DeepEqual(v, filterExprProp)) {
 		obj["filterExpr"] = filterExprProp
 	}
+	connectionLoggingProp, err := expandNetworkManagementVpcFlowLogsConfigConnectionLogging(d.Get("connection_logging"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("connection_logging"); !tpgresource.IsEmptyValue(reflect.ValueOf(connectionLoggingProp)) && (ok || !reflect.DeepEqual(v, connectionLoggingProp)) {
+		obj["connectionLogging"] = connectionLoggingProp
+	}
 	interconnectAttachmentProp, err := expandNetworkManagementVpcFlowLogsConfigInterconnectAttachment(d.Get("interconnect_attachment"), d, config)
 	if err != nil {
 		return nil, err
@@ -213,6 +219,10 @@ func expandNetworkManagementVpcFlowLogsConfigMetadataFields(v interface{}, d tpg
 }
 
 func expandNetworkManagementVpcFlowLogsConfigFilterExpr(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementVpcFlowLogsConfigConnectionLogging(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
