@@ -133,7 +133,7 @@ func (c *ApphubApplicationCai2hclConverter) convertResourceData(asset caiasset.A
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "name": struct{}{}, "state": struct{}{}, "uid": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"application_properties": struct{}{}, "application_type": struct{}{}, "create_time": struct{}{}, "name": struct{}{}, "state": struct{}{}, "uid": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//apphub.googleapis.com/projects/{{project}}/locations/{{location}}/applications/{{application_id}}", outputFields, hclData)
 
 	hclData["display_name"] = flattenApphubApplicationDisplayName(res["displayName"], d, config)
