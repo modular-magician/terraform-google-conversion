@@ -49,6 +49,12 @@ func TestAccRedisCluster(t *testing.T) {
 			Name: "TestAccRedisCluster_redisClusterFlexibleCaExample",
 		},
 		{
+			Name: "TestAccRedisCluster_redisClusterAutomatedBackupConfigExample",
+		},
+		{
+			Name: "TestAccRedisCluster_redisClusterClusterEndpointsExample",
+		},
+		{
 			Name: "TestAccRedisCluster_createUpdateClusterWithNodeType",
 		},
 		{

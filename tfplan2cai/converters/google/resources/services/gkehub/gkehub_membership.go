@@ -163,6 +163,48 @@ func expandGKEHubMembershipEndpoint(v interface{}, d tpgresource.TerraformResour
 		transformed["gkeCluster"] = transformedGkeCluster
 	}
 
+	transformedOnPremCluster, err := expandGKEHubMembershipEndpointOnPremCluster(original["on_prem_cluster"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOnPremCluster); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["onPremCluster"] = transformedOnPremCluster
+	}
+
+	transformedMultiCloudCluster, err := expandGKEHubMembershipEndpointMultiCloudCluster(original["multi_cloud_cluster"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMultiCloudCluster); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["multiCloudCluster"] = transformedMultiCloudCluster
+	}
+
+	transformedEdgeCluster, err := expandGKEHubMembershipEndpointEdgeCluster(original["edge_cluster"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEdgeCluster); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["edgeCluster"] = transformedEdgeCluster
+	}
+
+	transformedApplianceCluster, err := expandGKEHubMembershipEndpointApplianceCluster(original["appliance_cluster"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedApplianceCluster); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["applianceCluster"] = transformedApplianceCluster
+	}
+
+	transformedKubernetesMetadata, err := expandGKEHubMembershipEndpointKubernetesMetadata(original["kubernetes_metadata"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKubernetesMetadata); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kubernetesMetadata"] = transformedKubernetesMetadata
+	}
+
+	transformedGoogleManaged, err := expandGKEHubMembershipEndpointGoogleManaged(original["google_managed"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGoogleManaged); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["googleManaged"] = transformedGoogleManaged
+	}
+
 	return transformed, nil
 }
 
@@ -185,6 +227,13 @@ func expandGKEHubMembershipEndpointGkeCluster(v interface{}, d tpgresource.Terra
 		transformed["resourceLink"] = transformedResourceLink
 	}
 
+	transformedClusterMissing, err := expandGKEHubMembershipEndpointGkeClusterClusterMissing(original["cluster_missing"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClusterMissing); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clusterMissing"] = transformedClusterMissing
+	}
+
 	return transformed, nil
 }
 
@@ -195,6 +244,243 @@ func expandGKEHubMembershipEndpointGkeClusterResourceLink(v interface{}, d tpgre
 		v = "//container.googleapis.com/" + v.(string)
 		return v, nil
 	}
+}
+
+func expandGKEHubMembershipEndpointGkeClusterClusterMissing(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointOnPremCluster(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedResourceLink, err := expandGKEHubMembershipEndpointOnPremClusterResourceLink(original["resource_link"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResourceLink); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resourceLink"] = transformedResourceLink
+	}
+
+	transformedClusterMissing, err := expandGKEHubMembershipEndpointOnPremClusterClusterMissing(original["cluster_missing"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClusterMissing); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clusterMissing"] = transformedClusterMissing
+	}
+
+	transformedAdminCluster, err := expandGKEHubMembershipEndpointOnPremClusterAdminCluster(original["admin_cluster"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAdminCluster); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["adminCluster"] = transformedAdminCluster
+	}
+
+	transformedClusterType, err := expandGKEHubMembershipEndpointOnPremClusterClusterType(original["cluster_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClusterType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clusterType"] = transformedClusterType
+	}
+
+	return transformed, nil
+}
+
+func expandGKEHubMembershipEndpointOnPremClusterResourceLink(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointOnPremClusterClusterMissing(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointOnPremClusterAdminCluster(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointOnPremClusterClusterType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointMultiCloudCluster(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedResourceLink, err := expandGKEHubMembershipEndpointMultiCloudClusterResourceLink(original["resource_link"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResourceLink); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resourceLink"] = transformedResourceLink
+	}
+
+	transformedClusterMissing, err := expandGKEHubMembershipEndpointMultiCloudClusterClusterMissing(original["cluster_missing"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedClusterMissing); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["clusterMissing"] = transformedClusterMissing
+	}
+
+	return transformed, nil
+}
+
+func expandGKEHubMembershipEndpointMultiCloudClusterResourceLink(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointMultiCloudClusterClusterMissing(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointEdgeCluster(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedResourceLink, err := expandGKEHubMembershipEndpointEdgeClusterResourceLink(original["resource_link"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResourceLink); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resourceLink"] = transformedResourceLink
+	}
+
+	return transformed, nil
+}
+
+func expandGKEHubMembershipEndpointEdgeClusterResourceLink(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointApplianceCluster(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedResourceLink, err := expandGKEHubMembershipEndpointApplianceClusterResourceLink(original["resource_link"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResourceLink); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resourceLink"] = transformedResourceLink
+	}
+
+	return transformed, nil
+}
+
+func expandGKEHubMembershipEndpointApplianceClusterResourceLink(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointKubernetesMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKubernetesApiServerVersion, err := expandGKEHubMembershipEndpointKubernetesMetadataKubernetesApiServerVersion(original["kubernetes_api_server_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKubernetesApiServerVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kubernetesApiServerVersion"] = transformedKubernetesApiServerVersion
+	}
+
+	transformedNodeProviderId, err := expandGKEHubMembershipEndpointKubernetesMetadataNodeProviderId(original["node_provider_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNodeProviderId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["nodeProviderId"] = transformedNodeProviderId
+	}
+
+	transformedNodeCount, err := expandGKEHubMembershipEndpointKubernetesMetadataNodeCount(original["node_count"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNodeCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["nodeCount"] = transformedNodeCount
+	}
+
+	transformedVcpuCount, err := expandGKEHubMembershipEndpointKubernetesMetadataVcpuCount(original["vcpu_count"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedVcpuCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["vcpuCount"] = transformedVcpuCount
+	}
+
+	transformedMemoryMb, err := expandGKEHubMembershipEndpointKubernetesMetadataMemoryMb(original["memory_mb"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMemoryMb); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["memoryMb"] = transformedMemoryMb
+	}
+
+	transformedUpdateTime, err := expandGKEHubMembershipEndpointKubernetesMetadataUpdateTime(original["update_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUpdateTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["updateTime"] = transformedUpdateTime
+	}
+
+	return transformed, nil
+}
+
+func expandGKEHubMembershipEndpointKubernetesMetadataKubernetesApiServerVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointKubernetesMetadataNodeProviderId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointKubernetesMetadataNodeCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointKubernetesMetadataVcpuCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointKubernetesMetadataMemoryMb(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointKubernetesMetadataUpdateTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEHubMembershipEndpointGoogleManaged(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandGKEHubMembershipAuthority(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
