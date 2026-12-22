@@ -210,6 +210,11 @@ func resourceGoogleComputeBackendServiceBackendHash(v interface{}) int {
 		buf.WriteString(fmt.Sprintf("%v-", v.(bool)))
 	}
 
+	// Omit empty preference so existing backends without preference keep the same hash.
+	if v, ok := m["preference"]; ok && v != nil && v.(string) != "" {
+		buf.WriteString(fmt.Sprintf("%v-", v))
+	}
+
 	log.Printf("[DEBUG] computed hash value of %v from %v", tpgresource.Hashcode(buf.String()), buf.String())
 	return tpgresource.Hashcode(buf.String())
 }
@@ -473,6 +478,12 @@ func GetComputeBackendServiceApiObject(d tpgresource.TerraformResourceData, conf
 		return nil, err
 	} else if v, ok := d.GetOkExists("service_lb_policy"); !tpgresource.IsEmptyValue(reflect.ValueOf(serviceLbPolicyProp)) && (ok || !reflect.DeepEqual(v, serviceLbPolicyProp)) {
 		obj["serviceLbPolicy"] = serviceLbPolicyProp
+	}
+	metadatasProp, err := expandComputeBackendServiceMetadatas(d.Get("metadatas"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("metadatas"); !tpgresource.IsEmptyValue(reflect.ValueOf(metadatasProp)) && (ok || !reflect.DeepEqual(v, metadatasProp)) {
+		obj["metadatas"] = metadatasProp
 	}
 	tlsSettingsProp, err := expandComputeBackendServiceTlsSettings(d.Get("tls_settings"), d, config)
 	if err != nil {
@@ -2229,6 +2240,17 @@ func expandComputeBackendServiceLogConfigResponseHeadersHeaderName(v interface{}
 
 func expandComputeBackendServiceServiceLbPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandComputeBackendServiceMetadatas(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandComputeBackendServiceTlsSettings(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
