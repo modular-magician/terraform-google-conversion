@@ -2,17 +2,16 @@ package test
 
 import (
 	"context"
-	"log"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/tfplan2cai"
 	"github.com/google/go-cmp/cmp"
-	"go.uber.org/zap/zaptest"
 )
 
 func TestReadPlannedAssetsCoverage(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 	}{
@@ -196,7 +195,7 @@ func TestReadPlannedAssetsCoverage(t *testing.T) {
 			// Create a temporary directory for running terraform.
 			dir, err := os.MkdirTemp(tmpDir, "terraform")
 			if err != nil {
-				log.Fatal(err)
+				t.Fatal(err)
 			}
 			defer os.RemoveAll(dir)
 
@@ -242,7 +241,7 @@ func TestReadPlannedAssetsCoverage(t *testing.T) {
 			}
 			got, err := tfplan2cai.Convert(ctx, jsonPlan, &tfplan2cai.Options{
 				ConvertUnchanged: false,
-				ErrorLogger:      zaptest.NewLogger(t),
+				ErrorLogger:      newTestLogger(t),
 				Offline:          true,
 				DefaultProject:   data.Provider["project"],
 				DefaultRegion:    "",
@@ -263,6 +262,7 @@ func TestReadPlannedAssetsCoverage(t *testing.T) {
 }
 
 func TestReadPlannedAssetsCoverage_WithoutDefaultProject(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 	}{
@@ -278,7 +278,7 @@ func TestReadPlannedAssetsCoverage_WithoutDefaultProject(t *testing.T) {
 			// Create a temporary directory for running terraform.
 			dir, err := os.MkdirTemp(tmpDir, "terraform")
 			if err != nil {
-				log.Fatal(err)
+				t.Fatal(err)
 			}
 			defer os.RemoveAll(dir)
 
@@ -304,7 +304,7 @@ func TestReadPlannedAssetsCoverage_WithoutDefaultProject(t *testing.T) {
 			}
 			got, err := tfplan2cai.Convert(ctx, jsonPlan, &tfplan2cai.Options{
 				ConvertUnchanged: false,
-				ErrorLogger:      zaptest.NewLogger(t),
+				ErrorLogger:      newTestLogger(t),
 				Offline:          true,
 				DefaultProject:   "",
 				DefaultRegion:    "",
