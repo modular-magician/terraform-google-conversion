@@ -32,6 +32,9 @@ func TestAccComputeBackendService(t *testing.T) {
 			Name: "TestAccComputeBackendService_backendServiceBasicExample",
 		},
 		{
+			Name: "TestAccComputeBackendService_backendServiceMetadatasExample",
+		},
+		{
 			Name: "TestAccComputeBackendService_backendServiceExternalIapExample",
 		},
 		{
@@ -69,6 +72,9 @@ func TestAccComputeBackendService(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeBackendService_backendServiceDynamicForwardingExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceConnectionTrackingPolicyExample",
 		},
 		{
 			Name: "TestAccComputeBackendService_basic",
@@ -183,9 +189,6 @@ func TestAccComputeBackendService(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeBackendService_backendServiceMaxDuration",
-		},
-		{
-			Name: "TestAccComputeBackendService_withNetworkPassThroughLbTrafficPolicy",
 		},
 		{
 			Name: "TestAccComputeBackendService_resourceManagerTags",
