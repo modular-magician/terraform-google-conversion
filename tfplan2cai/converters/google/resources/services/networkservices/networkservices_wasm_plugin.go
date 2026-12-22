@@ -124,6 +124,12 @@ func GetNetworkServicesWasmPluginApiObject(d tpgresource.TerraformResourceData, 
 	} else if v, ok := d.GetOkExists("main_version_id"); !tpgresource.IsEmptyValue(reflect.ValueOf(mainVersionIdProp)) && (ok || !reflect.DeepEqual(v, mainVersionIdProp)) {
 		obj["mainVersionId"] = mainVersionIdProp
 	}
+	kmsKeyNameProp, err := expandNetworkServicesWasmPluginKmsKeyName(d.Get("kms_key_name"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("kms_key_name"); !tpgresource.IsEmptyValue(reflect.ValueOf(kmsKeyNameProp)) && (ok || !reflect.DeepEqual(v, kmsKeyNameProp)) {
+		obj["kmsKeyName"] = kmsKeyNameProp
+	}
 	logConfigProp, err := expandNetworkServicesWasmPluginLogConfig(d.Get("log_config"), d, config)
 	if err != nil {
 		return nil, err
@@ -151,6 +157,10 @@ func expandNetworkServicesWasmPluginDescription(v interface{}, d tpgresource.Ter
 }
 
 func expandNetworkServicesWasmPluginMainVersionId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkServicesWasmPluginKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
