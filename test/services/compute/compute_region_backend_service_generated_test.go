@@ -76,6 +76,15 @@ func TestAccComputeRegionBackendService(t *testing.T) {
 			Name: "TestAccComputeRegionBackendService_regionBackendServiceIdentityExample",
 		},
 		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceBackendPreferenceExample",
+		},
+		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceTrafficDirectorExample",
+		},
+		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceMetadatasExample",
+		},
+		{
 			Name: "TestAccComputeRegionBackendService_basic",
 		},
 		{

@@ -141,11 +141,32 @@ func GetComputeRegionSslCertificateCaiObject(d tpgresource.TerraformResourceData
 	} else if v, ok := d.GetOkExists("private_key"); !tpgresource.IsEmptyValue(reflect.ValueOf(privateKeyProp)) && (ok || !reflect.DeepEqual(v, privateKeyProp)) {
 		obj["privateKey"] = privateKeyProp
 	}
+	selfManagedProp, err := expandComputeRegionSslCertificateSelfManaged(d.Get("self_managed"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("self_managed"); !tpgresource.IsEmptyValue(reflect.ValueOf(selfManagedProp)) && (ok || !reflect.DeepEqual(v, selfManagedProp)) {
+		obj["selfManaged"] = selfManagedProp
+	}
 	regionProp, err := expandComputeRegionSslCertificateRegion(d.Get("region"), d, config)
 	if err != nil {
 		return nil, err
 	} else if v, ok := d.GetOkExists("region"); !tpgresource.IsEmptyValue(reflect.ValueOf(regionProp)) && (ok || !reflect.DeepEqual(v, regionProp)) {
 		obj["region"] = regionProp
+	}
+
+	obj, err = resourceComputeRegionSslCertificateEncoder(d, config, obj)
+	if err != nil {
+		return nil, err
+	}
+	if obj == nil {
+		obj = make(map[string]interface{})
+	}
+	return obj, nil
+}
+
+func resourceComputeRegionSslCertificateEncoder(d tpgresource.TerraformResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
+	if _, ok := obj["selfManaged"]; ok {
+		obj["type"] = "SELF_MANAGED"
 	}
 
 	return obj, nil
@@ -183,6 +204,43 @@ func expandComputeRegionSslCertificateName(v interface{}, d tpgresource.Terrafor
 }
 
 func expandComputeRegionSslCertificatePrivateKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeRegionSslCertificateSelfManaged(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedCertificate, err := expandComputeRegionSslCertificateSelfManagedCertificate(original["certificate"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCertificate); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["certificate"] = transformedCertificate
+	}
+
+	transformedPrivateKey, err := expandComputeRegionSslCertificateSelfManagedPrivateKey(original["private_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateKey"] = transformedPrivateKey
+	}
+
+	return transformed, nil
+}
+
+func expandComputeRegionSslCertificateSelfManagedCertificate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeRegionSslCertificateSelfManagedPrivateKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
