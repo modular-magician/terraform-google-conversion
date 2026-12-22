@@ -154,6 +154,12 @@ func GetContainerAnalysisNoteApiObject(d tpgresource.TerraformResourceData, conf
 	} else if v, ok := d.GetOkExists("attestation_authority"); !tpgresource.IsEmptyValue(reflect.ValueOf(attestationAuthorityProp)) && (ok || !reflect.DeepEqual(v, attestationAuthorityProp)) {
 		obj["attestationAuthority"] = attestationAuthorityProp
 	}
+	vulnerabilityAssessmentProp, err := expandContainerAnalysisNoteVulnerabilityAssessment(d.Get("vulnerability_assessment"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("vulnerability_assessment"); !tpgresource.IsEmptyValue(reflect.ValueOf(vulnerabilityAssessmentProp)) && (ok || !reflect.DeepEqual(v, vulnerabilityAssessmentProp)) {
+		obj["vulnerabilityAssessment"] = vulnerabilityAssessmentProp
+	}
 
 	return resourceContainerAnalysisNoteEncoder(d, config, obj)
 }
@@ -271,5 +277,433 @@ func expandContainerAnalysisNoteAttestationAuthorityHint(v interface{}, d tpgres
 }
 
 func expandContainerAnalysisNoteAttestationAuthorityHintHumanReadableName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessment(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedTitle, err := expandContainerAnalysisNoteVulnerabilityAssessmentTitle(original["title"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTitle); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["title"] = transformedTitle
+	}
+
+	transformedShortDescription, err := expandContainerAnalysisNoteVulnerabilityAssessmentShortDescription(original["short_description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedShortDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["shortDescription"] = transformedShortDescription
+	}
+
+	transformedLongDescription, err := expandContainerAnalysisNoteVulnerabilityAssessmentLongDescription(original["long_description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLongDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["longDescription"] = transformedLongDescription
+	}
+
+	transformedLanguageCode, err := expandContainerAnalysisNoteVulnerabilityAssessmentLanguageCode(original["language_code"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLanguageCode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["languageCode"] = transformedLanguageCode
+	}
+
+	transformedPublisher, err := expandContainerAnalysisNoteVulnerabilityAssessmentPublisher(original["publisher"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPublisher); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["publisher"] = transformedPublisher
+	}
+
+	transformedProduct, err := expandContainerAnalysisNoteVulnerabilityAssessmentProduct(original["product"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProduct); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["product"] = transformedProduct
+	}
+
+	transformedAssessment, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessment(original["assessment"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAssessment); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["assessment"] = transformedAssessment
+	}
+
+	return transformed, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentTitle(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentShortDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentLongDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentLanguageCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentPublisher(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedName, err := expandContainerAnalysisNoteVulnerabilityAssessmentPublisherName(original["name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["name"] = transformedName
+	}
+
+	transformedIssuingAuthority, err := expandContainerAnalysisNoteVulnerabilityAssessmentPublisherIssuingAuthority(original["issuing_authority"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIssuingAuthority); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["issuingAuthority"] = transformedIssuingAuthority
+	}
+
+	transformedPublisherNamespace, err := expandContainerAnalysisNoteVulnerabilityAssessmentPublisherPublisherNamespace(original["publisher_namespace"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPublisherNamespace); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["publisherNamespace"] = transformedPublisherNamespace
+	}
+
+	return transformed, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentPublisherName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentPublisherIssuingAuthority(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentPublisherPublisherNamespace(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentProduct(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedName, err := expandContainerAnalysisNoteVulnerabilityAssessmentProductName(original["name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["name"] = transformedName
+	}
+
+	transformedId, err := expandContainerAnalysisNoteVulnerabilityAssessmentProductId(original["id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["id"] = transformedId
+	}
+
+	transformedGenericUri, err := expandContainerAnalysisNoteVulnerabilityAssessmentProductGenericUri(original["generic_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGenericUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["genericUri"] = transformedGenericUri
+	}
+
+	return transformed, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentProductName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentProductId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentProductGenericUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessment(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedVulnerabilityId, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentVulnerabilityId(original["vulnerability_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedVulnerabilityId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["vulnerabilityId"] = transformedVulnerabilityId
+	}
+
+	transformedShortDescription, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentShortDescription(original["short_description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedShortDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["shortDescription"] = transformedShortDescription
+	}
+
+	transformedLongDescription, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentLongDescription(original["long_description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLongDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["longDescription"] = transformedLongDescription
+	}
+
+	transformedRelatedUris, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRelatedUris(original["related_uris"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRelatedUris); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["relatedUris"] = transformedRelatedUris
+	}
+
+	transformedState, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentState(original["state"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedState); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["state"] = transformedState
+	}
+
+	transformedImpacts, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentImpacts(original["impacts"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedImpacts); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["impacts"] = transformedImpacts
+	}
+
+	transformedJustification, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentJustification(original["justification"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedJustification); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["justification"] = transformedJustification
+	}
+
+	transformedRemediations, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediations(original["remediations"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRemediations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["remediations"] = transformedRemediations
+	}
+
+	return transformed, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentVulnerabilityId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentShortDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentLongDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRelatedUris(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedUrl, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRelatedUrisUrl(original["url"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedUrl); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["url"] = transformedUrl
+		}
+
+		transformedLabel, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRelatedUrisLabel(original["label"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedLabel); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["label"] = transformedLabel
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRelatedUrisUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRelatedUrisLabel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentImpacts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentJustification(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedJustificationType, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentJustificationJustificationType(original["justification_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedJustificationType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["justificationType"] = transformedJustificationType
+	}
+
+	transformedDetails, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentJustificationDetails(original["details"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDetails); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["details"] = transformedDetails
+	}
+
+	return transformed, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentJustificationJustificationType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentJustificationDetails(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedRemediationType, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsRemediationType(original["remediation_type"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedRemediationType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["remediationType"] = transformedRemediationType
+		}
+
+		transformedDetails, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsDetails(original["details"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDetails); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["details"] = transformedDetails
+		}
+
+		transformedRemediationUri, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsRemediationUri(original["remediation_uri"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedRemediationUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["remediationUri"] = transformedRemediationUri
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsRemediationType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsDetails(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsRemediationUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUrl, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsRemediationUriUrl(original["url"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUrl); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["url"] = transformedUrl
+	}
+
+	transformedLabel, err := expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsRemediationUriLabel(original["label"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLabel); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["label"] = transformedLabel
+	}
+
+	return transformed, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsRemediationUriUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContainerAnalysisNoteVulnerabilityAssessmentAssessmentRemediationsRemediationUriLabel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
