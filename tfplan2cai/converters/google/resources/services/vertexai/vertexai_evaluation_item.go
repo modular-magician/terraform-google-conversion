@@ -476,6 +476,13 @@ func expandVertexAIEvaluationItemEvaluationRequestGoldenResponseError(v interfac
 		transformed["message"] = transformedMessage
 	}
 
+	transformedDetails, err := expandVertexAIEvaluationItemEvaluationRequestGoldenResponseErrorDetails(original["details"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDetails); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["details"] = transformedDetails
+	}
+
 	return transformed, nil
 }
 
@@ -485,6 +492,26 @@ func expandVertexAIEvaluationItemEvaluationRequestGoldenResponseErrorCode(v inte
 
 func expandVertexAIEvaluationItemEvaluationRequestGoldenResponseErrorMessage(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandVertexAIEvaluationItemEvaluationRequestGoldenResponseErrorDetails(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			return nil, fmt.Errorf("Invalid value for details: nil")
+		}
+		b := []byte(raw.(string))
+		if len(b) == 0 {
+			continue
+		}
+		var j interface{}
+		if err := json.Unmarshal(b, &j); err != nil {
+			return nil, err
+		}
+		req = append(req, j)
+	}
+	return req, nil
 }
 
 func expandVertexAIEvaluationItemEvaluationRequestCandidateResponses(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -598,6 +625,13 @@ func expandVertexAIEvaluationItemEvaluationRequestCandidateResponsesError(v inte
 		transformed["message"] = transformedMessage
 	}
 
+	transformedDetails, err := expandVertexAIEvaluationItemEvaluationRequestCandidateResponsesErrorDetails(original["details"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDetails); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["details"] = transformedDetails
+	}
+
 	return transformed, nil
 }
 
@@ -607,6 +641,26 @@ func expandVertexAIEvaluationItemEvaluationRequestCandidateResponsesErrorCode(v 
 
 func expandVertexAIEvaluationItemEvaluationRequestCandidateResponsesErrorMessage(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandVertexAIEvaluationItemEvaluationRequestCandidateResponsesErrorDetails(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			return nil, fmt.Errorf("Invalid value for details: nil")
+		}
+		b := []byte(raw.(string))
+		if len(b) == 0 {
+			continue
+		}
+		var j interface{}
+		if err := json.Unmarshal(b, &j); err != nil {
+			return nil, err
+		}
+		req = append(req, j)
+	}
+	return req, nil
 }
 
 func expandVertexAIEvaluationItemEvaluationRequestRubrics(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
