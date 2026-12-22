@@ -143,7 +143,7 @@ func (c *ColabNotebookExecutionCai2hclConverter) convertResourceData(asset caias
 		return nil, nil
 	}
 
-	outputFields := map[string]struct{}{}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "effective_labels": struct{}{}, "job_state": struct{}{}, "status": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//aiplatform.googleapis.com/projects/{{project}}/locations/{{location}}/notebookExecutionJobs/{{notebook_execution_job_id}}", outputFields, hclData)
 
 	hclData["display_name"] = flattenColabNotebookExecutionDisplayName(res["displayName"], d, config)
@@ -158,6 +158,9 @@ func (c *ColabNotebookExecutionCai2hclConverter) convertResourceData(asset caias
 	hclData["gcs_output_uri"] = flattenColabNotebookExecutionGcsOutputUri(res["gcsOutputUri"], d, config)
 	hclData["execution_user"] = flattenColabNotebookExecutionExecutionUser(res["executionUser"], d, config)
 	hclData["service_account"] = flattenColabNotebookExecutionServiceAccount(res["serviceAccount"], d, config)
+	hclData["schedule_resource_name"] = flattenColabNotebookExecutionScheduleResourceName(res["scheduleResourceName"], d, config)
+	hclData["encryption_spec"] = flattenColabNotebookExecutionEncryptionSpec(res["encryptionSpec"], d, config)
+	hclData["labels"] = flattenColabNotebookExecutionLabels(res["labels"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -331,6 +334,12 @@ func flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpec(v interface{}
 		flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecAcceleratorType(original["acceleratorType"], d, config)
 	transformed["accelerator_count"] =
 		flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecAcceleratorCount(original["acceleratorCount"], d, config)
+	transformed["gpu_partition_size"] =
+		flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecGpuPartitionSize(original["gpuPartitionSize"], d, config)
+	transformed["tpu_topology"] =
+		flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecTpuTopology(original["tpuTopology"], d, config)
+	transformed["reservation_affinity"] =
+		flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecReservationAffinity(original["reservationAffinity"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -372,6 +381,69 @@ func flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecAcceleratorCou
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecGpuPartitionSize(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecTpuTopology(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecReservationAffinity(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["reservation_affinity_type"] =
+		flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecReservationAffinityReservationAffinityType(original["reservationAffinityType"], d, config)
+	transformed["key"] =
+		flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecReservationAffinityKey(original["key"], d, config)
+	transformed["values"] =
+		flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecReservationAffinityValues(original["values"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecReservationAffinityReservationAffinityType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecReservationAffinityKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenColabNotebookExecutionCustomEnvironmentSpecMachineSpecReservationAffinityValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenColabNotebookExecutionCustomEnvironmentSpecPersistentDiskSpec(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -622,6 +694,45 @@ func flattenColabNotebookExecutionServiceAccount(v interface{}, d *schema.Resour
 		return nil
 	}
 	return v
+}
+
+func flattenColabNotebookExecutionScheduleResourceName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenColabNotebookExecutionEncryptionSpec(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["kms_key_name"] =
+		flattenColabNotebookExecutionEncryptionSpecKmsKeyName(original["kmsKeyName"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenColabNotebookExecutionEncryptionSpecKmsKeyName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenColabNotebookExecutionLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return tgcresource.RemoveTerraformAttributionLabel(v)
 }
 
 func resourceColabNotebookExecutionDecoder(d *schema.ResourceData, meta interface{}, res map[string]interface{}) (map[string]interface{}, error) {

@@ -105,6 +105,7 @@ var WorkbenchInstanceProvidedMetadata = []string{
 	"notebooks-api-version",
 	"notebooks-examples-location",
 	"notebooks-location",
+	"nvidia-driver-gcs-path",
 	"proxy-backend-id",
 	"proxy-byoid-url",
 	"proxy-mode",
@@ -531,6 +532,32 @@ Learn more about using your own encryption keys.'`,
 							Description: `Optional. Flag to enable ip forwarding or not, default false/off.
 https://cloud.google.com/vpc/docs/using-routes#canipforward`,
 						},
+						"gpu_driver_config": {
+							Type:     schema.TypeList,
+							Computed: true,
+							Optional: true,
+							Description: `Configuration for GPU drivers.
+To clear this configuration after it has been set, specify an empty
+'gpu_driver_config {}' block; omitting the block retains the existing values.`,
+							MaxItems: 1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"custom_gpu_driver_path": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `Specify a custom Cloud Storage path where the GPU driver is stored.
+If not specified, we'll automatically choose from official GPU drivers.`,
+									},
+									"enable_gpu_driver": {
+										Type:     schema.TypeBool,
+										Optional: true,
+										Description: `Whether the end user authorizes Google Cloud to install GPU driver
+on this VM instance. If this field is empty or set to false, the GPU driver
+won't be installed. Only applicable to instances with GPUs.`,
+									},
+								},
+							},
+						},
 						"machine_type": {
 							Type:             schema.TypeString,
 							Computed:         true,
@@ -583,6 +610,15 @@ the zone of the instance.`,
 												},
 											},
 										},
+									},
+									"internal_ip": {
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
+										ForceNew: true,
+										Description: `An internal IP address associated with this instance. Specify an unused
+static internal IP address available to the subnet this instance is in, or
+leave this field undefined to use an IP from the subnet's ephemeral range.`,
 									},
 									"network": {
 										Type:             schema.TypeString,
@@ -822,6 +858,16 @@ healthInfo": { "docker_proxy_agent_status": "1", "docker_status": "1", "jupyterl
 				Computed:    true,
 				Description: `Output only. The proxy endpoint that is used to access the Jupyter notebook.`,
 			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use for Zone Isolation.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use for Zone Separation.`,
+			},
 			"state": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -833,6 +879,11 @@ healthInfo": { "docker_proxy_agent_status": "1", "docker_status": "1", "jupyterl
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"third_party_proxy_url": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The workforce pools proxy endpoint that is used to access the Jupyter notebook.`,
 			},
 			"update_time": {
 				Type:     schema.TypeString,
