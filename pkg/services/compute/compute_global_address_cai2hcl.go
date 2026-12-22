@@ -133,7 +133,7 @@ func (c *ComputeGlobalAddressCai2hclConverter) convertResourceData(asset caiasse
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "label_fingerprint": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "label_fingerprint": struct{}{}, "status": struct{}{}, "terraform_labels": struct{}{}, "users": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/global/addresses/{{name}}", outputFields, hclData)
 
 	hclData["address"] = flattenComputeGlobalAddressAddress(res["address"], d, config)
@@ -146,6 +146,7 @@ func (c *ComputeGlobalAddressCai2hclConverter) convertResourceData(asset caiasse
 	hclData["purpose"] = flattenComputeGlobalAddressPurpose(res["purpose"], d, config)
 	hclData["network"] = flattenComputeGlobalAddressNetwork(res["network"], d, config)
 	hclData["ip_collection"] = flattenComputeGlobalAddressIpCollection(res["ipCollection"], d, config)
+	hclData["network_tier"] = flattenComputeGlobalAddressNetworkTier(res["networkTier"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -239,5 +240,9 @@ func flattenComputeGlobalAddressIpCollection(v interface{}, d *schema.ResourceDa
 	if strVal, ok := v.(string); ok && strVal == "" {
 		return nil
 	}
+	return v
+}
+
+func flattenComputeGlobalAddressNetworkTier(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }

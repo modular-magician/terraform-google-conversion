@@ -133,7 +133,7 @@ func (c *ComputeServiceAttachmentCai2hclConverter) convertResourceData(asset cai
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"connected_endpoints": struct{}{}, "fingerprint": struct{}{}, "psc_service_attachment_id": struct{}{}, "service_attachment_id": struct{}{}}
+	outputFields := map[string]struct{}{"connected_endpoints": struct{}{}, "creation_timestamp": struct{}{}, "fingerprint": struct{}{}, "psc_service_attachment_id": struct{}{}, "service_attachment_id": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/regions/{{region}}/serviceAttachments/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenComputeServiceAttachmentName(res["name"], d, config)
@@ -148,6 +148,7 @@ func (c *ComputeServiceAttachmentCai2hclConverter) convertResourceData(asset cai
 	hclData["consumer_accept_lists"] = flattenComputeServiceAttachmentConsumerAcceptLists(res["consumerAcceptLists"], d, config)
 	hclData["reconcile_connections"] = flattenComputeServiceAttachmentReconcileConnections(res["reconcileConnections"], d, config)
 	hclData["propagated_connection_limit"] = flattenComputeServiceAttachmentPropagatedConnectionLimit(res["propagatedConnectionLimit"], d, config)
+	hclData["metadata"] = flattenComputeServiceAttachmentMetadata(res["metadata"], d, config)
 	hclData["region"] = flattenComputeServiceAttachmentRegion(res["region"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
@@ -318,6 +319,10 @@ func flattenComputeServiceAttachmentPropagatedConnectionLimit(v interface{}, d *
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenComputeServiceAttachmentMetadata(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeServiceAttachmentRegion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
