@@ -86,6 +86,9 @@ func TestAccComputeHealthCheck(t *testing.T) {
 			Name: "TestAccComputeHealthCheck_computeHealthCheckTcpSourceRegionsExample",
 		},
 		{
+			Name: "TestAccComputeHealthCheck_healthCheckTypeTransitionExample",
+		},
+		{
 			Name: "TestAccComputeHealthCheck_tcp_update",
 		},
 		{
@@ -96,9 +99,6 @@ func TestAccComputeHealthCheck(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeHealthCheck_https_serving_port",
-		},
-		{
-			Name: "TestAccComputeHealthCheck_typeTransition",
 		},
 		{
 			Name: "TestAccComputeHealthCheck_logConfigDisabled",
