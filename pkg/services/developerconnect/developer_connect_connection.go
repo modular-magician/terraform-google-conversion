@@ -274,6 +274,24 @@ this connection will be disabled.`,
 fields, and may be sent on update and delete requests to ensure the
 client has an up-to-date value before proceeding.`,
 			},
+			"git_proxy_config": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `Configuration for the git proxy feature. Enabling the git proxy allows
+clients to perform git operations on the repositories linked in the
+connection.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"enabled": {
+							Type:     schema.TypeBool,
+							Optional: true,
+							Description: `Setting this to true allows the git proxy to be used for performing git
+operations on the repositories linked in the connection.`,
+						},
+					},
+				},
+			},
 			"github_config": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -340,6 +358,12 @@ the connection. Format: 'projects/*/secrets/*/versions/*'.`,
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: `Optional. ID of the installation of the GitHub App.`,
+						},
+						"organization": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `GitHub Enterprise organization in which the GitHub App is created.`,
 						},
 						"private_key_secret_version": {
 							Type:     schema.TypeString,
@@ -598,6 +622,24 @@ projects/{project}/locations/{location}/namespaces/{namespace}/services/{service
 **Note**: This field is non-authoritative, and will only manage the labels present in your configuration.
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"secure_source_manager_instance_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Configuration for connections to an instance of Secure Source Manager.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"instance": {
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
+							Description: `Secure Source Manager instance resource, formatted as
+'projects/*/locations/*/instances/*'.`,
+						},
+					},
+				},
 			},
 			"create_time": {
 				Type:        schema.TypeString,
