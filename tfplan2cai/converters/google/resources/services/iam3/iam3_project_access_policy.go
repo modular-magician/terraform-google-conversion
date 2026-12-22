@@ -225,11 +225,25 @@ func expandIAM3ProjectAccessPolicyDetailsRulesConditions(v interface{}, d tpgres
 		original := raw.(map[string]interface{})
 		transformed := make(map[string]interface{})
 
+		transformedDescription, err := expandIAM3ProjectAccessPolicyDetailsRulesConditionsDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
 		transformedExpression, err := expandIAM3ProjectAccessPolicyDetailsRulesConditionsExpression(original["expression"], d, config)
 		if err != nil {
 			return nil, err
 		} else if val := reflect.ValueOf(transformedExpression); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 			transformed["expression"] = transformedExpression
+		}
+
+		transformedTitle, err := expandIAM3ProjectAccessPolicyDetailsRulesConditionsTitle(original["title"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedTitle); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["title"] = transformedTitle
 		}
 
 		transformedService, err := tpgresource.ExpandString(original["service"], d, config)
@@ -241,7 +255,15 @@ func expandIAM3ProjectAccessPolicyDetailsRulesConditions(v interface{}, d tpgres
 	return m, nil
 }
 
+func expandIAM3ProjectAccessPolicyDetailsRulesConditionsDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandIAM3ProjectAccessPolicyDetailsRulesConditionsExpression(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIAM3ProjectAccessPolicyDetailsRulesConditionsTitle(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
