@@ -178,6 +178,13 @@ func expandApihubApiHubInstanceConfig(v interface{}, d tpgresource.TerraformReso
 		transformed["vertexLocation"] = transformedVertexLocation
 	}
 
+	transformedAgentRegistrySyncConfig, err := expandApihubApiHubInstanceConfigAgentRegistrySyncConfig(original["agent_registry_sync_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAgentRegistrySyncConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["agentRegistrySyncConfig"] = transformedAgentRegistrySyncConfig
+	}
+
 	return transformed, nil
 }
 
@@ -194,6 +201,32 @@ func expandApihubApiHubInstanceConfigDisableSearch(v interface{}, d tpgresource.
 }
 
 func expandApihubApiHubInstanceConfigVertexLocation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiHubInstanceConfigAgentRegistrySyncConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDisabled, err := expandApihubApiHubInstanceConfigAgentRegistrySyncConfigDisabled(original["disabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["disabled"] = transformedDisabled
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiHubInstanceConfigAgentRegistrySyncConfigDisabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
