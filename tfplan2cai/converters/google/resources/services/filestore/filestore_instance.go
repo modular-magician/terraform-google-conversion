@@ -458,10 +458,21 @@ func expandFilestoreInstanceNetworksPscConfig(v interface{}, d tpgresource.Terra
 		transformed["endpointProject"] = transformedEndpointProject
 	}
 
+	transformedRequestedIpAddress, err := expandFilestoreInstanceNetworksPscConfigRequestedIpAddress(original["requested_ip_address"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRequestedIpAddress); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["requestedIpAddress"] = transformedRequestedIpAddress
+	}
+
 	return transformed, nil
 }
 
 func expandFilestoreInstanceNetworksPscConfigEndpointProject(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFilestoreInstanceNetworksPscConfigRequestedIpAddress(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
