@@ -187,6 +187,7 @@ func (c *ComputeBackendServiceCai2hclConverter) convertResourceData(asset caiass
 	hclData["timeout_sec"] = flattenComputeBackendServiceTimeoutSec(res["timeoutSec"], d, config)
 	hclData["log_config"] = flattenComputeBackendServiceLogConfig(res["logConfig"], d, config)
 	hclData["service_lb_policy"] = flattenComputeBackendServiceServiceLbPolicy(res["serviceLbPolicy"], d, config)
+	hclData["metadatas"] = flattenComputeBackendServiceMetadatas(res["metadatas"], d, config)
 	hclData["tls_settings"] = flattenComputeBackendServiceTlsSettings(res["tlsSettings"], d, config)
 	hclData["max_stream_duration"] = flattenComputeBackendServiceMaxStreamDuration(res["maxStreamDuration"], d, config)
 	hclData["dynamic_forwarding"] = flattenComputeBackendServiceDynamicForwarding(res["dynamicForwarding"], d, config)
@@ -1857,6 +1858,10 @@ func flattenComputeBackendServiceServiceLbPolicy(v interface{}, d *schema.Resour
 	if strVal, ok := v.(string); ok && strVal == "" {
 		return nil
 	}
+	return v
+}
+
+func flattenComputeBackendServiceMetadatas(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
