@@ -37,6 +37,15 @@ func TestAccDatabaseMigrationServiceMigrationJob(t *testing.T) {
 			Name: "TestAccDatabaseMigrationServiceMigrationJob_databaseMigrationServiceMigrationJobPostgresToAlloydbExample",
 		},
 		{
+			Name: "TestAccDatabaseMigrationServiceMigrationJob_databaseMigrationServiceMigrationJobSqlserverHomogeneousExample",
+		},
+		{
+			Name: "TestAccDatabaseMigrationServiceMigrationJob_databaseMigrationServiceMigrationJobSqlserverDiffBackupExample",
+		},
+		{
+			Name: "TestAccDatabaseMigrationServiceMigrationJob_databaseMigrationServiceMigrationJobSqlserverDagExample",
+		},
+		{
 			Name: "TestAccDatabaseMigrationServiceMigrationJob_update",
 		},
 		{
@@ -67,6 +76,8 @@ func TestAccDatabaseMigrationServiceMigrationJob(t *testing.T) {
 					"location",
 					"migration_job_id",
 					"provider",
+					"sqlserver_homogeneous_migration_job_config.database_backups.1.encryption_options.pvk_password",
+					"sqlserver_homogeneous_migration_job_config.database_backups.encryption_options.pvk_password",
 					"stop_on_warnings",
 					"timeouts",
 				},
