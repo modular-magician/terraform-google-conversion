@@ -42,6 +42,9 @@ func TestAccComputeDisk(t *testing.T) {
 			Name: "TestAccComputeDisk_diskFeaturesExample",
 		},
 		{
+			Name: "TestAccComputeDisk_diskLicenseCodesExample",
+		},
+		{
 			Name: "TestAccComputeDisk_imageDiffSuppressPublicVendorsFamilyNames",
 		},
 		{
