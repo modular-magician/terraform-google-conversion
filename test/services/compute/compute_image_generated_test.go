@@ -34,6 +34,9 @@ func TestAccComputeImage(t *testing.T) {
 			Name: "TestAccComputeImage_imageBasicStorageLocationExample",
 		},
 		{
+			Name: "TestAccComputeImage_imageFullExample",
+		},
+		{
 			Name: "TestAccComputeImage_withLicense",
 		},
 		{

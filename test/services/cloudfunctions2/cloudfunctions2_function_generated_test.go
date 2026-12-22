@@ -37,6 +37,9 @@ func TestAccCloudfunctions2function(t *testing.T) {
 			Name: "TestAccCloudfunctions2function_cloudfunctions2BasicAuditlogsExample",
 		},
 		{
+			Name: "TestAccCloudfunctions2function_cloudfunctions2BasicAuditlogsUpdateExample",
+		},
+		{
 			Name: "TestAccCloudfunctions2function_cloudfunctions2BasicBuilderExample",
 		},
 		{
@@ -53,9 +56,6 @@ func TestAccCloudfunctions2function(t *testing.T) {
 		},
 		{
 			Name: "TestAccCloudFunctions2Function_update",
-		},
-		{
-			Name: "TestAccCloudFunctions2Function_fullUpdate",
 		},
 		{
 			Name: "TestAccCloudFunctions2Function_updateAbiuFull",
