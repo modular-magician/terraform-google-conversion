@@ -34,6 +34,12 @@ func TestAccColabRuntimeTemplate(t *testing.T) {
 			Name: "TestAccColabRuntimeTemplate_colabRuntimeTemplateFullExample",
 		},
 		{
+			Name: "TestAccColabRuntimeTemplate_colabRuntimeTemplateGpuPartitionExample",
+		},
+		{
+			Name: "TestAccColabRuntimeTemplate_colabRuntimeTemplateTpuAndReservationExample",
+		},
+		{
 			Name: "TestAccColabRuntimeTemplate_update",
 		},
 	}
