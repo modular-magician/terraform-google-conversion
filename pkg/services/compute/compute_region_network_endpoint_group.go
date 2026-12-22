@@ -95,6 +95,17 @@ character, which cannot be a dash.`,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description:      `A reference to the region where the regional NEGs reside.`,
 			},
+			"annotations": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				ForceNew: true,
+				Description: `Metadata defined as annotations on the network endpoint group.
+
+
+**Note**: This field is non-authoritative, and will only manage the annotations present in your configuration.
+Please refer to the field 'effective_annotations' for all of the annotations present on the resource.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
 			"app_engine": {
 				Type:     schema.TypeList,
 				Optional: true,
@@ -220,6 +231,16 @@ and { service="bar2", tag="foo2" } respectively.`,
 				},
 				ConflictsWith: []string{"app_engine", "cloud_function"},
 			},
+			"default_port": {
+				Type:     schema.TypeInt,
+				Optional: true,
+				ForceNew: true,
+				Description: `The default port used if the port number is not specified in the
+network endpoint.
+
+If the network endpoint type is either 'GCE_VM_IP', 'SERVERLESS' or
+'PRIVATE_SERVICE_CONNECT', this field must not be specified.`,
+			},
 			"description": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -285,10 +306,27 @@ a Google API or a PSC Producer Service Attachment.`,
 
 Optional URL of the subnetwork to which all network endpoints in the NEG belong.`,
 			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
+			},
+			"effective_annotations": {
+				Type:        schema.TypeMap,
+				Computed:    true,
+				ForceNew:    true,
+				Description: `All of annotations (key/value pairs) present on the resource in GCP, including the annotations configured through Terraform, other clients and services.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
 			"generated_id": {
 				Type:        schema.TypeInt,
 				Computed:    true,
 				Description: `The uniquely generated identifier for the resource. This identifier is defined by the server.`,
+			},
+			"size": {
+				Type:        schema.TypeInt,
+				Computed:    true,
+				Description: `Number of network endpoints in the network endpoint group.`,
 			},
 			"project": {
 				Type:     schema.TypeString,
