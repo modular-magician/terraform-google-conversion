@@ -118,10 +118,20 @@ func GetFirebaseAppCheckServiceConfigApiObject(d tpgresource.TerraformResourceDa
 	} else if v, ok := d.GetOkExists("enforcement_mode"); !tpgresource.IsEmptyValue(reflect.ValueOf(enforcementModeProp)) && (ok || !reflect.DeepEqual(v, enforcementModeProp)) {
 		obj["enforcementMode"] = enforcementModeProp
 	}
+	replayProtectionProp, err := expandFirebaseAppCheckServiceConfigReplayProtection(d.Get("replay_protection"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("replay_protection"); !tpgresource.IsEmptyValue(reflect.ValueOf(replayProtectionProp)) && (ok || !reflect.DeepEqual(v, replayProtectionProp)) {
+		obj["replayProtection"] = replayProtectionProp
+	}
 
 	return obj, nil
 }
 
 func expandFirebaseAppCheckServiceConfigEnforcementMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppCheckServiceConfigReplayProtection(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }

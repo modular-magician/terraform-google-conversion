@@ -133,7 +133,7 @@ func (c *ComputeStoragePoolCai2hclConverter) convertResourceData(asset caiasset.
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "id": struct{}{}, "kind": struct{}{}, "label_fingerprint": struct{}{}, "resource_status": struct{}{}, "status": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "id": struct{}{}, "kind": struct{}{}, "label_fingerprint": struct{}{}, "resource_status": struct{}{}, "self_link_with_id": struct{}{}, "state": struct{}{}, "status": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/zones/{{zone}}/storagePools/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenComputeStoragePoolName(res["name"], d, config)
