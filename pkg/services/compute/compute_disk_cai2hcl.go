@@ -168,6 +168,7 @@ func (c *ComputeDiskCai2hclConverter) convertResourceData(asset caiasset.Asset, 
 	hclData["params"] = flattenComputeDiskParams(res["params"], d, config)
 	hclData["guest_os_features"] = flattenComputeDiskGuestOsFeatures(res["guestOsFeatures"], d, config)
 	hclData["licenses"] = flattenComputeDiskLicenses(res["licenses"], d, config)
+	hclData["license_codes"] = flattenComputeDiskLicenseCodes(res["licenseCodes"], d, config)
 	hclData["storage_pool"] = flattenComputeDiskStoragePool(res["storagePool"], d, config)
 	hclData["access_mode"] = flattenComputeDiskAccessMode(res["accessMode"], d, config)
 	hclData["zone"] = flattenComputeDiskZone(res["zone"], d, config)
@@ -578,6 +579,10 @@ func flattenComputeDiskLicenses(v interface{}, d *schema.ResourceData, config *t
 		return v
 	}
 	return tpgresource.ConvertAndMapStringArr(v.([]interface{}), tpgresource.ConvertSelfLinkToV1)
+}
+
+func flattenComputeDiskLicenseCodes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeDiskStoragePool(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {

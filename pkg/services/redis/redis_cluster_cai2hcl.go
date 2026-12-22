@@ -157,6 +157,7 @@ func (c *RedisClusterCai2hclConverter) convertResourceData(asset caiasset.Asset,
 	hclData["kms_key"] = flattenRedisClusterKmsKey(res["kmsKey"], d, config)
 	hclData["server_ca_mode"] = flattenRedisClusterServerCaMode(res["serverCaMode"], d, config)
 	hclData["server_ca_pool"] = flattenRedisClusterServerCaPool(res["serverCaPool"], d, config)
+	hclData["cluster_endpoints"] = flattenRedisClusterClusterEndpoints(res["clusterEndpoints"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -226,16 +227,27 @@ func flattenRedisClusterAutomatedBackupConfig(v interface{}, d *schema.ResourceD
 	if len(original) == 0 {
 		return nil
 	}
-	// if automated_backup_config is not defined
+	// If automatedBackupMode is DISABLED and automated_backup_config is not defined in state/config, return nil.
 	if original["automatedBackupMode"] == "DISABLED" {
-		return nil
+		if d == nil {
+			return nil
+		}
+		if abc, ok := d.Get("automated_backup_config").([]interface{}); !ok || len(abc) == 0 {
+			return nil
+		}
 	}
 	transformed := make(map[string]interface{})
+	transformed["automated_backup_mode"] =
+		flattenRedisClusterAutomatedBackupConfigAutomatedBackupMode(original["automatedBackupMode"], d, config)
 	transformed["fixed_frequency_schedule"] =
 		flattenRedisClusterAutomatedBackupConfigFixedFrequencySchedule(original["fixedFrequencySchedule"], d, config)
 	transformed["retention"] =
 		flattenRedisClusterAutomatedBackupConfigRetention(original["retention"], d, config)
 	return []interface{}{transformed}
+}
+
+func flattenRedisClusterAutomatedBackupConfigAutomatedBackupMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 func flattenRedisClusterAutomatedBackupConfigFixedFrequencySchedule(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
@@ -711,4 +723,127 @@ func flattenRedisClusterServerCaPool(v interface{}, d *schema.ResourceData, conf
 		return nil
 	}
 	return v
+}
+
+func flattenRedisClusterClusterEndpoints(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+
+	// Collect deduplicated auto-created (pscAutoConnection) endpoints from the API response.
+	// GET expands each auto-created connection into two ConnectionDetail entries (discovery and
+	// port-mapping) with identical (network, projectId) and also appends user-created
+	// pscConnection entries managed by google_redis_cluster_user_created_connections.
+	type autoConnKey struct {
+		network   string
+		projectID string
+	}
+	apiEndpoints := make([]interface{}, 0, len(l))
+	apiPresent := make(map[autoConnKey]bool)
+
+	for _, raw := range l {
+		original, ok := raw.(map[string]interface{})
+		if !ok || len(original) < 1 {
+			continue
+		}
+		rawConns, ok := original["connections"].([]interface{})
+		if !ok {
+			continue
+		}
+		seenInEndpoint := make(map[autoConnKey]bool)
+		conns := make([]interface{}, 0, len(rawConns))
+		for _, rawConn := range rawConns {
+			connMap, ok := rawConn.(map[string]interface{})
+			if !ok {
+				continue
+			}
+			autoRaw, ok := connMap["pscAutoConnection"].(map[string]interface{})
+			if !ok || len(autoRaw) == 0 {
+				// Ignore user-created pscConnection entries.
+				continue
+			}
+			network, _ := autoRaw["network"].(string)
+			projectID, _ := autoRaw["projectId"].(string)
+			if network == "" && projectID == "" {
+				continue
+			}
+			key := autoConnKey{network: network, projectID: projectID}
+			apiPresent[key] = true
+			if seenInEndpoint[key] {
+				continue
+			}
+			seenInEndpoint[key] = true
+			conns = append(conns, map[string]interface{}{
+				"psc_auto_connection": []interface{}{
+					map[string]interface{}{
+						"network":    network,
+						"project_id": projectID,
+					},
+				},
+			})
+		}
+		if len(conns) == 0 {
+			continue
+		}
+		apiEndpoints = append(apiEndpoints, map[string]interface{}{
+			"connections": conns,
+		})
+	}
+
+	// Non-authoritative filtering: when cluster_endpoints is already tracked in state/config,
+	// preserve only the configured auto-created endpoints that still exist on the server, in
+	// config order. When state has no cluster_endpoints (e.g. terraform import, data source read,
+	// or initial read of a psc_configs cluster), return all deduplicated auto-created endpoints.
+	if d != nil {
+		if configured, ok := d.Get("cluster_endpoints").([]interface{}); ok && len(configured) > 0 {
+			filtered := make([]interface{}, 0, len(configured))
+			for _, rawEp := range configured {
+				epMap, ok := rawEp.(map[string]interface{})
+				if !ok {
+					continue
+				}
+				rawConns, ok := epMap["connections"].([]interface{})
+				if !ok {
+					continue
+				}
+				matchedConns := make([]interface{}, 0, len(rawConns))
+				for _, rawConn := range rawConns {
+					connMap, ok := rawConn.(map[string]interface{})
+					if !ok {
+						continue
+					}
+					autoList, ok := connMap["psc_auto_connection"].([]interface{})
+					if !ok || len(autoList) == 0 {
+						continue
+					}
+					autoMap, ok := autoList[0].(map[string]interface{})
+					if !ok {
+						continue
+					}
+					network, _ := autoMap["network"].(string)
+					projectID, _ := autoMap["project_id"].(string)
+					if !apiPresent[autoConnKey{network: network, projectID: projectID}] {
+						continue
+					}
+					matchedConns = append(matchedConns, map[string]interface{}{
+						"psc_auto_connection": []interface{}{
+							map[string]interface{}{
+								"network":    network,
+								"project_id": projectID,
+							},
+						},
+					})
+				}
+				if len(matchedConns) > 0 {
+					filtered = append(filtered, map[string]interface{}{
+						"connections": matchedConns,
+					})
+				}
+			}
+			return filtered
+		}
+	}
+
+	return apiEndpoints
 }
