@@ -139,6 +139,7 @@ func (c *FirebaseDataConnectServiceCai2hclConverter) convertResourceData(asset c
 	hclData["display_name"] = flattenFirebaseDataConnectServiceDisplayName(res["displayName"], d, config)
 	hclData["annotations"] = flattenFirebaseDataConnectServiceAnnotations(res["annotations"], d, config)
 	hclData["labels"] = flattenFirebaseDataConnectServiceLabels(res["labels"], d, config)
+	hclData["schemas"] = flattenFirebaseDataConnectServiceSchemas(res["schemas"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -166,4 +167,118 @@ func flattenFirebaseDataConnectServiceAnnotations(v interface{}, d *schema.Resou
 
 func flattenFirebaseDataConnectServiceLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return tgcresource.RemoveTerraformAttributionLabel(v)
+}
+
+func flattenFirebaseDataConnectServiceSchemas(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"datasources": flattenFirebaseDataConnectServiceSchemasDatasources(original["datasources"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenFirebaseDataConnectServiceSchemasDatasources(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"postgresql": flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresql(original["postgresql"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresql(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["database"] =
+		flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlDatabase(original["database"], d, config)
+	transformed["schema"] =
+		flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlSchema(original["schema"], d, config)
+	transformed["schema_validation"] =
+		flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlSchemaValidation(original["schemaValidation"], d, config)
+	transformed["schema_migration"] =
+		flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlSchemaMigration(original["schemaMigration"], d, config)
+	transformed["cloud_sql"] =
+		flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlCloudSql(original["cloudSql"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlDatabase(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlSchemaValidation(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlSchemaMigration(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlCloudSql(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["instance"] =
+		flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlCloudSqlInstance(original["instance"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenFirebaseDataConnectServiceSchemasDatasourcesPostgresqlCloudSqlInstance(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
 }

@@ -160,6 +160,12 @@ func GetColabRuntimeTemplateApiObject(d tpgresource.TerraformResourceData, confi
 	} else if v, ok := d.GetOkExists("euc_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(eucConfigProp)) && (ok || !reflect.DeepEqual(v, eucConfigProp)) {
 		obj["eucConfig"] = eucConfigProp
 	}
+	notebookRuntimeTypeProp, err := expandColabRuntimeTemplateNotebookRuntimeType(d.Get("notebook_runtime_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("notebook_runtime_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(notebookRuntimeTypeProp)) && (ok || !reflect.DeepEqual(v, notebookRuntimeTypeProp)) {
+		obj["notebookRuntimeType"] = notebookRuntimeTypeProp
+	}
 	shieldedVmConfigProp, err := expandColabRuntimeTemplateShieldedVmConfig(d.Get("shielded_vm_config"), d, config)
 	if err != nil {
 		return nil, err
@@ -171,6 +177,12 @@ func GetColabRuntimeTemplateApiObject(d tpgresource.TerraformResourceData, confi
 		return nil, err
 	} else if v, ok := d.GetOkExists("network_tags"); !tpgresource.IsEmptyValue(reflect.ValueOf(networkTagsProp)) && (ok || !reflect.DeepEqual(v, networkTagsProp)) {
 		obj["networkTags"] = networkTagsProp
+	}
+	reservationAffinityProp, err := expandColabRuntimeTemplateReservationAffinity(d.Get("reservation_affinity"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("reservation_affinity"); !tpgresource.IsEmptyValue(reflect.ValueOf(reservationAffinityProp)) && (ok || !reflect.DeepEqual(v, reservationAffinityProp)) {
+		obj["reservationAffinity"] = reservationAffinityProp
 	}
 	encryptionSpecProp, err := expandColabRuntimeTemplateEncryptionSpec(d.Get("encryption_spec"), d, config)
 	if err != nil {
@@ -239,6 +251,20 @@ func expandColabRuntimeTemplateMachineSpec(v interface{}, d tpgresource.Terrafor
 		transformed["acceleratorCount"] = transformedAcceleratorCount
 	}
 
+	transformedGpuPartitionSize, err := expandColabRuntimeTemplateMachineSpecGpuPartitionSize(original["gpu_partition_size"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGpuPartitionSize); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gpuPartitionSize"] = transformedGpuPartitionSize
+	}
+
+	transformedTpuTopology, err := expandColabRuntimeTemplateMachineSpecTpuTopology(original["tpu_topology"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTpuTopology); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tpuTopology"] = transformedTpuTopology
+	}
+
 	return transformed, nil
 }
 
@@ -251,6 +277,14 @@ func expandColabRuntimeTemplateMachineSpecAcceleratorType(v interface{}, d tpgre
 }
 
 func expandColabRuntimeTemplateMachineSpecAcceleratorCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateMachineSpecGpuPartitionSize(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateMachineSpecTpuTopology(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -358,10 +392,21 @@ func expandColabRuntimeTemplateIdleShutdownConfig(v interface{}, d tpgresource.T
 		transformed["idleTimeout"] = transformedIdleTimeout
 	}
 
+	transformedIdleShutdownDisabled, err := expandColabRuntimeTemplateIdleShutdownConfigIdleShutdownDisabled(original["idle_shutdown_disabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIdleShutdownDisabled); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["idleShutdownDisabled"] = transformedIdleShutdownDisabled
+	}
+
 	return transformed, nil
 }
 
 func expandColabRuntimeTemplateIdleShutdownConfigIdleTimeout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateIdleShutdownConfigIdleShutdownDisabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -384,10 +429,25 @@ func expandColabRuntimeTemplateEucConfig(v interface{}, d tpgresource.TerraformR
 		transformed["eucDisabled"] = transformedEucDisabled
 	}
 
+	transformedBypassActasCheck, err := expandColabRuntimeTemplateEucConfigBypassActasCheck(original["bypass_actas_check"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBypassActasCheck); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bypassActasCheck"] = transformedBypassActasCheck
+	}
+
 	return transformed, nil
 }
 
 func expandColabRuntimeTemplateEucConfigEucDisabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateEucConfigBypassActasCheck(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateNotebookRuntimeType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -418,6 +478,54 @@ func expandColabRuntimeTemplateShieldedVmConfigEnableSecureBoot(v interface{}, d
 }
 
 func expandColabRuntimeTemplateNetworkTags(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateReservationAffinity(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedConsumeReservationType, err := expandColabRuntimeTemplateReservationAffinityConsumeReservationType(original["consume_reservation_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedConsumeReservationType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["consumeReservationType"] = transformedConsumeReservationType
+	}
+
+	transformedKey, err := expandColabRuntimeTemplateReservationAffinityKey(original["key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["key"] = transformedKey
+	}
+
+	transformedValues, err := expandColabRuntimeTemplateReservationAffinityValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandColabRuntimeTemplateReservationAffinityConsumeReservationType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateReservationAffinityKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateReservationAffinityValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -590,10 +698,21 @@ func expandColabRuntimeTemplateSoftwareConfigColabImage(v interface{}, d tpgreso
 		transformed["releaseName"] = transformedReleaseName
 	}
 
+	transformedDescription, err := expandColabRuntimeTemplateSoftwareConfigColabImageDescription(original["description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["description"] = transformedDescription
+	}
+
 	return transformed, nil
 }
 
 func expandColabRuntimeTemplateSoftwareConfigColabImageReleaseName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandColabRuntimeTemplateSoftwareConfigColabImageDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
