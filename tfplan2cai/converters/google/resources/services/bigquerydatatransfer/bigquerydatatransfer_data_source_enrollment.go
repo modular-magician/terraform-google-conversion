@@ -112,6 +112,12 @@ func GetBigqueryDataTransferDataSourceEnrollmentCaiObject(d tpgresource.Terrafor
 
 func GetBigqueryDataTransferDataSourceEnrollmentApiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	dataSourceIdProp, err := expandBigqueryDataTransferDataSourceEnrollmentDataSourceId(d.Get("data_source_id"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("data_source_id"); !tpgresource.IsEmptyValue(reflect.ValueOf(dataSourceIdProp)) && (ok || !reflect.DeepEqual(v, dataSourceIdProp)) {
+		obj["dataSourceId"] = dataSourceIdProp
+	}
 
 	return resourceBigqueryDataTransferDataSourceEnrollmentEncoder(d, config, obj)
 }
@@ -120,4 +126,8 @@ func resourceBigqueryDataTransferDataSourceEnrollmentEncoder(d tpgresource.Terra
 	return map[string]interface{}{
 		"dataSourceIds": []string{d.Get("data_source_id").(string)},
 	}, nil
+}
+
+func expandBigqueryDataTransferDataSourceEnrollmentDataSourceId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
