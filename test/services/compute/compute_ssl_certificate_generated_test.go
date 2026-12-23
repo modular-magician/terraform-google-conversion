@@ -37,7 +37,16 @@ func TestAccComputeSslCertificate(t *testing.T) {
 			Name: "TestAccComputeSslCertificate_sslCertificateTargetHttpsProxiesExample",
 		},
 		{
+			Name: "TestAccComputeSslCertificate_sslCertificateSelfManagedExample",
+		},
+		{
+			Name: "TestAccComputeSslCertificate_sslCertificateSelfManagedWriteonlyExample",
+		},
+		{
 			Name: "TestAccComputeSslCertificate_no_name",
+		},
+		{
+			Name: "TestAccComputeSslCertificate_migrateToSelfManaged",
 		},
 	}
 
@@ -63,6 +72,7 @@ func TestAccComputeSslCertificate(t *testing.T) {
 					"name_prefix",
 					"private_key",
 					"provider",
+					"self_managed.private_key",
 					"timeouts",
 				},
 				"google_compute_ssl_certificate",
