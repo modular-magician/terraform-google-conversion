@@ -40,6 +40,69 @@ func TestAccAlloydbCluster(t *testing.T) {
 			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterBasicTestExample",
 		},
 		{
+			Name: "TestAccAlloydbCluster_alloydbClusterTagsExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterMaintenanceUpdateExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterAddAutomatedBackupPolicyAndInitialUserExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterDeleteAutomatedBackupPolicyAndInitialUserExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterAutomatedBackupPolicyHandlesMidnightExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterMissingWeeklyScheduleExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterUsingCmekExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterWithNetworkConfigExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbClusterWithNetworkConfigAndAllocatedIpRangeExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterMandatoryFieldsExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterUpdateExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterUsingCmekExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterWithNetworkConfigExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterWithNetworkConfigAndIpRangeExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterPromoteExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterPromoteAndSimultaneousUpdateExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterPromoteAndDeletePrimaryExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterPromoteAndUpdateExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterPromoteWithIpRangeExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterPromoteAddDeleteBackupPolicyExample",
+		},
+		{
+			Name: "TestAccAlloydbCluster_alloydbSecondaryClusterPromoteAddContinuousBackupExample",
+		},
+		{
 			Name: "TestAccAlloydbCluster_update",
 		},
 		{
@@ -55,22 +118,7 @@ func TestAccAlloydbCluster(t *testing.T) {
 			Name: "TestAccAlloydbCluster_withSubscriptionTypeStandard",
 		},
 		{
-			Name: "TestAccAlloydbCluster_addAutomatedBackupPolicyAndInitialUser",
-		},
-		{
-			Name: "TestAccAlloydbCluster_deleteAutomatedBackupPolicyAndInitialUser",
-		},
-		{
-			Name: "TestAccAlloydbCluster_AutomatedBackupPolicyHandlesMidnight",
-		},
-		{
-			Name: "TestAccAlloydbCluster_missingWeeklySchedule",
-		},
-		{
 			Name: "TestAccAlloydbCluster_deleteTimeBasedRetentionPolicy",
-		},
-		{
-			Name: "TestAccAlloydbCluster_usingCMEK",
 		},
 		{
 			Name: "TestAccAlloydbCluster_CMEKInAutomatedBackupIsUpdatable",
@@ -89,15 +137,6 @@ func TestAccAlloydbCluster(t *testing.T) {
 		},
 		{
 			Name: "TestAccAlloydbCluster_continuousBackup_CMEKIsUpdatable",
-		},
-		{
-			Name: "TestAccAlloydbCluster_withNetworkConfig",
-		},
-		{
-			Name: "TestAccAlloydbCluster_withNetworkConfigAndAllocatedIPRange",
-		},
-		{
-			Name: "TestAccAlloydbCluster_withMaintenanceWindows",
 		},
 		{
 			Name: "TestAccAlloydbCluster_withMaintenanceWindowsMissingFields",
@@ -136,9 +175,6 @@ func TestAccAlloydbCluster(t *testing.T) {
 			Name: "TestAccAlloydbCluster_restoreFromBackupDrBackup",
 		},
 		{
-			Name: "TestAccAlloydbCluster_secondaryClusterMandatoryFields",
-		},
-		{
 			Name: "TestAccAlloydbCluster_secondaryClusterMissingSecondaryConfig",
 		},
 		{
@@ -148,43 +184,7 @@ func TestAccAlloydbCluster(t *testing.T) {
 			Name: "TestAccAlloydbCluster_secondaryClusterDefinedSecondaryConfigButClusterTypeIsPrimary",
 		},
 		{
-			Name: "TestAccAlloydbCluster_secondaryClusterUpdate",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterUsingCMEK",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterWithNetworkConfig",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterWithNetworkConfigAndAllocatedIPRange",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterPromote",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterPromoteAndSimultaneousUpdate",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterPromoteAndDeleteOriginalPrimary",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterPromoteAndUpdate",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterPromoteWithNetworkConfigAndAllocatedIPRange",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterPromoteAndAddAndDeleteAutomatedBackupPolicyAndInitialUser",
-		},
-		{
 			Name: "TestAccAlloydbCluster_secondaryClusterPromoteAndDeleteTimeBasedRetentionPolicy",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryClusterPromoteAndAddContinuousBackupConfig",
-		},
-		{
-			Name: "TestAccAlloydbCluster_secondaryInstanceWithNetworkConfigAndAllocatedIPRange",
 		},
 	}
 
@@ -223,6 +223,7 @@ func TestAccAlloydbCluster(t *testing.T) {
 					"restore_backupdr_pitr_source",
 					"restore_continuous_backup_source",
 					"skip_await_major_version_upgrade",
+					"tags",
 					"timeouts",
 					"update_time",
 				},

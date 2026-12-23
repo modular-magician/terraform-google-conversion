@@ -119,11 +119,6 @@ func GetServiceDirectoryServiceApiObject(d tpgresource.TerraformResourceData, co
 		obj["metadata"] = metadataProp
 	}
 
-	return resourceServiceDirectoryServiceEncoder(d, config, obj)
-}
-
-func resourceServiceDirectoryServiceEncoder(d tpgresource.TerraformResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
-
 	return obj, nil
 }
 
