@@ -51,6 +51,66 @@ func sha256DiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
 	return hex.EncodeToString(sha256.New().Sum([]byte(old))) == new
 }
 
+// SslCertificatePrivateKeyDiffSuppress suppresses diffs on private_key and
+// self_managed.0.private_key when old matches new via sha256DiffSuppress or
+// when migrating in place between top-level private_key and
+// self_managed.0.private_key with the same private key value.
+func SslCertificatePrivateKeyDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
+	if sha256DiffSuppress(k, old, new, d) {
+		return true
+	}
+	if d == nil {
+		return false
+	}
+
+	var otherKey string
+	switch k {
+	case "private_key":
+		otherKey = "self_managed.0.private_key"
+	case "self_managed.0.private_key":
+		otherKey = "private_key"
+	default:
+		return false
+	}
+
+	otherOldRaw, otherNewRaw := d.GetChange(otherKey)
+	otherOld, _ := otherOldRaw.(string)
+	otherNew, _ := otherNewRaw.(string)
+
+	// Migrating away from this field while setting the counterpart field in
+	// config to the same key.
+	if old != "" && new == "" && otherNew != "" {
+		return old == otherNew || sha256DiffSuppress(k, old, otherNew, d)
+	}
+
+	// Migrating onto this field while the counterpart field in state holds
+	// the same key.
+	if old == "" && new != "" && otherOld != "" {
+		return otherOld == new || sha256DiffSuppress(k, otherOld, new, d)
+	}
+
+	return false
+}
+
+// SslCertificateSelfManagedDiffSuppress suppresses diffs on self_managed when
+// the block is omitted from configuration (for example, when legacy top-level
+// certificate/private_key fields are used instead), because the Compute API
+// always returns selfManaged alongside top-level certificate on GET.
+func SslCertificateSelfManagedDiffSuppress(_, _, _ string, d *schema.ResourceData) bool {
+	if d == nil {
+		return false
+	}
+	rawCfg := d.GetRawConfig()
+	if rawCfg.IsNull() || !rawCfg.Type().IsObjectType() {
+		return false
+	}
+	sm := rawCfg.GetAttr("self_managed")
+	if sm.IsNull() {
+		return true
+	}
+	return sm.IsKnown() && sm.LengthInt() == 0
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -88,20 +148,14 @@ func ResourceComputeRegionSslCertificate() *schema.Resource {
 		Schema: map[string]*schema.Schema{
 			"certificate": {
 				Type:     schema.TypeString,
-				Required: true,
+				Computed: true,
+				Optional: true,
 				ForceNew: true,
 				Description: `The certificate in PEM format.
 The certificate chain must be no greater than 5 certs long.
 The chain must include at least one intermediate cert.`,
-				Sensitive: true,
-			},
-			"private_key": {
-				Type:             schema.TypeString,
-				Required:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: sha256DiffSuppress,
-				Description:      `The write-only private key in PEM format.`,
-				Sensitive:        true,
+				Sensitive:    true,
+				ExactlyOneOf: []string{"certificate", "self_managed"},
 			},
 			"description": {
 				Type:        schema.TypeString,
@@ -125,6 +179,15 @@ character, which cannot be a dash.
 
 These are in the same namespace as the managed SSL certificates.`,
 			},
+			"private_key": {
+				Type:             schema.TypeString,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: SslCertificatePrivateKeyDiffSuppress,
+				Description:      `The write-only private key in PEM format.`,
+				Sensitive:        true,
+				ExactlyOneOf:     []string{"private_key", "self_managed"},
+			},
 			"region": {
 				Type:             schema.TypeString,
 				Computed:         true,
@@ -133,6 +196,37 @@ These are in the same namespace as the managed SSL certificates.`,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description: `The Region in which the created regional ssl certificate should reside.
 If it is not provided, the provider region is used.`,
+			},
+			"self_managed": {
+				Type:             schema.TypeList,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: SslCertificateSelfManagedDiffSuppress,
+				Description:      `Configuration and status of a self-managed SSL certificate.`,
+				MaxItems:         1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"certificate": {
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
+							Description: `A local certificate file. The certificate must be in PEM format.
+The certificate chain must be no greater than 5 certs long.
+The chain must include at least one intermediate cert.`,
+							Sensitive: true,
+						},
+						"private_key": {
+							Type:             schema.TypeString,
+							Required:         true,
+							ForceNew:         true,
+							DiffSuppressFunc: SslCertificatePrivateKeyDiffSuppress,
+							Description: `A write-only private key in PEM format. Only insert requests will
+include this field.`,
+							Sensitive: true,
+						},
+					},
+				},
+				ConflictsWith: []string{"certificate", "private_key"},
 			},
 			"certificate_id": {
 				Type:        schema.TypeInt,
@@ -148,6 +242,14 @@ If it is not provided, the provider region is used.`,
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `Expire time of the certificate in RFC3339 text format.`,
+			},
+			"subject_alternative_names": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Domains associated with the certificate via Subject Alternative Name.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
 			},
 			"name_prefix": {
 				Type:          schema.TypeString,
