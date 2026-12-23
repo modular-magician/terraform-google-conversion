@@ -237,6 +237,12 @@ func GetRedisClusterCaiObject(d tpgresource.TerraformResourceData, config *trans
 	} else if v, ok := d.GetOkExists("server_ca_pool"); !tpgresource.IsEmptyValue(reflect.ValueOf(serverCaPoolProp)) && (ok || !reflect.DeepEqual(v, serverCaPoolProp)) {
 		obj["serverCaPool"] = serverCaPoolProp
 	}
+	clusterEndpointsProp, err := expandRedisClusterClusterEndpoints(d.Get("cluster_endpoints"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("cluster_endpoints"); !tpgresource.IsEmptyValue(reflect.ValueOf(clusterEndpointsProp)) && (ok || !reflect.DeepEqual(v, clusterEndpointsProp)) {
+		obj["clusterEndpoints"] = clusterEndpointsProp
+	}
 	effectiveLabelsProp, err := expandRedisClusterEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -333,8 +339,19 @@ func expandRedisClusterAutomatedBackupConfig(v interface{}, d tpgresource.Terraf
 		return transformed, nil
 	}
 
-	// The automated_backup_config block is specified, so automatedBackupMode should be ENALBED
-	transformed["automatedBackupMode"] = "ENABLED"
+	transformedAutomatedBackupMode, err := expandRedisClusterAutomatedBackupConfigAutomatedBackupMode(original["automated_backup_mode"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAutomatedBackupMode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["automatedBackupMode"] = transformedAutomatedBackupMode
+	} else {
+		// The automated_backup_config block is specified without automated_backup_mode, default to ENABLED
+		transformed["automatedBackupMode"] = "ENABLED"
+	}
+
+	if transformed["automatedBackupMode"] == "DISABLED" || transformed["automatedBackupMode"] == "AUTOMATED_BACKUP_MODE_UNSPECIFIED" {
+		return transformed, nil
+	}
 	transformedFixedFrequencySchedule, err := expandRedisClusterAutomatedBackupConfigFixedFrequencySchedule(original["fixed_frequency_schedule"], d, config)
 	if err != nil {
 		return nil, err
@@ -350,6 +367,10 @@ func expandRedisClusterAutomatedBackupConfig(v interface{}, d tpgresource.Terraf
 	}
 
 	return transformed, nil
+}
+
+func expandRedisClusterAutomatedBackupConfigAutomatedBackupMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandRedisClusterAutomatedBackupConfigFixedFrequencySchedule(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -847,6 +868,93 @@ func expandRedisClusterServerCaMode(v interface{}, d tpgresource.TerraformResour
 }
 
 func expandRedisClusterServerCaPool(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandRedisClusterClusterEndpoints(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedConnections, err := expandRedisClusterClusterEndpointsConnections(original["connections"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedConnections); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["connections"] = transformedConnections
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandRedisClusterClusterEndpointsConnections(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedPscAutoConnection, err := expandRedisClusterClusterEndpointsConnectionsPscAutoConnection(original["psc_auto_connection"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPscAutoConnection); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["pscAutoConnection"] = transformedPscAutoConnection
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandRedisClusterClusterEndpointsConnectionsPscAutoConnection(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedNetwork, err := expandRedisClusterClusterEndpointsConnectionsPscAutoConnectionNetwork(original["network"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNetwork); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["network"] = transformedNetwork
+	}
+
+	transformedProjectId, err := expandRedisClusterClusterEndpointsConnectionsPscAutoConnectionProjectId(original["project_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProjectId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["projectId"] = transformedProjectId
+	}
+
+	return transformed, nil
+}
+
+func expandRedisClusterClusterEndpointsConnectionsPscAutoConnectionNetwork(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandRedisClusterClusterEndpointsConnectionsPscAutoConnectionProjectId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
