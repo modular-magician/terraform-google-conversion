@@ -49,6 +49,33 @@ func TestAccBigQueryDataset(t *testing.T) {
 			Name: "TestAccBigQueryDataset_bigqueryDatasetResourceTagsExample",
 		},
 		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetLinkedDatasetExample",
+		},
+		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetAccessMixedCaseUserByEmailExample",
+		},
+		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetAccessMixedCaseGroupByEmailExample",
+		},
+		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetRegionalLocationExample",
+		},
+		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetCmekBootstrappedExample",
+		},
+		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetStorageBillingModelExample",
+		},
+		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetResourceTagsUpdateExample",
+		},
+		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetExternalReferenceAwsGlueExample",
+		},
+		{
+			Name: "TestAccBigQueryDataset_bigqueryDatasetExternalCatalogDatasetOptionsUpdateExample",
+		},
+		{
 			Name: "TestAccBigQueryDataset_basic",
 		},
 		{
@@ -67,34 +94,10 @@ func TestAccBigQueryDataset(t *testing.T) {
 			Name: "TestAccBigQueryDataset_access",
 		},
 		{
-			Name: "TestAccBigQueryDataset_accessMixedCase_userByEmail",
-		},
-		{
-			Name: "TestAccBigQueryDataset_accessMixedCase_groupByEmail",
-		},
-		{
-			Name: "TestAccBigQueryDataset_regionalLocation",
-		},
-		{
-			Name: "TestAccBigQueryDataset_cmek",
-		},
-		{
-			Name: "TestAccBigQueryDataset_storageBillModel",
-		},
-		{
 			Name: "TestAccBigQueryDataset_invalidCharacterInID",
 		},
 		{
 			Name: "TestAccBigQueryDataset_invalidLongID",
-		},
-		{
-			Name: "TestAccBigQueryDataset_bigqueryDatasetResourceTags_update",
-		},
-		{
-			Name: "TestAccBigQueryDataset_bigqueryDatasetExternalReferenceAws",
-		},
-		{
-			Name: "TestAccBigQueryDataset_externalCatalogDatasetOptions_update",
 		},
 		{
 			Name: "TestAccBigQueryDataset_collationUpdate",
@@ -132,9 +135,13 @@ func TestAccBigQueryDataset(t *testing.T) {
 					"deletion_protection",
 					"depends_on",
 					"dynamic",
+					"etag",
+					"failover_reservation_id",
 					"for_each",
+					"last_modified_time",
 					"lifecycle",
 					"provider",
+					"replicas",
 					"replicas.replica_options",
 					"timeouts",
 				},
