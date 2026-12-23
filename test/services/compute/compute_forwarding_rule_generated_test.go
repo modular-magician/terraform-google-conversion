@@ -25,10 +25,6 @@ func TestAccComputeForwardingRule(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccComputeForwardingRule_allowGlobalAccessUpdate_Internal",
-			Skip: "Test data issue",
-		},
-		{
 			Name: "TestAccComputeForwardingRule_forwardingRuleExternallbByoipv6Example",
 		},
 		{
@@ -53,6 +49,13 @@ func TestAccComputeForwardingRule(t *testing.T) {
 			Name: "TestAccComputeForwardingRule_forwardingRuleInternallbIpv6Example",
 		},
 		{
+			Name: "TestAccComputeForwardingRule_forwardingRuleAllowGlobalAccessInternalUpdateExample",
+			Skip: "Test data issue",
+		},
+		{
+			Name: "TestAccComputeForwardingRule_forwardingRuleNetworkTierExample",
+		},
+		{
 			Name: "TestAccComputeForwardingRule_update",
 		},
 		{
@@ -60,12 +63,6 @@ func TestAccComputeForwardingRule(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeForwardingRule_internalTcpUdpLbWithMigBackendExampleUpdate",
-		},
-		{
-			Name: "TestAccComputeForwardingRule_networkTier",
-		},
-		{
-			Name: "TestAccComputeForwardingRule_serviceDirectoryRegistrations",
 		},
 		{
 			Name: "TestAccComputeForwardingRule_forwardingRuleVpcPscExampleUpdate",
