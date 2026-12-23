@@ -34,7 +34,7 @@ func TestAccCertificateManagerDnsAuthorization(t *testing.T) {
 			Name: "TestAccCertificateManagerDnsAuthorization_certificateManagerDnsAuthorizationTagsExample",
 		},
 		{
-			Name: "TestAccCertificateManagerDnsAuthorization_update",
+			Name: "TestAccCertificateManagerDnsAuthorization_certificateManagerDnsAuthorizationUpdateExample",
 		},
 		{
 			Name: "TestAccCertificateManagerDnsAuthorization_migration",
