@@ -423,6 +423,75 @@ For more information about forwarding rules, refer to
 [Forwarding rule concepts](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts). Default value: "EXTERNAL" Possible values: ["EXTERNAL", "EXTERNAL_MANAGED", "INTERNAL", "INTERNAL_MANAGED"]`,
 				Default: "EXTERNAL",
 			},
+			"metadata_filters": {
+				Type:     schema.TypeList,
+				Optional: true,
+				ForceNew: true,
+				Description: `Opaque filter criteria used by Loadbalancer to restrict routing
+configuration to a limited set xDS compliant clients. In their xDS
+requests to Loadbalancer, xDS clients present node metadata. If a
+match takes place, the relevant routing configuration is made available
+to those proxies.
+
+For each metadataFilter in this list, if its filterMatchCriteria is set
+to MATCH_ANY, at least one of the filterLabels must match the
+corresponding label provided in the metadata. If its filterMatchCriteria
+is set to MATCH_ALL, then all of its filterLabels must match with
+corresponding labels in the provided metadata.
+
+metadataFilters specified here can be overridden by those specified in
+the UrlMap that this ForwardingRule references.
+
+For regional ForwardingRules, metadataFilters only applies to
+Loadbalancers that have their loadBalancingScheme set to
+INTERNAL_MANAGED with an HTTP or HTTPS target proxy.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"filter_labels": {
+							Type:     schema.TypeList,
+							Required: true,
+							ForceNew: true,
+							Description: `The list of label value pairs that must match labels in the
+provided metadata based on filterMatchCriteria
+
+This list must not be empty and can have at the most 64 entries.`,
+							MinItems: 1,
+							MaxItems: 64,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"name": {
+										Type:     schema.TypeString,
+										Required: true,
+										ForceNew: true,
+										Description: `Name of the metadata label. The length must be between
+1 and 1024 characters, inclusive.`,
+									},
+									"value": {
+										Type:     schema.TypeString,
+										Required: true,
+										ForceNew: true,
+										Description: `The value that the label must match. The value has a maximum
+length of 1024 characters.`,
+									},
+								},
+							},
+						},
+						"filter_match_criteria": {
+							Type:         schema.TypeString,
+							Required:     true,
+							ForceNew:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"MATCH_ANY", "MATCH_ALL"}),
+							Description: `Specifies how individual filterLabel matches within the list of
+filterLabels contribute towards the overall metadataFilter match.
+
+MATCH_ANY - At least one of the filterLabels must have a matching
+label in the provided metadata.
+MATCH_ALL - All filterLabels must have matching labels in the
+provided metadata. Possible values: ["MATCH_ANY", "MATCH_ALL"]`,
+						},
+					},
+				},
+			},
 			"network": {
 				Type:             schema.TypeString,
 				Computed:         true,
@@ -622,6 +691,14 @@ The forwarded traffic must be of a type appropriate to the target object.
 
 For Private Service Connect forwarding rules that forward traffic to managed services, the target must be a service attachment.`,
 			},
+			"attached_extensions": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The extensions that are attached to this forwarding rule.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"base_forwarding_rule": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -658,6 +735,11 @@ internally during updates.`,
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The PSC connection status of the PSC Forwarding Rule. Possible values: 'STATUS_UNSPECIFIED', 'PENDING', 'ACCEPTED', 'REJECTED', 'CLOSED'`,
+			},
+			"self_link_with_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Server-defined URL with id for the resource.`,
 			},
 			"service_name": {
 				Type:     schema.TypeString,

@@ -133,7 +133,7 @@ func (c *ComputeForwardingRuleCai2hclConverter) convertResourceData(asset caiass
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"base_forwarding_rule": struct{}{}, "creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "forwarding_rule_id": struct{}{}, "label_fingerprint": struct{}{}, "psc_connection_id": struct{}{}, "psc_connection_status": struct{}{}, "service_name": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"attached_extensions": struct{}{}, "base_forwarding_rule": struct{}{}, "creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "forwarding_rule_id": struct{}{}, "label_fingerprint": struct{}{}, "psc_connection_id": struct{}{}, "psc_connection_status": struct{}{}, "self_link_with_id": struct{}{}, "service_name": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/regions/{{region}}/forwardingRules/{{name}}", outputFields, hclData)
 
 	hclData["is_mirroring_collector"] = flattenComputeForwardingRuleIsMirroringCollector(res["isMirroringCollector"], d, config)
@@ -159,6 +159,7 @@ func (c *ComputeForwardingRuleCai2hclConverter) convertResourceData(asset caiass
 	hclData["no_automate_dns_zone"] = flattenComputeForwardingRuleNoAutomateDnsZone(res["noAutomateDnsZone"], d, config)
 	hclData["ip_version"] = flattenComputeForwardingRuleIpVersion(res["ipVersion"], d, config)
 	hclData["ip_collection"] = flattenComputeForwardingRuleIpCollection(res["ipCollection"], d, config)
+	hclData["metadata_filters"] = flattenComputeForwardingRuleMetadataFilters(res["metadataFilters"], d, config)
 	hclData["region"] = flattenComputeForwardingRuleRegion(res["region"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
@@ -344,6 +345,72 @@ func flattenComputeForwardingRuleIpCollection(v interface{}, d *schema.ResourceD
 	}
 	if strVal, ok := v.(string); ok && strVal == "" {
 		return nil
+	}
+	return v
+}
+
+func flattenComputeForwardingRuleMetadataFilters(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"filter_match_criteria": flattenComputeForwardingRuleMetadataFiltersFilterMatchCriteria(original["filterMatchCriteria"], d, config),
+			"filter_labels":         flattenComputeForwardingRuleMetadataFiltersFilterLabels(original["filterLabels"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenComputeForwardingRuleMetadataFiltersFilterMatchCriteria(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeForwardingRuleMetadataFiltersFilterLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"name":  flattenComputeForwardingRuleMetadataFiltersFilterLabelsName(original["name"], d, config),
+			"value": flattenComputeForwardingRuleMetadataFiltersFilterLabelsValue(original["value"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenComputeForwardingRuleMetadataFiltersFilterLabelsName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenComputeForwardingRuleMetadataFiltersFilterLabelsValue(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
 	}
 	return v
 }

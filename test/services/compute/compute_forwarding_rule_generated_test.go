@@ -53,6 +53,9 @@ func TestAccComputeForwardingRule(t *testing.T) {
 			Name: "TestAccComputeForwardingRule_forwardingRuleInternallbIpv6Example",
 		},
 		{
+			Name: "TestAccComputeForwardingRule_forwardingRuleInternalManagedMetadataFiltersExample",
+		},
+		{
 			Name: "TestAccComputeForwardingRule_update",
 		},
 		{
