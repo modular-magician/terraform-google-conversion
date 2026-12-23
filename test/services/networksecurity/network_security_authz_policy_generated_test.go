@@ -35,6 +35,10 @@ func TestAccNetworkSecurityAuthzPolicy(t *testing.T) {
 			Skip: "Multi-step update test fails due to CAI asset propagation lag between steps",
 		},
 		{
+			Name: "TestAccNetworkSecurityAuthzPolicy_networkSecurityAuthzPolicyHttpRulesMcpSnisExample",
+			Skip: "Multi-step update test fails due to CAI asset propagation lag between steps",
+		},
+		{
 			Name: "TestAccNetworkSecurityAuthzPolicy_networkServicesAuthzPolicyHttpRules",
 		},
 		{
