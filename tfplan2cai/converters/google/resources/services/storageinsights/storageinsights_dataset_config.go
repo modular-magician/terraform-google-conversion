@@ -166,6 +166,12 @@ func GetStorageInsightsDatasetConfigApiObject(d tpgresource.TerraformResourceDat
 	} else if v, ok := d.GetOkExists("organization_scope"); !tpgresource.IsEmptyValue(reflect.ValueOf(organizationScopeProp)) && (ok || !reflect.DeepEqual(v, organizationScopeProp)) {
 		obj["organizationScope"] = organizationScopeProp
 	}
+	cloudStorageObjectPathProp, err := expandStorageInsightsDatasetConfigCloudStorageObjectPath(d.Get("cloud_storage_object_path"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("cloud_storage_object_path"); !tpgresource.IsEmptyValue(reflect.ValueOf(cloudStorageObjectPathProp)) && (ok || !reflect.DeepEqual(v, cloudStorageObjectPathProp)) {
+		obj["cloudStorageObjectPath"] = cloudStorageObjectPathProp
+	}
 	includeCloudStorageLocationsProp, err := expandStorageInsightsDatasetConfigIncludeCloudStorageLocations(d.Get("include_cloud_storage_locations"), d, config)
 	if err != nil {
 		return nil, err
@@ -189,6 +195,12 @@ func GetStorageInsightsDatasetConfigApiObject(d tpgresource.TerraformResourceDat
 		return nil, err
 	} else if v, ok := d.GetOkExists("exclude_cloud_storage_buckets"); !tpgresource.IsEmptyValue(reflect.ValueOf(excludeCloudStorageBucketsProp)) && (ok || !reflect.DeepEqual(v, excludeCloudStorageBucketsProp)) {
 		obj["excludeCloudStorageBuckets"] = excludeCloudStorageBucketsProp
+	}
+	effectiveLabelsProp, err := expandStorageInsightsDatasetConfigEffectiveLabels(d.Get("effective_labels"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("effective_labels"); !tpgresource.IsEmptyValue(reflect.ValueOf(effectiveLabelsProp)) && (ok || !reflect.DeepEqual(v, effectiveLabelsProp)) {
+		obj["labels"] = effectiveLabelsProp
 	}
 
 	return obj, nil
@@ -304,6 +316,10 @@ func expandStorageInsightsDatasetConfigSourceFoldersFolderNumbers(v interface{},
 }
 
 func expandStorageInsightsDatasetConfigOrganizationScope(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageInsightsDatasetConfigCloudStorageObjectPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -481,4 +497,15 @@ func expandStorageInsightsDatasetConfigExcludeCloudStorageBucketsCloudStorageBuc
 
 func expandStorageInsightsDatasetConfigExcludeCloudStorageBucketsCloudStorageBucketsBucketPrefixRegex(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandStorageInsightsDatasetConfigEffectiveLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
