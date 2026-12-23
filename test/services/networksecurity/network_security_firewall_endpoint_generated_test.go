@@ -25,18 +25,18 @@ func TestAccNetworkSecurityFirewallEndpoint(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccNetworkSecurityFirewallEndpoints_endpointSettings",
+			Name: "TestAccNetworkSecurityFirewallEndpoint_networkSecurityFirewallEndpointUpdateExample",
+		},
+		{
+			Name: "TestAccNetworkSecurityFirewallEndpoint_networkSecurityFirewallEndpointEnableJumboFramesExample",
+		},
+		{
+			Name: "TestAccNetworkSecurityFirewallEndpoint_networkSecurityFirewallEndpointEndpointSettingsExample",
 			Skip: "Multi-step update test fails due to CAI asset propagation lag between steps",
 		},
 		{
-			Name: "TestAccNetworkSecurityFirewallEndpoints_wildfireSettings",
+			Name: "TestAccNetworkSecurityFirewallEndpoint_networkSecurityFirewallEndpointWildfireSettingsExample",
 			Skip: "Multi-step update test fails due to CAI asset propagation lag between steps",
-		},
-		{
-			Name: "TestAccNetworkSecurityFirewallEndpoints_basic",
-		},
-		{
-			Name: "TestAccNetworkSecurityFirewallEndpoints_enableJumboFrames",
 		},
 	}
 
