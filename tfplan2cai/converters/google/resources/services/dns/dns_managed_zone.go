@@ -579,6 +579,13 @@ func expandDNSManagedZonePeeringConfigTargetNetwork(v interface{}, d tpgresource
 		transformed["networkUrl"] = transformedNetworkUrl
 	}
 
+	transformedDeactivateTime, err := expandDNSManagedZonePeeringConfigTargetNetworkDeactivateTime(original["deactivate_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDeactivateTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["deactivateTime"] = transformedDeactivateTime
+	}
+
 	return transformed, nil
 }
 
@@ -593,6 +600,10 @@ func expandDNSManagedZonePeeringConfigTargetNetworkNetworkUrl(v interface{}, d t
 		return "", err
 	}
 	return tpgresource.ConvertSelfLinkToV1(url), nil
+}
+
+func expandDNSManagedZonePeeringConfigTargetNetworkDeactivateTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandDNSManagedZoneReverseLookup(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -644,6 +655,13 @@ func expandDNSManagedZoneServiceDirectoryConfigNamespace(v interface{}, d tpgres
 		transformed["namespaceUrl"] = transformedNamespaceUrl
 	}
 
+	transformedDeletionTime, err := expandDNSManagedZoneServiceDirectoryConfigNamespaceDeletionTime(original["deletion_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDeletionTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["deletionTime"] = transformedDeletionTime
+	}
+
 	return transformed, nil
 }
 
@@ -660,6 +678,10 @@ func expandDNSManagedZoneServiceDirectoryConfigNamespaceNamespaceUrl(v interface
 
 	// v1 is the only version in use, replace the first occurrence of v1beta with v1 in the URL
 	return strings.Replace(url, "/v1beta1/", "/v1/", 1), nil
+}
+
+func expandDNSManagedZoneServiceDirectoryConfigNamespaceDeletionTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandDNSManagedZoneCloudLoggingConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
