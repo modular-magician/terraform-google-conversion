@@ -58,6 +58,9 @@ func TestAccComputeSubnetwork(t *testing.T) {
 			Name: "TestAccComputeSubnetwork_subnetworkIpv6OnlyExternalExample",
 		},
 		{
+			Name: "TestAccComputeSubnetwork_subnetworkInternalIpv6UlaExample",
+		},
+		{
 			Name: "TestAccComputeSubnetwork_basic",
 		},
 		{
@@ -83,9 +86,6 @@ func TestAccComputeSubnetwork(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeSubnetwork_ipv6",
-		},
-		{
-			Name: "TestAccComputeSubnetwork_internal_ipv6",
 		},
 		{
 			Name: "TestAccComputeSubnetwork_resourceManagerTags",
