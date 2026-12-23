@@ -734,6 +734,11 @@ client has an up-to-date value before proceeding.`,
 location of the project and must be in
 'projects/{project}/locations/{location}/pipelines/{pipeline}' format.`,
 			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Whether the pipeline meets the requirements for physical zone separation.`,
+			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
 				Computed: true,

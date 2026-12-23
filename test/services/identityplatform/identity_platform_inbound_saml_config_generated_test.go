@@ -28,7 +28,7 @@ func TestAccIdentityPlatformInboundSamlConfig(t *testing.T) {
 			Name: "TestAccIdentityPlatformInboundSamlConfig_identityPlatformInboundSamlConfigBasicExample",
 		},
 		{
-			Name: "TestAccIdentityPlatformInboundSamlConfig_inboundSamlConfigUpdate",
+			Name: "TestAccIdentityPlatformInboundSamlConfig_identityPlatformInboundSamlConfigUpdateExample",
 		},
 	}
 

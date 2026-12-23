@@ -118,10 +118,116 @@ func GetFirebaseAppCheckPlayIntegrityConfigApiObject(d tpgresource.TerraformReso
 	} else if v, ok := d.GetOkExists("token_ttl"); !tpgresource.IsEmptyValue(reflect.ValueOf(tokenTtlProp)) && (ok || !reflect.DeepEqual(v, tokenTtlProp)) {
 		obj["tokenTtl"] = tokenTtlProp
 	}
+	accountDetailsProp, err := expandFirebaseAppCheckPlayIntegrityConfigAccountDetails(d.Get("account_details"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("account_details"); !tpgresource.IsEmptyValue(reflect.ValueOf(accountDetailsProp)) && (ok || !reflect.DeepEqual(v, accountDetailsProp)) {
+		obj["accountDetails"] = accountDetailsProp
+	}
+	appIntegrityProp, err := expandFirebaseAppCheckPlayIntegrityConfigAppIntegrity(d.Get("app_integrity"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("app_integrity"); !tpgresource.IsEmptyValue(reflect.ValueOf(appIntegrityProp)) && (ok || !reflect.DeepEqual(v, appIntegrityProp)) {
+		obj["appIntegrity"] = appIntegrityProp
+	}
+	deviceIntegrityProp, err := expandFirebaseAppCheckPlayIntegrityConfigDeviceIntegrity(d.Get("device_integrity"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("device_integrity"); !tpgresource.IsEmptyValue(reflect.ValueOf(deviceIntegrityProp)) && (ok || !reflect.DeepEqual(v, deviceIntegrityProp)) {
+		obj["deviceIntegrity"] = deviceIntegrityProp
+	}
 
 	return obj, nil
 }
 
 func expandFirebaseAppCheckPlayIntegrityConfigTokenTtl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppCheckPlayIntegrityConfigAccountDetails(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedRequireLicensed, err := expandFirebaseAppCheckPlayIntegrityConfigAccountDetailsRequireLicensed(original["require_licensed"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["requireLicensed"] = transformedRequireLicensed
+	}
+
+	return transformed, nil
+}
+
+func expandFirebaseAppCheckPlayIntegrityConfigAccountDetailsRequireLicensed(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppCheckPlayIntegrityConfigAppIntegrity(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAllowUnrecognizedVersion, err := expandFirebaseAppCheckPlayIntegrityConfigAppIntegrityAllowUnrecognizedVersion(original["allow_unrecognized_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["allowUnrecognizedVersion"] = transformedAllowUnrecognizedVersion
+	}
+
+	return transformed, nil
+}
+
+func expandFirebaseAppCheckPlayIntegrityConfigAppIntegrityAllowUnrecognizedVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppCheckPlayIntegrityConfigDeviceIntegrity(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedMinDeviceRecognitionLevel, err := expandFirebaseAppCheckPlayIntegrityConfigDeviceIntegrityMinDeviceRecognitionLevel(original["min_device_recognition_level"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMinDeviceRecognitionLevel); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["minDeviceRecognitionLevel"] = transformedMinDeviceRecognitionLevel
+	}
+
+	return transformed, nil
+}
+
+func expandFirebaseAppCheckPlayIntegrityConfigDeviceIntegrityMinDeviceRecognitionLevel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
