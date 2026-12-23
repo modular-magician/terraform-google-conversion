@@ -177,6 +177,18 @@ func GetDeveloperConnectConnectionCaiObject(d tpgresource.TerraformResourceData,
 	} else if v, ok := d.GetOkExists("crypto_key_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(cryptoKeyConfigProp)) && (ok || !reflect.DeepEqual(v, cryptoKeyConfigProp)) {
 		obj["cryptoKeyConfig"] = cryptoKeyConfigProp
 	}
+	gitProxyConfigProp, err := expandDeveloperConnectConnectionGitProxyConfig(d.Get("git_proxy_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("git_proxy_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(gitProxyConfigProp)) && (ok || !reflect.DeepEqual(v, gitProxyConfigProp)) {
+		obj["gitProxyConfig"] = gitProxyConfigProp
+	}
+	secureSourceManagerInstanceConfigProp, err := expandDeveloperConnectConnectionSecureSourceManagerInstanceConfig(d.Get("secure_source_manager_instance_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("secure_source_manager_instance_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(secureSourceManagerInstanceConfigProp)) && (ok || !reflect.DeepEqual(v, secureSourceManagerInstanceConfigProp)) {
+		obj["secureSourceManagerInstanceConfig"] = secureSourceManagerInstanceConfigProp
+	}
 	effectiveLabelsProp, err := expandDeveloperConnectConnectionEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -324,6 +336,13 @@ func expandDeveloperConnectConnectionGithubEnterpriseConfig(v interface{}, d tpg
 		transformed["appInstallationId"] = transformedAppInstallationId
 	}
 
+	transformedOrganization, err := expandDeveloperConnectConnectionGithubEnterpriseConfigOrganization(original["organization"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOrganization); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["organization"] = transformedOrganization
+	}
+
 	return transformed, nil
 }
 
@@ -374,6 +393,10 @@ func expandDeveloperConnectConnectionGithubEnterpriseConfigWebhookSecretSecretVe
 }
 
 func expandDeveloperConnectConnectionGithubEnterpriseConfigAppInstallationId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDeveloperConnectConnectionGithubEnterpriseConfigOrganization(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -1044,6 +1067,63 @@ func expandDeveloperConnectConnectionCryptoKeyConfig(v interface{}, d tpgresourc
 }
 
 func expandDeveloperConnectConnectionCryptoKeyConfigKeyReference(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDeveloperConnectConnectionGitProxyConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEnabled, err := expandDeveloperConnectConnectionGitProxyConfigEnabled(original["enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enabled"] = transformedEnabled
+	}
+
+	return transformed, nil
+}
+
+func expandDeveloperConnectConnectionGitProxyConfigEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDeveloperConnectConnectionSecureSourceManagerInstanceConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedInstance, err := expandDeveloperConnectConnectionSecureSourceManagerInstanceConfigInstance(original["instance"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInstance); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["instance"] = transformedInstance
+	}
+
+	return transformed, nil
+}
+
+func expandDeveloperConnectConnectionSecureSourceManagerInstanceConfigInstance(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
