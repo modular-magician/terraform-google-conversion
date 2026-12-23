@@ -155,6 +155,11 @@ func GetIntegrationsAuthConfigApiObject(d tpgresource.TerraformResourceData, con
 		obj["client_certificate"] = clientCertificateProp
 	}
 
+	return resourceIntegrationsAuthConfigEncoder(d, config, obj)
+}
+
+func resourceIntegrationsAuthConfigEncoder(d tpgresource.TerraformResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
+
 	return obj, nil
 }
 
@@ -351,6 +356,20 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCode(v in
 		transformed["requestType"] = transformedRequestType
 	}
 
+	transformedAuthCode, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthCode(original["auth_code"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthCode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authCode"] = transformedAuthCode
+	}
+
+	transformedAccessToken, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessToken(original["access_token"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAccessToken); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["accessToken"] = transformedAccessToken
+	}
+
 	transformedAuthParams, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParams(original["auth_params"], d, config)
 	if err != nil {
 		return nil, err
@@ -396,6 +415,80 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeReque
 	return v, nil
 }
 
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessToken(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAccessToken, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenAccessToken(original["access_token"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAccessToken); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["accessToken"] = transformedAccessToken
+	}
+
+	transformedAccessTokenExpireTime, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenAccessTokenExpireTime(original["access_token_expire_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAccessTokenExpireTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["accessTokenExpireTime"] = transformedAccessTokenExpireTime
+	}
+
+	transformedTokenType, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenTokenType(original["token_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTokenType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tokenType"] = transformedTokenType
+	}
+
+	transformedRefreshToken, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenRefreshToken(original["refresh_token"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRefreshToken); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["refreshToken"] = transformedRefreshToken
+	}
+
+	transformedRefreshTokenExpireTime, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenRefreshTokenExpireTime(original["refresh_token_expire_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRefreshTokenExpireTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["refreshTokenExpireTime"] = transformedRefreshTokenExpireTime
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenAccessToken(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenAccessTokenExpireTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenTokenType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenRefreshToken(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAccessTokenRefreshTokenExpireTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParams(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -404,146 +497,106 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthP
 	if len(l) == 0 || l[0] == nil {
 		return nil, nil
 	}
-	raw := l[0]
-	original := raw.(map[string]interface{})
-	transformed := make(map[string]interface{})
+	original := l[0].(map[string]interface{})
 
-	transformedEntries, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntries(original["entries"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedEntries); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["entries"] = transformedEntries
-	}
+	configured := func(string) bool { return false }
 
-	return transformed, nil
-}
-
-func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntries(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	if v == nil {
-		return nil, nil
-	}
-	l := v.([]interface{})
-	req := make([]interface{}, 0, len(l))
-	for _, raw := range l {
-		if raw == nil {
-			continue
+	expandArray := func(raw interface{}, tfKey, apiKey string) map[string]interface{} {
+		arr, ok := raw.([]interface{})
+		if !ok || len(arr) == 0 || arr[0] == nil {
+			return nil
 		}
-		original := raw.(map[string]interface{})
-		transformed := make(map[string]interface{})
-
-		transformedKey, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesKey(original["key"], d, config)
-		if err != nil {
-			return nil, err
-		} else if val := reflect.ValueOf(transformedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-			transformed["key"] = transformedKey
+		m := arr[0].(map[string]interface{})
+		vals, ok := m[tfKey].([]interface{})
+		if !ok || len(vals) == 0 {
+			return nil
 		}
+		return map[string]interface{}{apiKey: vals}
+	}
 
-		transformedValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesValue(original["value"], d, config)
-		if err != nil {
-			return nil, err
-		} else if val := reflect.ValueOf(transformedValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-			transformed["value"] = transformedValue
+	expandLiteralValue := func(raw interface{}, lvPath string) map[string]interface{} {
+		arr, ok := raw.([]interface{})
+		if !ok || len(arr) == 0 || arr[0] == nil {
+			return nil
 		}
+		lv := arr[0].(map[string]interface{})
+		res := make(map[string]interface{})
+		if val, ok := lv["string_value"].(string); ok && (val != "" || configured(lvPath+".string_value")) {
+			res["stringValue"] = val
+		}
+		if val, ok := lv["int_value"].(string); ok && val != "" {
+			res["intValue"] = val
+		}
+		if val, ok := lv["double_value"].(float64); ok && (val != 0 || configured(lvPath+".double_value")) {
+			res["doubleValue"] = val
+		}
+		if val, ok := lv["boolean_value"].(bool); ok && (val || configured(lvPath+".boolean_value")) {
+			res["booleanValue"] = val
+		}
+		if val, ok := lv["json_value"].(string); ok && val != "" {
+			res["jsonValue"] = val
+		}
+		if a := expandArray(lv["string_array"], "string_values", "stringValues"); a != nil {
+			res["stringArray"] = a
+		}
+		if a := expandArray(lv["int_array"], "int_values", "intValues"); a != nil {
+			res["intArray"] = a
+		}
+		if a := expandArray(lv["double_array"], "double_values", "doubleValues"); a != nil {
+			res["doubleArray"] = a
+		}
+		if a := expandArray(lv["boolean_array"], "boolean_values", "booleanValues"); a != nil {
+			res["booleanArray"] = a
+		}
+		return res
+	}
 
-		req = append(req, transformed)
+	expandField := func(raw interface{}, fieldPath string) map[string]interface{} {
+		arr, ok := raw.([]interface{})
+		if !ok || len(arr) == 0 || arr[0] == nil {
+			return nil
+		}
+		f := arr[0].(map[string]interface{})
+		res := make(map[string]interface{})
+		if val, ok := f["reference_key"].(string); ok && val != "" {
+			res["referenceKey"] = val
+		}
+		if lv := expandLiteralValue(f["literal_value"], fieldPath+".literal_value.0"); len(lv) > 0 {
+			res["literalValue"] = lv
+		}
+		return res
 	}
-	return req, nil
-}
 
-func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	if v == nil {
-		return nil, nil
-	}
-	l := v.([]interface{})
-	if len(l) == 0 || l[0] == nil {
-		return nil, nil
-	}
-	raw := l[0]
-	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
-
-	transformedLiteralValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesKeyLiteralValue(original["literal_value"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedLiteralValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["literalValue"] = transformedLiteralValue
+	if val, ok := original["key_type"].(string); ok && val != "" {
+		transformed["keyType"] = val
 	}
-
+	if val, ok := original["value_type"].(string); ok && val != "" {
+		transformed["valueType"] = val
+	}
+	basePath := "decrypted_credential.0.oauth2_authorization_code.0.auth_params.0"
+	if entries, ok := original["entries"].([]interface{}); ok && len(entries) > 0 {
+		reqEntries := make([]interface{}, 0, len(entries))
+		for i, rawEntry := range entries {
+			if rawEntry == nil {
+				continue
+			}
+			entry := rawEntry.(map[string]interface{})
+			entryPath := fmt.Sprintf("%s.entries.%d", basePath, i)
+			reqEntry := make(map[string]interface{})
+			if k := expandField(entry["key"], entryPath+".key.0"); len(k) > 0 {
+				reqEntry["key"] = k
+			}
+			if val := expandField(entry["value"], entryPath+".value.0"); len(val) > 0 {
+				reqEntry["value"] = val
+			}
+			reqEntries = append(reqEntries, reqEntry)
+		}
+		if len(reqEntries) > 0 {
+			transformed["entries"] = reqEntries
+		}
+	}
 	return transformed, nil
-}
-
-func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesKeyLiteralValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	if v == nil {
-		return nil, nil
-	}
-	l := v.([]interface{})
-	if len(l) == 0 || l[0] == nil {
-		return nil, nil
-	}
-	raw := l[0]
-	original := raw.(map[string]interface{})
-	transformed := make(map[string]interface{})
-
-	transformedStringValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesKeyLiteralValueStringValue(original["string_value"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedStringValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["stringValue"] = transformedStringValue
-	}
-
-	return transformed, nil
-}
-
-func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesKeyLiteralValueStringValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	return v, nil
-}
-
-func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	if v == nil {
-		return nil, nil
-	}
-	l := v.([]interface{})
-	if len(l) == 0 || l[0] == nil {
-		return nil, nil
-	}
-	raw := l[0]
-	original := raw.(map[string]interface{})
-	transformed := make(map[string]interface{})
-
-	transformedLiteralValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesValueLiteralValue(original["literal_value"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedLiteralValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["literalValue"] = transformedLiteralValue
-	}
-
-	return transformed, nil
-}
-
-func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesValueLiteralValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	if v == nil {
-		return nil, nil
-	}
-	l := v.([]interface{})
-	if len(l) == 0 || l[0] == nil {
-		return nil, nil
-	}
-	raw := l[0]
-	original := raw.(map[string]interface{})
-	transformed := make(map[string]interface{})
-
-	transformedStringValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesValueLiteralValueStringValue(original["string_value"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedStringValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["stringValue"] = transformedStringValue
-	}
-
-	return transformed, nil
-}
-
-func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeAuthParamsEntriesValueLiteralValueStringValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	return v, nil
 }
 
 func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParams(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -558,6 +611,20 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeToken
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
 
+	transformedKeyType, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsKeyType(original["key_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKeyType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["keyType"] = transformedKeyType
+	}
+
+	transformedValueType, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsValueType(original["value_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValueType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["valueType"] = transformedValueType
+	}
+
 	transformedEntries, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntries(original["entries"], d, config)
 	if err != nil {
 		return nil, err
@@ -566,6 +633,14 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeToken
 	}
 
 	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsKeyType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsValueType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntries(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -612,6 +687,13 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeToken
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
 
+	transformedReferenceKey, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyReferenceKey(original["reference_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedReferenceKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["referenceKey"] = transformedReferenceKey
+	}
+
 	transformedLiteralValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValue(original["literal_value"], d, config)
 	if err != nil {
 		return nil, err
@@ -620,6 +702,10 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeToken
 	}
 
 	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyReferenceKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -641,10 +727,186 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeToken
 		transformed["stringValue"] = transformedStringValue
 	}
 
+	transformedIntValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueIntValue(original["int_value"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIntValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["intValue"] = transformedIntValue
+	}
+
+	transformedDoubleValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueDoubleValue(original["double_value"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDoubleValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["doubleValue"] = transformedDoubleValue
+	}
+
+	transformedBooleanValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueBooleanValue(original["boolean_value"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBooleanValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["booleanValue"] = transformedBooleanValue
+	}
+
+	transformedJsonValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueJsonValue(original["json_value"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedJsonValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["jsonValue"] = transformedJsonValue
+	}
+
+	transformedStringArray, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueStringArray(original["string_array"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStringArray); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["stringArray"] = transformedStringArray
+	}
+
+	transformedIntArray, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueIntArray(original["int_array"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIntArray); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["intArray"] = transformedIntArray
+	}
+
+	transformedDoubleArray, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueDoubleArray(original["double_array"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDoubleArray); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["doubleArray"] = transformedDoubleArray
+	}
+
+	transformedBooleanArray, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueBooleanArray(original["boolean_array"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBooleanArray); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["booleanArray"] = transformedBooleanArray
+	}
+
 	return transformed, nil
 }
 
 func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueStringValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueIntValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueDoubleValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueBooleanValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueJsonValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueStringArray(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedStringValues, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueStringArrayStringValues(original["string_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStringValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["stringValues"] = transformedStringValues
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueStringArrayStringValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueIntArray(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedIntValues, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueIntArrayIntValues(original["int_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIntValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["intValues"] = transformedIntValues
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueIntArrayIntValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueDoubleArray(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDoubleValues, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueDoubleArrayDoubleValues(original["double_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDoubleValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["doubleValues"] = transformedDoubleValues
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueDoubleArrayDoubleValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueBooleanArray(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedBooleanValues, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueBooleanArrayBooleanValues(original["boolean_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBooleanValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["booleanValues"] = transformedBooleanValues
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesKeyLiteralValueBooleanArrayBooleanValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -660,6 +922,13 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeToken
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
 
+	transformedReferenceKey, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueReferenceKey(original["reference_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedReferenceKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["referenceKey"] = transformedReferenceKey
+	}
+
 	transformedLiteralValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValue(original["literal_value"], d, config)
 	if err != nil {
 		return nil, err
@@ -668,6 +937,10 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeToken
 	}
 
 	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueReferenceKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -689,10 +962,186 @@ func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeToken
 		transformed["stringValue"] = transformedStringValue
 	}
 
+	transformedIntValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueIntValue(original["int_value"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIntValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["intValue"] = transformedIntValue
+	}
+
+	transformedDoubleValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueDoubleValue(original["double_value"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDoubleValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["doubleValue"] = transformedDoubleValue
+	}
+
+	transformedBooleanValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueBooleanValue(original["boolean_value"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBooleanValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["booleanValue"] = transformedBooleanValue
+	}
+
+	transformedJsonValue, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueJsonValue(original["json_value"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedJsonValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["jsonValue"] = transformedJsonValue
+	}
+
+	transformedStringArray, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueStringArray(original["string_array"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStringArray); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["stringArray"] = transformedStringArray
+	}
+
+	transformedIntArray, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueIntArray(original["int_array"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIntArray); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["intArray"] = transformedIntArray
+	}
+
+	transformedDoubleArray, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueDoubleArray(original["double_array"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDoubleArray); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["doubleArray"] = transformedDoubleArray
+	}
+
+	transformedBooleanArray, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueBooleanArray(original["boolean_array"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBooleanArray); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["booleanArray"] = transformedBooleanArray
+	}
+
 	return transformed, nil
 }
 
 func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueStringValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueIntValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueDoubleValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueBooleanValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueJsonValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueStringArray(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedStringValues, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueStringArrayStringValues(original["string_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStringValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["stringValues"] = transformedStringValues
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueStringArrayStringValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueIntArray(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedIntValues, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueIntArrayIntValues(original["int_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIntValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["intValues"] = transformedIntValues
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueIntArrayIntValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueDoubleArray(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDoubleValues, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueDoubleArrayDoubleValues(original["double_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDoubleValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["doubleValues"] = transformedDoubleValues
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueDoubleArrayDoubleValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueBooleanArray(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedBooleanValues, err := expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueBooleanArrayBooleanValues(original["boolean_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBooleanValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["booleanValues"] = transformedBooleanValues
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationsAuthConfigDecryptedCredentialOauth2AuthorizationCodeTokenParamsEntriesValueLiteralValueBooleanArrayBooleanValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

@@ -1413,6 +1413,13 @@ func expandDialogflowConversationProfileHumanAgentHandoffConfig(v interface{}, d
 		transformed["livePersonConfig"] = transformedLivePersonConfig
 	}
 
+	transformedSalesforceLiveAgentConfig, err := expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfig(original["salesforce_live_agent_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSalesforceLiveAgentConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["salesforceLiveAgentConfig"] = transformedSalesforceLiveAgentConfig
+	}
+
 	return transformed, nil
 }
 
@@ -1439,6 +1446,65 @@ func expandDialogflowConversationProfileHumanAgentHandoffConfigLivePersonConfig(
 }
 
 func expandDialogflowConversationProfileHumanAgentHandoffConfigLivePersonConfigAccountNumber(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedOrganizationId, err := expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfigOrganizationId(original["organization_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOrganizationId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["organizationId"] = transformedOrganizationId
+	}
+
+	transformedDeploymentId, err := expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfigDeploymentId(original["deployment_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDeploymentId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["deploymentId"] = transformedDeploymentId
+	}
+
+	transformedButtonId, err := expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfigButtonId(original["button_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedButtonId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["buttonId"] = transformedButtonId
+	}
+
+	transformedEndpointDomain, err := expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfigEndpointDomain(original["endpoint_domain"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEndpointDomain); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["endpointDomain"] = transformedEndpointDomain
+	}
+
+	return transformed, nil
+}
+
+func expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfigOrganizationId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfigDeploymentId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfigButtonId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowConversationProfileHumanAgentHandoffConfigSalesforceLiveAgentConfigEndpointDomain(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
