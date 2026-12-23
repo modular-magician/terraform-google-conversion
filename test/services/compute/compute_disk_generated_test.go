@@ -42,6 +42,12 @@ func TestAccComputeDisk(t *testing.T) {
 			Name: "TestAccComputeDisk_diskFeaturesExample",
 		},
 		{
+			Name: "TestAccComputeDisk_diskLicenseCodesExample",
+		},
+		{
+			Name: "TestAccComputeDisk_diskSourceMachineImageExample",
+		},
+		{
 			Name: "TestAccComputeDisk_imageDiffSuppressPublicVendorsFamilyNames",
 		},
 		{
@@ -146,6 +152,9 @@ func TestAccComputeDisk(t *testing.T) {
 		{
 			Name: "TestAccComputeDisk_accessModeSpecified",
 		},
+		{
+			Name: "TestAccComputeDisk_sourceMachineImage",
+		},
 	}
 
 	for _, tt := range tests {
@@ -175,6 +184,7 @@ func TestAccComputeDisk(t *testing.T) {
 					"params",
 					"params.resource_manager_tags",
 					"provider",
+					"source_machine_image_encryption_key",
 					"source_storage_object",
 					"timeouts",
 				},

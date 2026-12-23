@@ -257,6 +257,21 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 					},
 				},
 			},
+			"update_options": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `UpdateOptions represents options that control how updates to the cluster are applied. These options control the behavior of the update process, rather than defining the desired end-state of a cluster.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"allow_broker_downscale_on_cluster_upscale": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: `If true, allows an update operation that increases the total vCPU and/or memory allocation of the cluster to significantly decrease the per-broker vCPU and/or memory allocation. This can result in reduced performance and availability. By default, the update operation will fail if an upscale request results in a vCPU or memory allocation for the brokers that is smaller than 90% of the current broker size.`,
+						},
+					},
+				},
+			},
 			"bootstrap_address": {
 				Type:        schema.TypeString,
 				Computed:    true,

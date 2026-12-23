@@ -52,6 +52,7 @@ func TestAccGKEHubMembership(t *testing.T) {
 					"deletion_protection",
 					"depends_on",
 					"dynamic",
+					"endpoint.kubernetes_metadata",
 					"for_each",
 					"lifecycle",
 					"location",
