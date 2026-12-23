@@ -40,10 +40,10 @@ func TestAccClouddeployCustomTargetType(t *testing.T) {
 			Name: "TestAccClouddeployCustomTargetType_clouddeployCustomTargetTypeTasksExample",
 		},
 		{
-			Name: "TestAccClouddeployCustomTargetType_update",
+			Name: "TestAccClouddeployCustomTargetType_clouddeployCustomTargetTypeUpdateExample",
 		},
 		{
-			Name: "TestAccClouddeployCustomTargetType_tasks",
+			Name: "TestAccClouddeployCustomTargetType_clouddeployCustomTargetTypeTasksUpdateExample",
 		},
 	}
 
