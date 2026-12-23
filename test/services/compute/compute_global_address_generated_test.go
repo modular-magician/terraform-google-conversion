@@ -28,16 +28,19 @@ func TestAccComputeGlobalAddress(t *testing.T) {
 			Name: "TestAccComputeGlobalAddress_globalAddressBasicExample",
 		},
 		{
+			Name: "TestAccComputeGlobalAddress_globalAddressNetworkTierExample",
+		},
+		{
 			Name: "TestAccComputeGlobalAddress_globalAddressPscInternalRangeExample",
 		},
 		{
+			Name: "TestAccComputeGlobalAddress_globalAddressInternalExample",
+		},
+		{
+			Name: "TestAccComputeGlobalAddress_globalAddressIpv6Example",
+		},
+		{
 			Name: "TestAccComputeGlobalAddress_update",
-		},
-		{
-			Name: "TestAccComputeGlobalAddress_ipv6",
-		},
-		{
-			Name: "TestAccComputeGlobalAddress_internal",
 		},
 	}
 
