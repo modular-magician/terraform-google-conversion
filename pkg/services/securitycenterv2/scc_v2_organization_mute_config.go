@@ -107,6 +107,16 @@ Config lives in.`,
 				Optional:    true,
 				Description: `A description of the mute config.`,
 			},
+			"expiry_time": {
+				Type:             schema.TypeString,
+				Optional:         true,
+				DiffSuppressFunc: tpgresource.TimestampDiffSuppress(time.RFC3339Nano),
+				Description: `The expiry of the mute config. Only applicable for dynamic configs.
+If the expiry is set, when the config expires, it is removed from all findings.
+
+A timestamp in RFC3339 UTC "Zulu" format, with nanosecond resolution and up to
+nine fractional digits. Examples: "2014-10-02T15:01:23Z" and "2014-10-02T15:01:23.045123456Z".`,
+			},
 			"location": {
 				Type:        schema.TypeString,
 				Optional:    true,
@@ -119,6 +129,13 @@ Config lives in.`,
 				Computed: true,
 				Description: `The time at which the mute config was created. This field is set by
 the server and will be ignored if provided on config creation.`,
+			},
+			"crypto_key_name": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The resource name of the Cloud KMS 'CryptoKey' used to encrypt this
+configuration data, if CMEK was enabled during Security Command Center
+activation.`,
 			},
 			"most_recent_editor": {
 				Type:     schema.TypeString,
