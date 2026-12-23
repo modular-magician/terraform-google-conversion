@@ -34,7 +34,7 @@ func TestAccColabRuntime(t *testing.T) {
 			Name: "TestAccColabRuntime_colabRuntimeFullExample",
 		},
 		{
-			Name: "TestAccColabRuntime_update",
+			Name: "TestAccColabRuntime_colabRuntimeUpdateExample",
 		},
 	}
 
