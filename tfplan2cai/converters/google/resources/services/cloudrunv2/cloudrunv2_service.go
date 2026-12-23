@@ -1778,7 +1778,7 @@ func expandCloudRunV2ServiceTemplateContainersBuildInfo(v interface{}, d tpgreso
 	if err != nil {
 		return nil, err
 	} else if val := reflect.ValueOf(transformedSourceLocation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["source_location"] = transformedSourceLocation
+		transformed["sourceLocation"] = transformedSourceLocation
 	}
 
 	return transformed, nil
@@ -1809,6 +1809,13 @@ func expandCloudRunV2ServiceTemplateContainersSourceCode(v interface{}, d tpgres
 		return nil, err
 	} else if val := reflect.ValueOf(transformedCloudStorageSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["cloudStorageSource"] = transformedCloudStorageSource
+	}
+
+	transformedInlinedSource, err := expandCloudRunV2ServiceTemplateContainersSourceCodeInlinedSource(original["inlined_source"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInlinedSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["inlinedSource"] = transformedInlinedSource
 	}
 
 	return transformed, nil
@@ -1859,6 +1866,68 @@ func expandCloudRunV2ServiceTemplateContainersSourceCodeCloudStorageSourceObject
 }
 
 func expandCloudRunV2ServiceTemplateContainersSourceCodeCloudStorageSourceGeneration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudRunV2ServiceTemplateContainersSourceCodeInlinedSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSources, err := expandCloudRunV2ServiceTemplateContainersSourceCodeInlinedSourceSources(original["sources"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSources); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sources"] = transformedSources
+	}
+
+	return transformed, nil
+}
+
+func expandCloudRunV2ServiceTemplateContainersSourceCodeInlinedSourceSources(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedFilename, err := expandCloudRunV2ServiceTemplateContainersSourceCodeInlinedSourceSourcesFilename(original["filename"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedFilename); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["filename"] = transformedFilename
+		}
+
+		transformedContent, err := expandCloudRunV2ServiceTemplateContainersSourceCodeInlinedSourceSourcesContent(original["content"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedContent); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["content"] = transformedContent
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandCloudRunV2ServiceTemplateContainersSourceCodeInlinedSourceSourcesFilename(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudRunV2ServiceTemplateContainersSourceCodeInlinedSourceSourcesContent(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

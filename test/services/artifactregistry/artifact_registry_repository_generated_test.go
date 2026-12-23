@@ -49,7 +49,13 @@ func TestAccArtifactRegistryRepository(t *testing.T) {
 			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteAptExample",
 		},
 		{
+			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteAptCustomExample",
+		},
+		{
 			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteYumExample",
+		},
+		{
+			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteYumCustomExample",
 		},
 		{
 			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryCleanupExample",
@@ -82,6 +88,9 @@ func TestAccArtifactRegistryRepository(t *testing.T) {
 			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryVulnerabilityScanningExample",
 		},
 		{
+			Name: "TestAccArtifactRegistryRepository_artifactRegistryRepositoryRemoteWithAuthUpdateExample",
+		},
+		{
 			Name: "TestAccArtifactRegistryRepository_update",
 		},
 		{
@@ -101,9 +110,6 @@ func TestAccArtifactRegistryRepository(t *testing.T) {
 		},
 		{
 			Name: "TestAccArtifactRegistryRepository_preferRegionalEndpoints",
-		},
-		{
-			Name: "TestAccArtifactRegistryRepository_remoteWithAuthUpdate",
 		},
 		{
 			Name: "TestAccArtifactRegistryRepository_virtual",

@@ -37,31 +37,31 @@ func TestAccComputeRouter(t *testing.T) {
 			Name: "TestAccComputeRouter_routerNccGwExample",
 		},
 		{
-			Name: "TestAccComputeRouter_basic",
+			Name: "TestAccComputeRouter_routerAdvertisedIpRangesOrderExample",
 		},
 		{
-			Name: "TestAccComputeRouter_noRegion",
+			Name: "TestAccComputeRouter_routerBasicWithSubnetworkExample",
 		},
 		{
-			Name: "TestAccComputeRouter_full",
+			Name: "TestAccComputeRouter_routerFullExample",
 		},
 		{
-			Name: "TestAccComputeRouter_advertisedIpRangesOrder",
+			Name: "TestAccComputeRouter_routerKeepaliveIntervalDefaultExample",
 		},
 		{
-			Name: "TestAccComputeRouter_update",
+			Name: "TestAccComputeRouter_routerNoRegionExample",
 		},
 		{
-			Name: "TestAccComputeRouter_updateAddRemoveBGP",
+			Name: "TestAccComputeRouter_routerUpdateExample",
+		},
+		{
+			Name: "TestAccComputeRouter_routerUpdateAddRemoveBgpExample",
 		},
 		{
 			Name: "TestAccComputeRouter_addAndUpdateIdentifierRangeBgp",
 		},
 		{
 			Name: "TestAccComputeRouter_resourceManagerTags",
-		},
-		{
-			Name: "TestAccComputeRouter_keepaliveIntervalDefault",
 		},
 	}
 
@@ -79,6 +79,8 @@ func TestAccComputeRouter(t *testing.T) {
 				t,
 				[]string{
 					"advertisedIpRanges",
+					"bgp.advertised_ip_ranges.1.range",
+					"bgp.advertised_ip_ranges.range",
 					"count",
 					"deletion_protection",
 					"depends_on",

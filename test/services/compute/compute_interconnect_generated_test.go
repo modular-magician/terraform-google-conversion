@@ -28,7 +28,7 @@ func TestAccComputeInterconnect(t *testing.T) {
 			Name: "TestAccComputeInterconnect_computeInterconnectBasicTestExample",
 		},
 		{
-			Name: "TestAccComputeInterconnect_computeInterconnectBasicTestExample_update",
+			Name: "TestAccComputeInterconnect_computeInterconnectApplicationAwarenessUpdateExample",
 		},
 		{
 			Name: "TestAccComputeInterconnect_computeInterconnectMacsecTest",
