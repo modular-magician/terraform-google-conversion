@@ -34,7 +34,10 @@ func TestAccNetworkSecurityAddressGroup(t *testing.T) {
 			Name: "TestAccNetworkSecurityAddressGroup_networkSecurityAddressGroupsAdvancedExample",
 		},
 		{
-			Name: "TestAccNetworkSecurityAddressGroups_update",
+			Name: "TestAccNetworkSecurityAddressGroup_networkSecurityAddressGroupsCloudArmorExample",
+		},
+		{
+			Name: "TestAccNetworkSecurityAddressGroup_networkSecurityAddressGroupsUpdateExample",
 		},
 	}
 
