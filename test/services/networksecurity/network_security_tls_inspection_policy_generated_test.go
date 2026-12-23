@@ -28,10 +28,7 @@ func TestAccNetworkSecurityTlsInspectionPolicy(t *testing.T) {
 			Name: "TestAccNetworkSecurityTlsInspectionPolicy_networkSecurityTlsInspectionPolicyBasicExample",
 		},
 		{
-			Name: "TestAccNetworkSecurityTlsInspectionPolicy_certificateIssuanceMode",
-		},
-		{
-			Name: "TestAccNetworkSecurityTlsInspectionPolicy_update",
+			Name: "TestAccNetworkSecurityTlsInspectionPolicy_networkSecurityTlsInspectionPolicyCertificateIssuanceModeExample",
 		},
 	}
 

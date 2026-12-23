@@ -25,10 +25,10 @@ func TestAccEventarcGoogleApiSource(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccEventarcMessageBus/updateGoogleApiSource",
+			Name: "TestAccEventarcMessageBus/GoogleApiSource_basicExample",
 		},
 		{
-			Name: "TestAccEventarcGoogleApiSource_update",
+			Name: "TestAccEventarcMessageBus/GoogleApiSource_updateExample",
 		},
 	}
 

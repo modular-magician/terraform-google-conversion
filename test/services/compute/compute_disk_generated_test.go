@@ -42,16 +42,34 @@ func TestAccComputeDisk(t *testing.T) {
 			Name: "TestAccComputeDisk_diskFeaturesExample",
 		},
 		{
+			Name: "TestAccComputeDisk_diskLicenseCodesExample",
+		},
+		{
+			Name: "TestAccComputeDisk_diskSourceMachineImageExample",
+		},
+		{
+			Name: "TestAccComputeDisk_diskFromTypeUrlExample",
+		},
+		{
+			Name: "TestAccComputeDisk_diskPdExtremeImplicitProvisionedIopsExample",
+		},
+		{
+			Name: "TestAccComputeDisk_diskResourcePoliciesExample",
+		},
+		{
+			Name: "TestAccComputeDisk_diskStoragePoolSpecifiedExample",
+		},
+		{
+			Name: "TestAccComputeDisk_diskStoragePoolSpecifiedNameOnlyExample",
+		},
+		{
+			Name: "TestAccComputeDisk_diskUpdateExample",
+		},
+		{
 			Name: "TestAccComputeDisk_imageDiffSuppressPublicVendorsFamilyNames",
 		},
 		{
-			Name: "TestAccComputeDisk_update",
-		},
-		{
 			Name: "TestAccComputeDisk_hyperdiskPerformanceAtomicUpdate",
-		},
-		{
-			Name: "TestAccComputeDisk_fromTypeUrl",
 		},
 		{
 			Name: "TestAccComputeDisk_pdHyperDiskProvisionedIopsLifeCycle",
@@ -87,16 +105,7 @@ func TestAccComputeDisk(t *testing.T) {
 			Name: "TestAccComputeDisk_deleteDetachIGM",
 		},
 		{
-			Name: "TestAccComputeDisk_pdExtremeImplicitProvisionedIops",
-		},
-		{
-			Name: "TestAccComputeDisk_resourcePolicies",
-		},
-		{
 			Name: "TestAccComputeDisk_updateResourcePolicies",
-		},
-		{
-			Name: "TestAccComputeDisk_multiWriter",
 		},
 		{
 			Name: "TestAccComputeDisk_cloneDisk",
@@ -120,9 +129,6 @@ func TestAccComputeDisk(t *testing.T) {
 			Name: "TestAccComputeDisk_createSnapshotBeforeDestroy",
 		},
 		{
-			Name: "TestAccComputeDisk_VSSWindowsDefault",
-		},
-		{
 			Name: "TestAccComputeDisk_VSSWindows",
 		},
 		{
@@ -138,13 +144,10 @@ func TestAccComputeDisk(t *testing.T) {
 			Name: "TestAccComputeDisk_attributionLabelProactive",
 		},
 		{
-			Name: "TestAccComputeDisk_storagePoolSpecified",
-		},
-		{
-			Name: "TestAccComputeDisk_storagePoolSpecified_nameOnly",
-		},
-		{
 			Name: "TestAccComputeDisk_accessModeSpecified",
+		},
+		{
+			Name: "TestAccComputeDisk_sourceMachineImage",
 		},
 	}
 
@@ -175,6 +178,7 @@ func TestAccComputeDisk(t *testing.T) {
 					"params",
 					"params.resource_manager_tags",
 					"provider",
+					"source_machine_image_encryption_key",
 					"source_storage_object",
 					"timeouts",
 				},
