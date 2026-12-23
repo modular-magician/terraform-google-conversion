@@ -49,6 +49,24 @@ func TestAccRedisCluster(t *testing.T) {
 			Name: "TestAccRedisCluster_redisClusterFlexibleCaExample",
 		},
 		{
+			Name: "TestAccRedisCluster_redisClusterAutomatedBackupConfigExample",
+		},
+		{
+			Name: "TestAccRedisCluster_redisClusterClusterEndpointsExample",
+		},
+		{
+			Name: "TestAccRedisCluster_redisClusterAutomatedBackupConfigUpdateExample",
+		},
+		{
+			Name: "TestAccRedisCluster_redisClusterWithAclPolicyExample",
+		},
+		{
+			Name: "TestAccRedisCluster_redisClusterWithTokenAuthExample",
+		},
+		{
+			Name: "TestAccRedisCluster_redisClusterHaWithLabelsUpdateExample",
+		},
+		{
 			Name: "TestAccRedisCluster_createUpdateClusterWithNodeType",
 		},
 		{
@@ -65,9 +83,6 @@ func TestAccRedisCluster(t *testing.T) {
 		},
 		{
 			Name: "TestAccRedisCluster_createUpdateDeletionProtection",
-		},
-		{
-			Name: "TestAccRedisCluster_automatedBackupConfig",
 		},
 		{
 			Name: "TestAccRedisCluster_managedBackupSource",
@@ -88,16 +103,7 @@ func TestAccRedisCluster(t *testing.T) {
 			Name: "TestAccRedisCluster_redisClusterTlsEnabled",
 		},
 		{
-			Name: "TestAccRedisCluster_redisClusterHaWithLabelsUpdate",
-		},
-		{
 			Name: "TestAccRedisCluster_customerManagedCas",
-		},
-		{
-			Name: "TestAccRedisCluster_withAclPolicy",
-		},
-		{
-			Name: "TestAccRedisCluster_withTokenAuth",
 		},
 		{
 			Name: "TestAccRedisCluster_zoneDistributionConfigZones",

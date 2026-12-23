@@ -46,37 +46,37 @@ func TestAccSecretManagerRegionalRegionalSecret(t *testing.T) {
 			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretCloudSqlDbCredentialsExample",
 		},
 		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_import",
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretImportExample",
 		},
 		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_labelsUpdate",
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretLabelsUpdateExample",
 		},
 		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_annotationsUpdate",
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretAnnotationsUpdateExample",
 		},
 		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_cmekUpdate",
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretCmekUpdateExample",
 		},
 		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_topicsUpdate",
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretTopicsUpdateExample",
 		},
 		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_rotationInfoUpdate",
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretRotationInfoUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretTtlUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretUpdateBetweenTtlAndExpireTimeExample",
+		},
+		{
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretVersionDestroyTtlUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerRegionalRegionalSecret_regionalSecretVersionAliasesUpdateExample",
 		},
 		{
 			Name: "TestAccSecretManagerRegionalRegionalSecret_expireTimeUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_ttlUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_updateBetweenTtlAndExpireTime",
-		},
-		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_versionDestroyTtlUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerRegionalRegionalSecret_versionAliasesUpdate",
 		},
 		{
 			Name: "TestAccSecretManagerRegionalRegionalSecret_deletionprotection",

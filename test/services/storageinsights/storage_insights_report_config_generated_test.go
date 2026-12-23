@@ -28,10 +28,10 @@ func TestAccStorageInsightsReportConfig(t *testing.T) {
 			Name: "TestAccStorageInsightsReportConfig_storageInsightsReportConfigExample",
 		},
 		{
-			Name: "TestAccStorageInsightsReportConfig_update",
+			Name: "TestAccStorageInsightsReportConfig_storageInsightsReportConfigUpdateExample",
 		},
 		{
-			Name: "TestAccStorageInsightsReportConfig_parquet",
+			Name: "TestAccStorageInsightsReportConfig_storageInsightsReportConfigParquetExample",
 		},
 	}
 
