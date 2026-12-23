@@ -370,10 +370,21 @@ func expandDeveloperConnectAccountConnectorProxyConfig(v interface{}, d tpgresou
 		transformed["enabled"] = transformedEnabled
 	}
 
+	transformedHttpProxyBaseUri, err := expandDeveloperConnectAccountConnectorProxyConfigHttpProxyBaseUri(original["http_proxy_base_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedHttpProxyBaseUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["httpProxyBaseUri"] = transformedHttpProxyBaseUri
+	}
+
 	return transformed, nil
 }
 
 func expandDeveloperConnectAccountConnectorProxyConfigEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDeveloperConnectAccountConnectorProxyConfigHttpProxyBaseUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

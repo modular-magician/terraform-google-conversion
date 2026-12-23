@@ -154,6 +154,12 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
+			"git_proxy_uri": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `URI to access the linked repository through the Git proxy. This field
+is only populated if the Git proxy is enabled for the connection.`,
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
@@ -182,6 +188,11 @@ background.`,
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `Output only. [Output only] Update timestamp`,
+			},
+			"webhook_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `External ID of the webhook created for the repository.`,
 			},
 			"project": {
 				Type:     schema.TypeString,

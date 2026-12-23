@@ -133,7 +133,7 @@ func (c *ComputeNetworkEndpointGroupCai2hclConverter) convertResourceData(asset 
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"generated_id": struct{}{}, "size": struct{}{}}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "effective_annotations": struct{}{}, "generated_id": struct{}{}, "size": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/zones/{{zone}}/networkEndpointGroups/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenComputeNetworkEndpointGroupName(res["name"], d, config)
@@ -142,6 +142,7 @@ func (c *ComputeNetworkEndpointGroupCai2hclConverter) convertResourceData(asset 
 	hclData["network"] = flattenComputeNetworkEndpointGroupNetwork(res["network"], d, config)
 	hclData["subnetwork"] = flattenComputeNetworkEndpointGroupSubnetwork(res["subnetwork"], d, config)
 	hclData["default_port"] = flattenComputeNetworkEndpointGroupDefaultPort(res["defaultPort"], d, config)
+	hclData["annotations"] = flattenComputeNetworkEndpointGroupAnnotations(res["annotations"], d, config)
 	hclData["zone"] = flattenComputeNetworkEndpointGroupZone(res["zone"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
@@ -216,6 +217,10 @@ func flattenComputeNetworkEndpointGroupDefaultPort(v interface{}, d *schema.Reso
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenComputeNetworkEndpointGroupAnnotations(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeNetworkEndpointGroupZone(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {

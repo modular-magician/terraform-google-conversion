@@ -43,6 +43,15 @@ func TestAccComputeServiceAttachment(t *testing.T) {
 			Name: "TestAccComputeServiceAttachment_serviceAttachmentCrossRegionIlbExample",
 		},
 		{
+			Name: "TestAccComputeServiceAttachment_serviceAttachmentMetadataExample",
+		},
+		{
+			Name: "TestAccComputeServiceAttachment_serviceAttachmentBasicGatewayExample",
+		},
+		{
+			Name: "TestAccComputeServiceAttachment_serviceAttachmentMultipleSubnetsExample",
+		},
+		{
 			Name: "TestAccComputeServiceAttachment_serviceAttachmentBasicExampleUpdate",
 		},
 		{
@@ -52,9 +61,6 @@ func TestAccComputeServiceAttachment(t *testing.T) {
 			Name: "TestAccComputeServiceAttachment_targetServiceInPlaceUpdate",
 		},
 		{
-			Name: "TestAccComputeServiceAttachment_serviceAttachmentBasicExampleGateway",
-		},
-		{
 			Name: "TestAccComputeServiceAttachment_serviceAttachmentEndpointUrl",
 		},
 		{
@@ -62,12 +68,6 @@ func TestAccComputeServiceAttachment(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeServiceAttachment_consumerAcceptListsPermadiff",
-		},
-		{
-			Name: "TestAccComputeServiceAttachment_serviceAttachmentMultipleSubnets",
-		},
-		{
-			Name: "TestAccComputeServiceAttachment_tunnelingConfigUpdate",
 		},
 	}
 
@@ -99,6 +99,7 @@ func TestAccComputeServiceAttachment(t *testing.T) {
 					"region",
 					"send_propagated_connection_limit_if_zero",
 					"show_nat_ips",
+					"target_service",
 					"timeouts",
 				},
 				"google_compute_service_attachment",
