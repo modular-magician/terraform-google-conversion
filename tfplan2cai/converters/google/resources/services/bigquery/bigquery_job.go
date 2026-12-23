@@ -356,6 +356,13 @@ func expandBigQueryJobConfigurationQuery(v interface{}, d tpgresource.TerraformR
 		transformed["connectionProperties"] = transformedConnectionProperties
 	}
 
+	transformedTableDefinitions, err := expandBigQueryJobConfigurationQueryTableDefinitions(original["table_definitions"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTableDefinitions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tableDefinitions"] = transformedTableDefinitions
+	}
+
 	return transformed, nil
 }
 
@@ -647,6 +654,417 @@ func expandBigQueryJobConfigurationQueryConnectionPropertiesKey(v interface{}, d
 }
 
 func expandBigQueryJobConfigurationQueryConnectionPropertiesValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
+	if v == nil {
+		return map[string]interface{}{}, nil
+	}
+	m := make(map[string]interface{})
+	for _, raw := range v.(*schema.Set).List() {
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedSourceUris, err := expandBigQueryJobConfigurationQueryTableDefinitionsSourceUris(original["source_uris"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSourceUris); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["sourceUris"] = transformedSourceUris
+		}
+
+		transformedSourceFormat, err := expandBigQueryJobConfigurationQueryTableDefinitionsSourceFormat(original["source_format"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSourceFormat); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["sourceFormat"] = transformedSourceFormat
+		}
+
+		transformedSchema, err := expandBigQueryJobConfigurationQueryTableDefinitionsSchema(original["schema"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["schema"] = transformedSchema
+		}
+
+		transformedAvroOptions, err := expandBigQueryJobConfigurationQueryTableDefinitionsAvroOptions(original["avro_options"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAvroOptions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["avroOptions"] = transformedAvroOptions
+		}
+
+		transformedCsvOptions, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptions(original["csv_options"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedCsvOptions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["csvOptions"] = transformedCsvOptions
+		}
+
+		transformedGoogleSheetsOptions, err := expandBigQueryJobConfigurationQueryTableDefinitionsGoogleSheetsOptions(original["google_sheets_options"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedGoogleSheetsOptions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["googleSheetsOptions"] = transformedGoogleSheetsOptions
+		}
+
+		transformedHivePartitioningOptions, err := expandBigQueryJobConfigurationQueryTableDefinitionsHivePartitioningOptions(original["hive_partitioning_options"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedHivePartitioningOptions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["hivePartitioningOptions"] = transformedHivePartitioningOptions
+		}
+
+		transformedJsonOptions, err := expandBigQueryJobConfigurationQueryTableDefinitionsJsonOptions(original["json_options"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedJsonOptions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["jsonOptions"] = transformedJsonOptions
+		}
+
+		transformedParquetOptions, err := expandBigQueryJobConfigurationQueryTableDefinitionsParquetOptions(original["parquet_options"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedParquetOptions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["parquetOptions"] = transformedParquetOptions
+		}
+
+		transformedTableId, err := tpgresource.ExpandString(original["table_id"], d, config)
+		if err != nil {
+			return nil, err
+		}
+		m[transformedTableId] = transformed
+	}
+	return m, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsSourceUris(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsSourceFormat(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	b := []byte(v.(string))
+	if len(b) == 0 {
+		return nil, nil
+	}
+	var j interface{}
+	if err := json.Unmarshal(b, &j); err != nil {
+		return nil, err
+	}
+	return j, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsAvroOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUseAvroLogicalTypes, err := expandBigQueryJobConfigurationQueryTableDefinitionsAvroOptionsUseAvroLogicalTypes(original["use_avro_logical_types"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["useAvroLogicalTypes"] = transformedUseAvroLogicalTypes
+	}
+
+	return transformed, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsAvroOptionsUseAvroLogicalTypes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAllowJaggedRows, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsAllowJaggedRows(original["allow_jagged_rows"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["allowJaggedRows"] = transformedAllowJaggedRows
+	}
+
+	transformedAllowQuotedNewlines, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsAllowQuotedNewlines(original["allow_quoted_newlines"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["allowQuotedNewlines"] = transformedAllowQuotedNewlines
+	}
+
+	transformedEncoding, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsEncoding(original["encoding"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEncoding); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["encoding"] = transformedEncoding
+	}
+
+	transformedFieldDelimiter, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsFieldDelimiter(original["field_delimiter"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFieldDelimiter); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["fieldDelimiter"] = transformedFieldDelimiter
+	}
+
+	transformedNullMarker, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsNullMarker(original["null_marker"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNullMarker); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["nullMarker"] = transformedNullMarker
+	}
+
+	transformedNullMarkers, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsNullMarkers(original["null_markers"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNullMarkers); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["nullMarkers"] = transformedNullMarkers
+	}
+
+	transformedPreserveAsciiControlCharacters, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsPreserveAsciiControlCharacters(original["preserve_ascii_control_characters"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["preserveAsciiControlCharacters"] = transformedPreserveAsciiControlCharacters
+	}
+
+	transformedQuote, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsQuote(original["quote"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedQuote); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["quote"] = transformedQuote
+	}
+
+	transformedSkipLeadingRows, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsSkipLeadingRows(original["skip_leading_rows"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSkipLeadingRows); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["skipLeadingRows"] = transformedSkipLeadingRows
+	}
+
+	transformedSourceColumnMatch, err := expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsSourceColumnMatch(original["source_column_match"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSourceColumnMatch); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sourceColumnMatch"] = transformedSourceColumnMatch
+	}
+
+	return transformed, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsAllowJaggedRows(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsAllowQuotedNewlines(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsEncoding(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsFieldDelimiter(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsNullMarker(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsNullMarkers(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsPreserveAsciiControlCharacters(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsQuote(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsSkipLeadingRows(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsCsvOptionsSourceColumnMatch(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsGoogleSheetsOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedRange, err := expandBigQueryJobConfigurationQueryTableDefinitionsGoogleSheetsOptionsRange(original["range"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRange); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["range"] = transformedRange
+	}
+
+	transformedSkipLeadingRows, err := expandBigQueryJobConfigurationQueryTableDefinitionsGoogleSheetsOptionsSkipLeadingRows(original["skip_leading_rows"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSkipLeadingRows); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["skipLeadingRows"] = transformedSkipLeadingRows
+	}
+
+	return transformed, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsGoogleSheetsOptionsRange(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsGoogleSheetsOptionsSkipLeadingRows(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsHivePartitioningOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedMode, err := expandBigQueryJobConfigurationQueryTableDefinitionsHivePartitioningOptionsMode(original["mode"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["mode"] = transformedMode
+	}
+
+	transformedRequirePartitionFilter, err := expandBigQueryJobConfigurationQueryTableDefinitionsHivePartitioningOptionsRequirePartitionFilter(original["require_partition_filter"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRequirePartitionFilter); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["requirePartitionFilter"] = transformedRequirePartitionFilter
+	}
+
+	transformedSourceUriPrefix, err := expandBigQueryJobConfigurationQueryTableDefinitionsHivePartitioningOptionsSourceUriPrefix(original["source_uri_prefix"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSourceUriPrefix); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sourceUriPrefix"] = transformedSourceUriPrefix
+	}
+
+	return transformed, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsHivePartitioningOptionsMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsHivePartitioningOptionsRequirePartitionFilter(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsHivePartitioningOptionsSourceUriPrefix(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsJsonOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEncoding, err := expandBigQueryJobConfigurationQueryTableDefinitionsJsonOptionsEncoding(original["encoding"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEncoding); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["encoding"] = transformedEncoding
+	}
+
+	return transformed, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsJsonOptionsEncoding(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsParquetOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEnableListInference, err := expandBigQueryJobConfigurationQueryTableDefinitionsParquetOptionsEnableListInference(original["enable_list_inference"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enableListInference"] = transformedEnableListInference
+	}
+
+	transformedEnumAsString, err := expandBigQueryJobConfigurationQueryTableDefinitionsParquetOptionsEnumAsString(original["enum_as_string"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enumAsString"] = transformedEnumAsString
+	}
+
+	transformedMapTargetType, err := expandBigQueryJobConfigurationQueryTableDefinitionsParquetOptionsMapTargetType(original["map_target_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMapTargetType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["mapTargetType"] = transformedMapTargetType
+	}
+
+	return transformed, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsParquetOptionsEnableListInference(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsParquetOptionsEnumAsString(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryJobConfigurationQueryTableDefinitionsParquetOptionsMapTargetType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
