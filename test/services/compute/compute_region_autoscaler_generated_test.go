@@ -28,6 +28,9 @@ func TestAccComputeRegionAutoscaler(t *testing.T) {
 			Name: "TestAccComputeRegionAutoscaler_regionAutoscalerBasicExample",
 		},
 		{
+			Name: "TestAccComputeRegionAutoscaler_regionAutoscalerScaleInControlExample",
+		},
+		{
 			Name: "TestAccComputeRegionAutoscaler_update",
 		},
 		{
@@ -35,9 +38,6 @@ func TestAccComputeRegionAutoscaler(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeRegionAutoscaler_scalingSchedule",
-		},
-		{
-			Name: "TestAccComputeRegionAutoscaler_scaleInControl",
 		},
 	}
 

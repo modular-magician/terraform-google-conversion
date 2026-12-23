@@ -162,6 +162,7 @@ func (c *ComputeBackendServiceCai2hclConverter) convertResourceData(asset caiass
 			return nil, fmt.Errorf("error merging flattened properties from connectionDraining: %s", err)
 		}
 	}
+	hclData["connection_tracking_policy"] = flattenComputeBackendServiceConnectionTrackingPolicy(res["connectionTrackingPolicy"], d, config)
 	hclData["custom_request_headers"] = flattenComputeBackendServiceCustomRequestHeaders(res["customRequestHeaders"], d, config)
 	hclData["custom_response_headers"] = flattenComputeBackendServiceCustomResponseHeaders(res["customResponseHeaders"], d, config)
 	hclData["description"] = flattenComputeBackendServiceDescription(res["description"], d, config)
@@ -187,6 +188,7 @@ func (c *ComputeBackendServiceCai2hclConverter) convertResourceData(asset caiass
 	hclData["timeout_sec"] = flattenComputeBackendServiceTimeoutSec(res["timeoutSec"], d, config)
 	hclData["log_config"] = flattenComputeBackendServiceLogConfig(res["logConfig"], d, config)
 	hclData["service_lb_policy"] = flattenComputeBackendServiceServiceLbPolicy(res["serviceLbPolicy"], d, config)
+	hclData["metadatas"] = flattenComputeBackendServiceMetadatas(res["metadatas"], d, config)
 	hclData["tls_settings"] = flattenComputeBackendServiceTlsSettings(res["tlsSettings"], d, config)
 	hclData["max_stream_duration"] = flattenComputeBackendServiceMaxStreamDuration(res["maxStreamDuration"], d, config)
 	hclData["dynamic_forwarding"] = flattenComputeBackendServiceDynamicForwarding(res["dynamicForwarding"], d, config)
@@ -1016,6 +1018,30 @@ func flattenComputeBackendServiceConnectionDrainingConnectionDrainingTimeoutSec(
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenComputeBackendServiceConnectionTrackingPolicy(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["connection_persistence_on_unhealthy_backends"] =
+		flattenComputeBackendServiceConnectionTrackingPolicyConnectionPersistenceOnUnhealthyBackends(original["connectionPersistenceOnUnhealthyBackends"], d, config)
+	transformed["tracking_mode"] =
+		flattenComputeBackendServiceConnectionTrackingPolicyTrackingMode(original["trackingMode"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeBackendServiceConnectionTrackingPolicyConnectionPersistenceOnUnhealthyBackends(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeBackendServiceConnectionTrackingPolicyTrackingMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeBackendServiceCustomRequestHeaders(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -1857,6 +1883,10 @@ func flattenComputeBackendServiceServiceLbPolicy(v interface{}, d *schema.Resour
 	if strVal, ok := v.(string); ok && strVal == "" {
 		return nil
 	}
+	return v
+}
+
+func flattenComputeBackendServiceMetadatas(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 

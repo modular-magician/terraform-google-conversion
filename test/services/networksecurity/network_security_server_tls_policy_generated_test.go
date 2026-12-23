@@ -40,10 +40,10 @@ func TestAccNetworkSecurityServerTlsPolicy(t *testing.T) {
 			Name: "TestAccNetworkSecurityServerTlsPolicy_networkSecurityServerTlsPolicyMtlsValidationRelaxationsExample",
 		},
 		{
-			Name: "TestAccNetworkSecurityServerTlsPolicy_update",
+			Name: "TestAccNetworkSecurityServerTlsPolicy_networkSecurityServerTlsPolicyUpdateExample",
 		},
 		{
-			Name: "TestAccNetworkSecurityServerTlsPolicy_mtlsValidationRelaxationsUpdate",
+			Name: "TestAccNetworkSecurityServerTlsPolicy_networkSecurityServerTlsPolicyMtlsValidationRelaxationsUpdateExample",
 		},
 	}
 
