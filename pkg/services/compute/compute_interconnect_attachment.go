@@ -188,11 +188,15 @@ attachment must be created with this option. Default value: "NONE" Possible valu
 			"interconnect": {
 				Type:             schema.TypeString,
 				Optional:         true,
-				ForceNew:         true,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description: `URL of the underlying Interconnect object that this attachment's
 traffic will traverse through. Required if type is DEDICATED, must not
-be set if type is PARTNER.`,
+be set if type is PARTNER.
+
+For DEDICATED attachments, switching between the name-based URL
+('selfLink') and the ID-based URL ('selfLinkWithId') of the Interconnect
+updates the attachment in place; the API rejects the update if the two
+URLs reference different Interconnects. Other changes force replacement.`,
 			},
 			"ipsec_internal_addresses": {
 				Type:     schema.TypeList,
@@ -414,6 +418,15 @@ Interface for this interconnect attachment.`,
 				Description: `IPv6 address + prefix length to be configured on Cloud Router
 Interface for this interconnect attachment.`,
 			},
+			"configuration_constraints": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Constraints for this attachment, if any. The attachment does not work if
+these constraints are not met.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"creation_timestamp": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -430,6 +443,13 @@ router subinterface for this interconnect attachment.`,
 				Computed: true,
 				Description: `IPv6 address + prefix length to be configured on the customer
 router subinterface for this interconnect attachment.`,
+			},
+			"dataplane_version": {
+				Type:     schema.TypeInt,
+				Computed: true,
+				Description: `Dataplane version for this InterconnectAttachment. This field is only present
+for Dataplane version 2 and higher. Absence of this field in the API output
+indicates that the Dataplane is version 1.`,
 			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
@@ -452,19 +472,36 @@ Compute Engine and changes after every request to modify or update labels.
 You must always provide an up-to-date fingerprint hash in order to update or change labels,
 otherwise the request will fail with error 412 conditionNotMet.`,
 			},
+			"operational_status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The current status of whether or not this interconnect attachment is functional,
+which can take one of the following values:
+  - OS_ACTIVE: The attachment has been turned up and is ready to use.
+  - OS_UNPROVISIONED: The attachment is not ready to use yet, because turnup is not complete.`,
+			},
 			"pairing_key": {
 				Type:     schema.TypeString,
 				Computed: true,
-				Description: `[Output only for type PARTNER. Not present for DEDICATED]. The opaque
-identifier of an PARTNER attachment used to initiate provisioning with
-a selected partner. Of the form "XXXXX/region/domain"`,
+				Description: `The opaque identifier of an PARTNER attachment used to initiate
+provisioning with a selected partner. Of the form "XXXXX/region/domain".
+Only populated for type 'PARTNER'; not present for 'DEDICATED'.`,
 			},
 			"partner_asn": {
 				Type:     schema.TypeString,
 				Computed: true,
-				Description: `[Output only for type PARTNER. Not present for DEDICATED]. Optional
-BGP ASN for the router that should be supplied by a layer 3 Partner if
-they configured BGP on behalf of the customer.`,
+				Description: `Optional BGP ASN for the router that should be supplied by a layer 3
+Partner if they configured BGP on behalf of the customer. Only populated
+for type 'PARTNER'; not present for 'DEDICATED'.`,
+			},
+			"partner_metadata": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Informational metadata about Partner attachments from Partners to display
+to customers. Output only for PARTNER type, not available for DEDICATED.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"private_interconnect_info": {
 				Type:     schema.TypeList,
@@ -474,6 +511,21 @@ is populated if the interconnect that this is attached to is of type DEDICATED.`
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{},
 				},
+			},
+			"remote_service": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `If the attachment is on a Cross-Cloud Interconnect connection, this field
+contains the interconnect's remote location service provider. Example
+values: "Amazon Web Services" "Microsoft Azure".
+The field is set only for attachments on Cross-Cloud Interconnect
+connections. Its value is copied from the InterconnectRemoteLocation
+remoteService field.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
 			},
 			"state": {
 				Type:        schema.TypeString,
