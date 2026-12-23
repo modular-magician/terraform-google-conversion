@@ -376,6 +376,20 @@ func expandTranscoderJobConfigElementaryStreamsVideoStream(v interface{}, d tpgr
 		transformed["h264"] = transformedH264
 	}
 
+	transformedH265, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265(original["h265"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedH265); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["h265"] = transformedH265
+	}
+
+	transformedVp9, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9(original["vp9"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedVp9); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["vp9"] = transformedVp9
+	}
+
 	return transformed, nil
 }
 
@@ -412,6 +426,13 @@ func expandTranscoderJobConfigElementaryStreamsVideoStreamH264(v interface{}, d 
 		transformed["frameRate"] = transformedFrameRate
 	}
 
+	transformedFrameRateConversionStrategy, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264FrameRateConversionStrategy(original["frame_rate_conversion_strategy"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFrameRateConversionStrategy); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["frameRateConversionStrategy"] = transformedFrameRateConversionStrategy
+	}
+
 	transformedBitrateBps, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264BitrateBps(original["bitrate_bps"], d, config)
 	if err != nil {
 		return nil, err
@@ -440,6 +461,34 @@ func expandTranscoderJobConfigElementaryStreamsVideoStreamH264(v interface{}, d 
 		transformed["crfLevel"] = transformedCrfLevel
 	}
 
+	transformedAllowOpenGop, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264AllowOpenGop(original["allow_open_gop"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAllowOpenGop); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["allowOpenGop"] = transformedAllowOpenGop
+	}
+
+	transformedGopFrameCount, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264GopFrameCount(original["gop_frame_count"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGopFrameCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gopFrameCount"] = transformedGopFrameCount
+	}
+
+	transformedGopDuration, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264GopDuration(original["gop_duration"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGopDuration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gopDuration"] = transformedGopDuration
+	}
+
+	transformedEnableTwoPass, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264EnableTwoPass(original["enable_two_pass"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnableTwoPass); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enableTwoPass"] = transformedEnableTwoPass
+	}
+
 	transformedVbvSizeBits, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264VbvSizeBits(original["vbv_size_bits"], d, config)
 	if err != nil {
 		return nil, err
@@ -461,6 +510,27 @@ func expandTranscoderJobConfigElementaryStreamsVideoStreamH264(v interface{}, d 
 		transformed["entropyCoder"] = transformedEntropyCoder
 	}
 
+	transformedBPyramid, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264BPyramid(original["b_pyramid"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBPyramid); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bPyramid"] = transformedBPyramid
+	}
+
+	transformedBFrameCount, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264BFrameCount(original["b_frame_count"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBFrameCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bFrameCount"] = transformedBFrameCount
+	}
+
+	transformedAqStrength, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264AqStrength(original["aq_strength"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAqStrength); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["aqStrength"] = transformedAqStrength
+	}
+
 	transformedProfile, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264Profile(original["profile"], d, config)
 	if err != nil {
 		return nil, err
@@ -468,18 +538,18 @@ func expandTranscoderJobConfigElementaryStreamsVideoStreamH264(v interface{}, d 
 		transformed["profile"] = transformedProfile
 	}
 
+	transformedTune, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264Tune(original["tune"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTune); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tune"] = transformedTune
+	}
+
 	transformedPreset, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264Preset(original["preset"], d, config)
 	if err != nil {
 		return nil, err
 	} else if val := reflect.ValueOf(transformedPreset); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["preset"] = transformedPreset
-	}
-
-	transformedGopDuration, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264GopDuration(original["gop_duration"], d, config)
-	if err != nil {
-		return nil, err
-	} else if val := reflect.ValueOf(transformedGopDuration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
-		transformed["gopDuration"] = transformedGopDuration
 	}
 
 	transformedSdr, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH264Sdr(original["sdr"], d, config)
@@ -511,6 +581,10 @@ func expandTranscoderJobConfigElementaryStreamsVideoStreamH264FrameRate(v interf
 	return v, nil
 }
 
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264FrameRateConversionStrategy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandTranscoderJobConfigElementaryStreamsVideoStreamH264BitrateBps(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -527,6 +601,22 @@ func expandTranscoderJobConfigElementaryStreamsVideoStreamH264CrfLevel(v interfa
 	return v, nil
 }
 
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264AllowOpenGop(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264GopFrameCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264GopDuration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264EnableTwoPass(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandTranscoderJobConfigElementaryStreamsVideoStreamH264VbvSizeBits(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -539,15 +629,27 @@ func expandTranscoderJobConfigElementaryStreamsVideoStreamH264EntropyCoder(v int
 	return v, nil
 }
 
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264BPyramid(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264BFrameCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264AqStrength(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandTranscoderJobConfigElementaryStreamsVideoStreamH264Profile(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
-func expandTranscoderJobConfigElementaryStreamsVideoStreamH264Preset(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264Tune(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
-func expandTranscoderJobConfigElementaryStreamsVideoStreamH264GopDuration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH264Preset(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -570,6 +672,502 @@ func expandTranscoderJobConfigElementaryStreamsVideoStreamH264Sdr(v interface{},
 }
 
 func expandTranscoderJobConfigElementaryStreamsVideoStreamH264Hlg(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedWidthPixels, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265WidthPixels(original["width_pixels"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedWidthPixels); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["widthPixels"] = transformedWidthPixels
+	}
+
+	transformedHeightPixels, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265HeightPixels(original["height_pixels"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedHeightPixels); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["heightPixels"] = transformedHeightPixels
+	}
+
+	transformedFrameRate, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265FrameRate(original["frame_rate"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFrameRate); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["frameRate"] = transformedFrameRate
+	}
+
+	transformedFrameRateConversionStrategy, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265FrameRateConversionStrategy(original["frame_rate_conversion_strategy"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFrameRateConversionStrategy); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["frameRateConversionStrategy"] = transformedFrameRateConversionStrategy
+	}
+
+	transformedBitrateBps, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265BitrateBps(original["bitrate_bps"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBitrateBps); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bitrateBps"] = transformedBitrateBps
+	}
+
+	transformedPixelFormat, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265PixelFormat(original["pixel_format"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPixelFormat); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pixelFormat"] = transformedPixelFormat
+	}
+
+	transformedRateControlMode, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265RateControlMode(original["rate_control_mode"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRateControlMode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["rateControlMode"] = transformedRateControlMode
+	}
+
+	transformedCrfLevel, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265CrfLevel(original["crf_level"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCrfLevel); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["crfLevel"] = transformedCrfLevel
+	}
+
+	transformedAllowOpenGop, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265AllowOpenGop(original["allow_open_gop"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAllowOpenGop); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["allowOpenGop"] = transformedAllowOpenGop
+	}
+
+	transformedGopFrameCount, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265GopFrameCount(original["gop_frame_count"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGopFrameCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gopFrameCount"] = transformedGopFrameCount
+	}
+
+	transformedGopDuration, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265GopDuration(original["gop_duration"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGopDuration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gopDuration"] = transformedGopDuration
+	}
+
+	transformedEnableTwoPass, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265EnableTwoPass(original["enable_two_pass"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnableTwoPass); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enableTwoPass"] = transformedEnableTwoPass
+	}
+
+	transformedVbvSizeBits, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265VbvSizeBits(original["vbv_size_bits"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedVbvSizeBits); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["vbvSizeBits"] = transformedVbvSizeBits
+	}
+
+	transformedVbvFullnessBits, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265VbvFullnessBits(original["vbv_fullness_bits"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedVbvFullnessBits); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["vbvFullnessBits"] = transformedVbvFullnessBits
+	}
+
+	transformedBPyramid, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265BPyramid(original["b_pyramid"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBPyramid); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bPyramid"] = transformedBPyramid
+	}
+
+	transformedBFrameCount, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265BFrameCount(original["b_frame_count"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBFrameCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bFrameCount"] = transformedBFrameCount
+	}
+
+	transformedAqStrength, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265AqStrength(original["aq_strength"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAqStrength); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["aqStrength"] = transformedAqStrength
+	}
+
+	transformedProfile, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265Profile(original["profile"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProfile); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["profile"] = transformedProfile
+	}
+
+	transformedTune, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265Tune(original["tune"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTune); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tune"] = transformedTune
+	}
+
+	transformedPreset, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265Preset(original["preset"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPreset); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["preset"] = transformedPreset
+	}
+
+	transformedSdr, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265Sdr(original["sdr"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["sdr"] = transformedSdr
+	}
+
+	transformedHlg, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265Hlg(original["hlg"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["hlg"] = transformedHlg
+	}
+
+	transformedHdr10, err := expandTranscoderJobConfigElementaryStreamsVideoStreamH265Hdr10(original["hdr10"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["hdr10"] = transformedHdr10
+	}
+
+	return transformed, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265WidthPixels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265HeightPixels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265FrameRate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265FrameRateConversionStrategy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265BitrateBps(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265PixelFormat(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265RateControlMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265CrfLevel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265AllowOpenGop(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265GopFrameCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265GopDuration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265EnableTwoPass(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265VbvSizeBits(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265VbvFullnessBits(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265BPyramid(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265BFrameCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265AqStrength(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265Profile(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265Tune(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265Preset(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265Sdr(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265Hlg(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamH265Hdr10(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedWidthPixels, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9WidthPixels(original["width_pixels"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedWidthPixels); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["widthPixels"] = transformedWidthPixels
+	}
+
+	transformedHeightPixels, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9HeightPixels(original["height_pixels"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedHeightPixels); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["heightPixels"] = transformedHeightPixels
+	}
+
+	transformedFrameRate, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9FrameRate(original["frame_rate"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFrameRate); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["frameRate"] = transformedFrameRate
+	}
+
+	transformedFrameRateConversionStrategy, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9FrameRateConversionStrategy(original["frame_rate_conversion_strategy"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFrameRateConversionStrategy); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["frameRateConversionStrategy"] = transformedFrameRateConversionStrategy
+	}
+
+	transformedBitrateBps, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9BitrateBps(original["bitrate_bps"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBitrateBps); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bitrateBps"] = transformedBitrateBps
+	}
+
+	transformedPixelFormat, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9PixelFormat(original["pixel_format"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPixelFormat); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pixelFormat"] = transformedPixelFormat
+	}
+
+	transformedRateControlMode, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9RateControlMode(original["rate_control_mode"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRateControlMode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["rateControlMode"] = transformedRateControlMode
+	}
+
+	transformedCrfLevel, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9CrfLevel(original["crf_level"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCrfLevel); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["crfLevel"] = transformedCrfLevel
+	}
+
+	transformedGopFrameCount, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9GopFrameCount(original["gop_frame_count"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGopFrameCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gopFrameCount"] = transformedGopFrameCount
+	}
+
+	transformedGopDuration, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9GopDuration(original["gop_duration"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGopDuration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gopDuration"] = transformedGopDuration
+	}
+
+	transformedProfile, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9Profile(original["profile"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProfile); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["profile"] = transformedProfile
+	}
+
+	transformedSdr, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9Sdr(original["sdr"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["sdr"] = transformedSdr
+	}
+
+	transformedHlg, err := expandTranscoderJobConfigElementaryStreamsVideoStreamVp9Hlg(original["hlg"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["hlg"] = transformedHlg
+	}
+
+	return transformed, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9WidthPixels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9HeightPixels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9FrameRate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9FrameRateConversionStrategy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9BitrateBps(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9PixelFormat(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9RateControlMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9CrfLevel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9GopFrameCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9GopDuration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9Profile(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9Sdr(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandTranscoderJobConfigElementaryStreamsVideoStreamVp9Hlg(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
 	}
