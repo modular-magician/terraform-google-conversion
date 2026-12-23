@@ -28,7 +28,7 @@ func TestAccVmwareengineNetwork(t *testing.T) {
 			Name: "TestAccVmwareengineNetwork_vmwareEngineNetworkStandardExample",
 		},
 		{
-			Name: "TestAccVmwareengineNetwork_vmwareEngineNetworkUpdate",
+			Name: "TestAccVmwareengineNetwork_vmwareEngineNetworkLegacyUpdateExample",
 		},
 	}
 
