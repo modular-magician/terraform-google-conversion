@@ -25,7 +25,7 @@ func TestAccCloudIdsEndpoint(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccCloudIdsEndpoint_basic",
+			Name: "TestAccCloudIdsEndpoint_cloudidsEndpointUpdateExample",
 		},
 	}
 
