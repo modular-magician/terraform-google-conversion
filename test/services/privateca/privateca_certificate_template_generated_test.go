@@ -31,13 +31,13 @@ func TestAccPrivatecaCertificateTemplate(t *testing.T) {
 			Name: "TestAccPrivatecaCertificateTemplate_privatecaTemplateZeroMaxIssuerPathLengthNullCaExample",
 		},
 		{
-			Name: "TestAccPrivatecaCertificateTemplate_BasicCertificateTemplate",
+			Name: "TestAccPrivatecaCertificateTemplate_privatecaTemplateBasicUpdateExample",
 		},
 		{
-			Name: "TestAccPrivatecaCertificateTemplate_BasicCertificateTemplateLongForm",
+			Name: "TestAccPrivatecaCertificateTemplate_privatecaTemplateLongFormUpdateExample",
 		},
 		{
-			Name: "TestAccPrivatecaCertificateTemplate_updateCaOption",
+			Name: "TestAccPrivatecaCertificateTemplate_privatecaTemplateCaOptionUpdateExample",
 		},
 	}
 
@@ -63,6 +63,8 @@ func TestAccPrivatecaCertificateTemplate(t *testing.T) {
 					"location",
 					"name",
 					"null_ca",
+					"predefined_values.key_usage.extended_key_usage",
+					"project",
 					"provider",
 					"timeouts",
 					"zero_max_issuer_path_length",

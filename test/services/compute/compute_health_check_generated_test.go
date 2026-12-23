@@ -25,14 +25,6 @@ func TestAccComputeHealthCheck(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccComputeHealthCheck_grpcWithTls_create",
-			Skip: "grpcTlsHealthCheck is not in CAI asset, but is required in this test.",
-		},
-		{
-			Name: "TestAccComputeHealthCheck_grpcWithTls_update",
-			Skip: "grpcTlsHealthCheck is not in CAI asset, but is required in this test.",
-		},
-		{
 			Name: "TestAccComputeHealthCheck_healthCheckTcpExample",
 		},
 		{
@@ -86,25 +78,30 @@ func TestAccComputeHealthCheck(t *testing.T) {
 			Name: "TestAccComputeHealthCheck_computeHealthCheckTcpSourceRegionsExample",
 		},
 		{
-			Name: "TestAccComputeHealthCheck_tcp_update",
+			Name: "TestAccComputeHealthCheck_healthCheckTypeTransitionExample",
 		},
 		{
-			Name: "TestAccComputeHealthCheck_ssl_port_spec",
+			Name: "TestAccComputeHealthCheck_healthCheckGrpcWithTlsCreateExample",
+			Skip: "grpcTlsHealthCheck is not in CAI asset, but is required in this test.",
+		},
+		{
+			Name: "TestAccComputeHealthCheck_healthCheckGrpcWithTlsUpdateExample",
+			Skip: "grpcTlsHealthCheck is not in CAI asset, but is required in this test.",
+		},
+		{
+			Name: "TestAccComputeHealthCheck_healthCheckHttpsServingPortExample",
+		},
+		{
+			Name: "TestAccComputeHealthCheck_healthCheckSrcRegionsUpdateExample",
+		},
+		{
+			Name: "TestAccComputeHealthCheck_healthCheckSslPortSpecExample",
+		},
+		{
+			Name: "TestAccComputeHealthCheck_healthCheckTcpUpdateExample",
 		},
 		{
 			Name: "TestAccComputeHealthCheck_http_port_spec",
-		},
-		{
-			Name: "TestAccComputeHealthCheck_https_serving_port",
-		},
-		{
-			Name: "TestAccComputeHealthCheck_typeTransition",
-		},
-		{
-			Name: "TestAccComputeHealthCheck_logConfigDisabled",
-		},
-		{
-			Name: "TestAccComputeHealthCheck_srcRegions_update",
 		},
 	}
 

@@ -219,6 +219,8 @@ func flattenCloudbuildv2ConnectionGithubEnterpriseConfig(v interface{}, d *schem
 	transformed := make(map[string]interface{})
 	transformed["host_uri"] =
 		flattenCloudbuildv2ConnectionGithubEnterpriseConfigHostUri(original["hostUri"], d, config)
+	transformed["api_key"] =
+		flattenCloudbuildv2ConnectionGithubEnterpriseConfigApiKey(original["apiKey"], d, config)
 	transformed["app_id"] =
 		flattenCloudbuildv2ConnectionGithubEnterpriseConfigAppId(original["appId"], d, config)
 	transformed["app_slug"] =
@@ -246,6 +248,16 @@ func flattenCloudbuildv2ConnectionGithubEnterpriseConfigHostUri(v interface{}, d
 	transformed := v.(string)
 	if transformed == "" {
 		return "unknown"
+	}
+	return v
+}
+
+func flattenCloudbuildv2ConnectionGithubEnterpriseConfigApiKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
 	}
 	return v
 }
