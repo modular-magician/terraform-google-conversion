@@ -28,25 +28,25 @@ func TestAccNetappVolume(t *testing.T) {
 			Name: "TestAccNetappVolume_netappVolumeBasicExample",
 		},
 		{
+			Name: "TestAccNetappVolume_netappVolumeBlockUpdateExample",
+		},
+		{
+			Name: "TestAccNetappVolume_netappVolumeLargeCapacityScaleTypeExample",
+		},
+		{
+			Name: "TestAccNetappVolume_netappVolumeNfsv4UpdateExample",
+		},
+		{
+			Name: "TestAccNetappVolume_netappVolumeAutoTieredUpdateExample",
+		},
+		{
+			Name: "TestAccNetappVolume_netappVolumeFlexAutoTierUpdateExample",
+		},
+		{
 			Name: "TestAccNetappVolume_NetappVolumeBasicExample_update",
 		},
 		{
-			Name: "TestAccNetappVolume_autoTieredNetappVolume_update",
-		},
-		{
-			Name: "TestAccNetappVolume_flexAutoTierNetappVolume_update",
-		},
-		{
-			Name: "TestAccNetappBlockVolume_NetappVolumeBasicExample_update",
-		},
-		{
 			Name: "TestAccNetappVolume_volumeExportPolicyWithSquashMode",
-		},
-		{
-			Name: "TestAccNetappVolume_NetappVolumeNfsv4Example_update",
-		},
-		{
-			Name: "TestAccNetappVolume_LargeCapacityScaleTypeConfig",
 		},
 		{
 			Name: "TestAccNetappVolume_cacheConfig_update",

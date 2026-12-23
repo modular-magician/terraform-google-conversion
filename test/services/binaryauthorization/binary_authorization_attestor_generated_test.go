@@ -28,16 +28,16 @@ func TestAccBinaryAuthorizationAttestor(t *testing.T) {
 			Name: "TestAccBinaryAuthorizationAttestor_binaryAuthorizationAttestorBasicExample",
 		},
 		{
-			Name: "TestAccBinaryAuthorizationAttestor_basic",
+			Name: "TestAccBinaryAuthorizationAttestor_binaryAuthorizationAttestorMinimalExample",
 		},
 		{
-			Name: "TestAccBinaryAuthorizationAttestor_full",
+			Name: "TestAccBinaryAuthorizationAttestor_binaryAuthorizationAttestorFullExample",
 		},
 		{
-			Name: "TestAccBinaryAuthorizationAttestor_kms",
+			Name: "TestAccBinaryAuthorizationAttestor_binaryAuthorizationAttestorBootstrappedKmsExample",
 		},
 		{
-			Name: "TestAccBinaryAuthorizationAttestor_update",
+			Name: "TestAccBinaryAuthorizationAttestor_binaryAuthorizationAttestorUpdateExample",
 		},
 	}
 

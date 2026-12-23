@@ -28,13 +28,13 @@ func TestAccNetappBackup(t *testing.T) {
 			Name: "TestAccNetappBackup_netappBackupExample",
 		},
 		{
-			Name: "TestAccNetappBackup_NetappBackupFull_update",
+			Name: "TestAccNetappBackup_netappBackupFullUpdateExample",
 		},
 		{
-			Name: "TestAccNetappBackup_NetappFlexBackup",
+			Name: "TestAccNetappBackup_netappBackupFlexExample",
 		},
 		{
-			Name: "TestAccNetappBackup_NetappIntegratedBackup",
+			Name: "TestAccNetappBackup_netappBackupIntegratedExample",
 		},
 		{
 			Name: "TestAccNetappBackup_NetappImmutableBackup",
