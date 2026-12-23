@@ -28,10 +28,10 @@ func TestAccNetappVolumeReplication(t *testing.T) {
 			Name: "TestAccNetappVolumeReplication_netappVolumeReplicationCreateExample",
 		},
 		{
-			Name: "TestAccNetappVolumeReplication_NetappVolumeReplicationCreateExample_update",
+			Name: "TestAccNetappVolumeReplication_netappVolumeReplicationUpdateExample",
 		},
 		{
-			Name: "TestAccNetappVolumeReplication_flexHotTierBypass",
+			Name: "TestAccNetappVolumeReplication_netappVolumeReplicationFlexHotTierBypassExample",
 		},
 	}
 

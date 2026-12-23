@@ -25,11 +25,10 @@ func TestAccComputeBackendService(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccComputeBackendService_backendServiceCustomMetrics_update",
-			Skip: "Test framework problem with single vs multiple block parsing of custom_metrics",
+			Name: "TestAccComputeBackendService_backendServiceBasicExample",
 		},
 		{
-			Name: "TestAccComputeBackendService_backendServiceBasicExample",
+			Name: "TestAccComputeBackendService_backendServiceMetadatasExample",
 		},
 		{
 			Name: "TestAccComputeBackendService_backendServiceExternalIapExample",
@@ -71,6 +70,43 @@ func TestAccComputeBackendService(t *testing.T) {
 			Name: "TestAccComputeBackendService_backendServiceDynamicForwardingExample",
 		},
 		{
+			Name: "TestAccComputeBackendService_backendServiceConnectionTrackingPolicyExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceCustomMetricsUpdateExample",
+			Skip: "Test framework problem with single vs multiple block parsing of custom_metrics",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceMaxDurationExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceUpdateIapEnabledExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceAffinityCookieTtlSecExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServicePreferenceExternalManagedExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServicePreferenceInternalManagedExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServicePreferenceInternalSelfManagedExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceCdnEnabledExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceClientTlsPolicyExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceConnectionDrainingExample",
+		},
+		{
+			Name: "TestAccComputeBackendService_backendServiceHttpsHealthCheckExample",
+		},
+		{
 			Name: "TestAccComputeBackendService_basic",
 		},
 		{
@@ -83,28 +119,10 @@ func TestAccComputeBackendService(t *testing.T) {
 			Name: "TestAccComputeBackendService_withBackendAndIAP",
 		},
 		{
-			Name: "TestAccComputeBackendService_withBackendAndPreferenceInternalManaged",
-		},
-		{
-			Name: "TestAccComputeBackendService_withBackendAndPreferenceInternalSelfManaged",
-		},
-		{
-			Name: "TestAccComputeBackendService_withBackendAndPreferenceExternalManaged",
-		},
-		{
-			Name: "TestAccComputeBackendService_updateIAPEnabled",
-		},
-		{
 			Name: "TestAccComputeBackendService_updatePreservesOptionalParameters",
 		},
 		{
-			Name: "TestAccComputeBackendService_withConnectionDraining",
-		},
-		{
 			Name: "TestAccComputeBackendService_withConnectionDrainingAndUpdate",
-		},
-		{
-			Name: "TestAccComputeBackendService_withHttpsHealthCheck",
 		},
 		{
 			Name: "TestAccComputeBackendService_withCdnPolicy",
@@ -113,13 +131,7 @@ func TestAccComputeBackendService(t *testing.T) {
 			Name: "TestAccComputeBackendService_withSecurityPolicy",
 		},
 		{
-			Name: "TestAccComputeBackendService_withCDNEnabled",
-		},
-		{
 			Name: "TestAccComputeBackendService_withSessionAffinity",
-		},
-		{
-			Name: "TestAccComputeBackendService_withAffinityCookieTtlSec",
 		},
 		{
 			Name: "TestAccComputeBackendService_withMaxConnections",
@@ -174,18 +186,6 @@ func TestAccComputeBackendService(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeBackendService_withPrivateOriginAuth",
-		},
-		{
-			Name: "TestAccComputeBackendService_withClientTlsPolicy",
-		},
-		{
-			Name: "TestAccComputeBackendService_regionNegBackend",
-		},
-		{
-			Name: "TestAccComputeBackendService_backendServiceMaxDuration",
-		},
-		{
-			Name: "TestAccComputeBackendService_withNetworkPassThroughLbTrafficPolicy",
 		},
 		{
 			Name: "TestAccComputeBackendService_resourceManagerTags",
