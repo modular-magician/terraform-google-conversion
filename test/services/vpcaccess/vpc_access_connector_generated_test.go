@@ -35,7 +35,7 @@ func TestAccVPCAccessConnector(t *testing.T) {
 			Name: "TestAccVPCAccessConnector_vpcAccessConnectorSharedVpcExample",
 		},
 		{
-			Name: "TestAccVPCAccessConnector_vpcAccessConnectorThroughput",
+			Name: "TestAccVPCAccessConnector_vpcAccessConnectorThroughputExample",
 		},
 		{
 			Name: "TestAccVPCAccessConnector_vpcAccessConnectorUpdateAllMutableFieldsCauseUpdateInPlace",

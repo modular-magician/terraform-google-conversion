@@ -25,10 +25,6 @@ func TestAccComputeRegionHealthCheck(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccComputeRegionHealthCheck_typeTransition",
-			Skip: "Test data has mismatched steps",
-		},
-		{
 			Name: "TestAccComputeRegionHealthCheck_grpcWithTls_create",
 			Skip: "grpcTlsHealthCheck is not in CAI asset, but is required in this test.",
 		},
@@ -81,16 +77,20 @@ func TestAccComputeRegionHealthCheck(t *testing.T) {
 			Skip: "grpcTlsHealthCheck is not in CAI asset, but is required in this test.",
 		},
 		{
+			Name: "TestAccComputeRegionHealthCheck_regionHealthCheckHttpsServingPortExample",
+		},
+		{
+			Name: "TestAccComputeRegionHealthCheck_regionHealthCheckSslPortSpecExample",
+		},
+		{
+			Name: "TestAccComputeRegionHealthCheck_regionHealthCheckTypeTransitionExample",
+			Skip: "Test data has mismatched steps",
+		},
+		{
 			Name: "TestAccComputeRegionHealthCheck_tcp_update",
 		},
 		{
-			Name: "TestAccComputeRegionHealthCheck_ssl_port_spec",
-		},
-		{
 			Name: "TestAccComputeRegionHealthCheck_http_port_spec",
-		},
-		{
-			Name: "TestAccComputeRegionHealthCheck_https_serving_port",
 		},
 		{
 			Name: "TestAccComputeRegionHealthCheck_logConfigDisabled",

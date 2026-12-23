@@ -31,7 +31,7 @@ func TestAccClouddeployAutomation(t *testing.T) {
 			Name: "TestAccClouddeployAutomation_clouddeployAutomationFullExample",
 		},
 		{
-			Name: "TestAccClouddeployAutomation_update",
+			Name: "TestAccClouddeployAutomation_clouddeployAutomationUpdateExample",
 		},
 	}
 
