@@ -34,6 +34,9 @@ func TestAccComputeResourcePolicy(t *testing.T) {
 			Name: "TestAccComputeResourcePolicy_resourcePolicyFullExample",
 		},
 		{
+			Name: "TestAccComputeResourcePolicy_resourcePolicyWeeklyScheduleExample",
+		},
+		{
 			Name: "TestAccComputeResourcePolicy_resourcePolicyPlacementPolicyExample",
 		},
 		{
