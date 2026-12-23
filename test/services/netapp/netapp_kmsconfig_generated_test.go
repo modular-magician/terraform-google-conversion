@@ -28,7 +28,7 @@ func TestAccNetappkmsconfig(t *testing.T) {
 			Name: "TestAccNetappkmsconfig_kmsConfigCreateExample",
 		},
 		{
-			Name: "TestAccNetappkmsconfig_kmsConfigCreateExample_Update",
+			Name: "TestAccNetappkmsconfig_kmsConfigUpdateExample",
 		},
 	}
 
