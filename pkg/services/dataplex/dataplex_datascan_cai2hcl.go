@@ -1303,6 +1303,8 @@ func flattenDataplexDatascanDataDocumentationSpec(v interface{}, d *schema.Resou
 		flattenDataplexDatascanDataDocumentationSpecSqlDialect(original["sqlDialect"], d, config)
 	transformed["generation_scopes"] =
 		flattenDataplexDatascanDataDocumentationSpecGenerationScopes(original["generationScopes"], d, config)
+	transformed["custom_instructions"] =
+		flattenDataplexDatascanDataDocumentationSpecCustomInstructions(original["customInstructions"], d, config)
 	return []interface{}{transformed}
 }
 
@@ -1315,6 +1317,16 @@ func flattenDataplexDatascanDataDocumentationSpecSqlDialect(v interface{}, d *sc
 }
 
 func flattenDataplexDatascanDataDocumentationSpecGenerationScopes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDataplexDatascanDataDocumentationSpecCustomInstructions(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
 	return v
 }
 
