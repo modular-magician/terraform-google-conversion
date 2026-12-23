@@ -40,6 +40,8 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
+const ComputeStoragePoolApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -215,6 +217,21 @@ Used internally during updates.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{},
 				},
+			},
+			"self_link_with_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Server-defined URL for this resource's resource id.`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of storage pool creation.
+
+* 'CREATING': Storage pool is provisioning.
+* 'FAILED': Storage pool creation failed.
+* 'READY': Storage pool is ready for use.
+* 'DELETING': Storage pool is deleting.`,
 			},
 			"status": {
 				Type:        schema.TypeList,

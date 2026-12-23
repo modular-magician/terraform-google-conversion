@@ -50,6 +50,8 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+const ComputeRegionResizeRequestApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -130,6 +132,12 @@ func GetComputeRegionResizeRequestApiObject(d tpgresource.TerraformResourceData,
 	} else if v, ok := d.GetOkExists("resize_by"); !tpgresource.IsEmptyValue(reflect.ValueOf(resizeByProp)) && (ok || !reflect.DeepEqual(v, resizeByProp)) {
 		obj["resizeBy"] = resizeByProp
 	}
+	instancesProp, err := expandComputeRegionResizeRequestInstances(d.Get("instances"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("instances"); !tpgresource.IsEmptyValue(reflect.ValueOf(instancesProp)) && (ok || !reflect.DeepEqual(v, instancesProp)) {
+		obj["instances"] = instancesProp
+	}
 	requestedRunDurationProp, err := expandComputeRegionResizeRequestRequestedRunDuration(d.Get("requested_run_duration"), d, config)
 	if err != nil {
 		return nil, err
@@ -155,6 +163,36 @@ func expandComputeRegionResizeRequestDescription(v interface{}, d tpgresource.Te
 }
 
 func expandComputeRegionResizeRequestResizeBy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeRegionResizeRequestInstances(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	v = v.(*schema.Set).List()
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedName, err := expandComputeRegionResizeRequestInstancesName(original["name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["name"] = transformedName
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandComputeRegionResizeRequestInstancesName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

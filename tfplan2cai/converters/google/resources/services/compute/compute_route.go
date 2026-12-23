@@ -65,6 +65,8 @@ func CompareIpAddressOrSelfLinkOrResourceName(_, old, new string, _ *schema.Reso
 	return tpgresource.CompareSelfLinkOrResourceName("", old, new, nil)
 }
 
+const ComputeRouteApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -253,13 +255,14 @@ func expandComputeRouteNextHopInstance(v interface{}, d tpgresource.TerraformRes
 		return nil, err
 	}
 
-	url := fmt.Sprintf("%sprojects/%s/zones/%s/instances/%s", transport_tpg.BaseUrl(Product, config), val.Project, val.Zone, val.Name)
+	url := fmt.Sprintf("%sprojects/%s/zones/%s/instances/%s", transport_tpg.VersionedUrl(Product, config), val.Project, val.Zone, val.Name)
 	res, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    config,
-		Method:    "GET",
-		Project:   val.Project,
-		RawURL:    url,
-		UserAgent: userAgent,
+		Config:     config,
+		Method:     "GET",
+		Project:    val.Project,
+		RawURL:     url,
+		UserAgent:  userAgent,
+		ApiVersion: ComputeRouteApiVersion,
 	})
 	if err != nil {
 		return nil, err

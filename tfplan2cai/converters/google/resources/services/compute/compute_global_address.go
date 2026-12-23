@@ -50,6 +50,8 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+const ComputeGlobalAddressApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -172,6 +174,12 @@ func GetComputeGlobalAddressApiObject(d tpgresource.TerraformResourceData, confi
 	} else if v, ok := d.GetOkExists("ip_collection"); !tpgresource.IsEmptyValue(reflect.ValueOf(ipCollectionProp)) && (ok || !reflect.DeepEqual(v, ipCollectionProp)) {
 		obj["ipCollection"] = ipCollectionProp
 	}
+	networkTierProp, err := expandComputeGlobalAddressNetworkTier(d.Get("network_tier"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("network_tier"); !tpgresource.IsEmptyValue(reflect.ValueOf(networkTierProp)) && (ok || !reflect.DeepEqual(v, networkTierProp)) {
+		obj["networkTier"] = networkTierProp
+	}
 	effectiveLabelsProp, err := expandComputeGlobalAddressEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -235,6 +243,10 @@ func expandComputeGlobalAddressIpCollection(v interface{}, d tpgresource.Terrafo
 		return "//networkconnectivity.googleapis.com/" + s, nil
 	}
 	return s, nil
+}
+
+func expandComputeGlobalAddressNetworkTier(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandComputeGlobalAddressEffectiveLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {

@@ -200,9 +200,16 @@ func resourceGoogleComputeBackendServiceBackendHash(v interface{}) int {
 		buf.WriteString(fmt.Sprintf("%v-", v.(bool)))
 	}
 
+	// Omit empty preference so existing backends without preference keep the same hash.
+	if v, ok := m["preference"]; ok && v != nil && v.(string) != "" {
+		buf.WriteString(fmt.Sprintf("%v-", v))
+	}
+
 	log.Printf("[DEBUG] computed hash value of %v from %v", tpgresource.Hashcode(buf.String()), buf.String())
 	return tpgresource.Hashcode(buf.String())
 }
+
+const ComputeBackendServiceApiVersion = "2026-11-01"
 
 var (
 	_ = bytes.Clone
@@ -530,6 +537,50 @@ connections, but still work to finish started).`,
 				Default: 300,
 			},
 
+			"connection_tracking_policy": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `Connection Tracking configuration for this BackendService.
+This is available only for Global External Passthrough Network Load Balancers.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"connection_persistence_on_unhealthy_backends": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"DEFAULT_FOR_PROTOCOL", "NEVER_PERSIST", "ALWAYS_PERSIST", ""}),
+							Description: `Specifies connection persistence when backends are unhealthy.
+
+If set to 'DEFAULT_FOR_PROTOCOL', the existing connections persist on
+unhealthy backends only for connection-oriented protocols (TCP and SCTP)
+and only if the Tracking Mode is PER_CONNECTION (default tracking mode)
+or the Session Affinity is configured for 5-tuple. They do not persist
+for UDP.
+
+If set to 'NEVER_PERSIST', after a backend becomes unhealthy, the existing
+connections on the unhealthy backend are never persisted on the unhealthy
+backend. They are always diverted to newly selected healthy backends
+(unless all backends are unhealthy).
+
+If set to 'ALWAYS_PERSIST', existing connections always persist on
+unhealthy backends regardless of protocol and session affinity. It is
+generally not recommended to use this mode overriding the default. Default value: "DEFAULT_FOR_PROTOCOL" Possible values: ["DEFAULT_FOR_PROTOCOL", "NEVER_PERSIST", "ALWAYS_PERSIST"]`,
+							Default: "DEFAULT_FOR_PROTOCOL",
+						},
+						"tracking_mode": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"PER_CONNECTION", ""}),
+							Description: `Specifies the key used for connection tracking. For Global External Passthrough
+Network Load Balancers, only 'PER_CONNECTION' is supported.
+
+'PER_CONNECTION': The Connection Tracking is performed as per the
+Connection Key (default Hash Method) for the specific protocol. Default value: "PER_CONNECTION" Possible values: ["PER_CONNECTION"]`,
+							Default: "PER_CONNECTION",
+						},
+					},
+				},
+			},
 			"consistent_hash": {
 				Type:     schema.TypeList,
 				Optional: true,
@@ -1068,6 +1119,13 @@ Must be from 0 to 999,999,999 inclusive.`,
 						},
 					},
 				},
+			},
+			"metadatas": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				Description: `Deployment metadata associated with the resource.
+Only applicable when 'load_balancing_scheme' is set to 'INTERNAL_SELF_MANAGED'.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"outlier_detection": {
 				Type:     schema.TypeList,

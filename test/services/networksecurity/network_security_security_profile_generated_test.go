@@ -47,16 +47,16 @@ func TestAccNetworkSecuritySecurityProfile(t *testing.T) {
 			Name: "TestAccNetworkSecuritySecurityProfile_networkSecuritySecurityProfileWildfireMinimalExample",
 		},
 		{
-			Name: "TestAccNetworkSecuritySecurityProfiles_update",
+			Name: "TestAccNetworkSecuritySecurityProfile_networkSecuritySecurityProfileUpdateExample",
 		},
 		{
-			Name: "TestAccNetworkSecuritySecurityProfiles_antivirusOverrides",
+			Name: "TestAccNetworkSecuritySecurityProfile_networkSecuritySecurityProfileAntivirusOverridesExample",
 		},
 		{
-			Name: "TestAccNetworkSecuritySecurityProfile_networkSecuritySecurityProfileMirroringBrokerUpdate",
+			Name: "TestAccNetworkSecuritySecurityProfile_networkSecuritySecurityProfileMirroringBrokerUpdateExample",
 		},
 		{
-			Name: "TestAccNetworkSecuritySecurityProfile_networkSecuritySecurityProfileUrlFilteringUpdate",
+			Name: "TestAccNetworkSecuritySecurityProfile_networkSecuritySecurityProfileUrlFilteringUpdateExample",
 		},
 	}
 

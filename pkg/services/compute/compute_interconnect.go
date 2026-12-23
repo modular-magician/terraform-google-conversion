@@ -44,6 +44,8 @@ func InterconnectTypeDiffSuppress(k, old, new string, d *schema.ResourceData) bo
 	return old == "IT_PRIVATE" && new == "DEDICATED"
 }
 
+const ComputeInterconnectApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -472,6 +474,11 @@ This can be used only for ping tests.`,
 				Type:        schema.TypeBool,
 				Computed:    true,
 				Description: `Reserved for future use.`,
+			},
+			"self_link_with_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Server-defined URL for this resource with the resource id.`,
 			},
 			"state": {
 				Type:     schema.TypeString,

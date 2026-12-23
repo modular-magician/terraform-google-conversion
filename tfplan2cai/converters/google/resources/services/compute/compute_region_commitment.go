@@ -56,6 +56,8 @@ func computeRegionCommitmentExistingReservationsDiffSuppress(k, old, new string,
 	return d.Id() != "" && old == ""
 }
 
+const ComputeRegionCommitmentApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

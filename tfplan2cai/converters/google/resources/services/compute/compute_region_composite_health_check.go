@@ -50,6 +50,8 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+const ComputeRegionCompositeHealthCheckApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

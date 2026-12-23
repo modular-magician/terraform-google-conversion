@@ -67,6 +67,8 @@ func regionSslPolicyCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, 
 	return nil
 }
 
+const ComputeRegionSslPolicyApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

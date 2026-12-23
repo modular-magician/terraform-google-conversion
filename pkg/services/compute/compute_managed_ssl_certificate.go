@@ -48,6 +48,8 @@ func AbsoluteDomainSuppress(k, old, new string, _ *schema.ResourceData) bool {
 	return false
 }
 
+const ComputeManagedSslCertificateApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

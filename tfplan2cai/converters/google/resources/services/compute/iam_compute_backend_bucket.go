@@ -35,6 +35,8 @@ var (
 	_ = schema.Noop
 )
 
+const ComputeBackendBucketApiVersion = "2026-11-01"
+
 // NewComputeBackendBucketIamMemberResource returns the google_compute_backend_bucket_iam_member
 // managed resource. It is shared by the managed resource registration and the
 // list resource, so both stay in sync.
@@ -158,12 +160,13 @@ func (u *ComputeBackendBucketIamUpdater) GetResourceIamPolicy() (*cloudresourcem
 	}
 
 	policy, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    u.Config,
-		Method:    "GET",
-		Project:   project,
-		RawURL:    url,
-		UserAgent: userAgent,
-		Body:      obj,
+		Config:     u.Config,
+		Method:     "GET",
+		Project:    project,
+		RawURL:     url,
+		UserAgent:  userAgent,
+		Body:       obj,
+		ApiVersion: ComputeBackendBucketApiVersion,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("Error retrieving IAM policy for %s: %w", u.DescribeResource(), err)
@@ -202,13 +205,14 @@ func (u *ComputeBackendBucketIamUpdater) SetResourceIamPolicy(policy *cloudresou
 	}
 
 	_, err = transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    u.Config,
-		Method:    "POST",
-		Project:   project,
-		RawURL:    url,
-		UserAgent: userAgent,
-		Body:      obj,
-		Timeout:   u.d.Timeout(schema.TimeoutCreate),
+		Config:     u.Config,
+		Method:     "POST",
+		Project:    project,
+		RawURL:     url,
+		UserAgent:  userAgent,
+		Body:       obj,
+		Timeout:    u.d.Timeout(schema.TimeoutCreate),
+		ApiVersion: ComputeBackendBucketApiVersion,
 	})
 	if err != nil {
 		return fmt.Errorf("Error setting IAM policy for %s: %w", u.DescribeResource(), err)
@@ -218,7 +222,7 @@ func (u *ComputeBackendBucketIamUpdater) SetResourceIamPolicy(policy *cloudresou
 }
 
 func (u *ComputeBackendBucketIamUpdater) qualifyBackendBucketUrl(methodIdentifier string) (string, error) {
-	urlTemplate := fmt.Sprintf(transport_tpg.BaseUrl(Product, u.Config)+"%s/%s", fmt.Sprintf("projects/%s/global/backendBuckets/%s", u.project, u.name), methodIdentifier)
+	urlTemplate := fmt.Sprintf(transport_tpg.VersionedUrl(Product, u.Config)+"%s/%s", fmt.Sprintf("projects/%s/global/backendBuckets/%s", u.project, u.name), methodIdentifier)
 	url, err := tpgresource.ReplaceVars(u.d, u.Config, urlTemplate)
 	if err != nil {
 		return "", err

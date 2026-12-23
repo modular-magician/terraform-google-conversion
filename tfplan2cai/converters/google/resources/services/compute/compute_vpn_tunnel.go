@@ -141,13 +141,14 @@ var invalidPeerAddrs = []struct {
 func getVpnTunnelLink(config *transport_tpg.Config, project, region, tunnel, userAgent string) (string, error) {
 	if !strings.Contains(tunnel, "/") {
 		// Tunnel value provided is just the name, lookup the tunnel SelfLink
-		url := fmt.Sprintf("%sprojects/%s/regions/%s/vpnTunnels/%s", transport_tpg.BaseUrl(Product, config), project, region, tunnel)
+		url := fmt.Sprintf("%sprojects/%s/regions/%s/vpnTunnels/%s", transport_tpg.VersionedUrl(Product, config), project, region, tunnel)
 		tunnelData, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-			Config:    config,
-			Method:    "GET",
-			Project:   project,
-			RawURL:    url,
-			UserAgent: userAgent,
+			Config:     config,
+			Method:     "GET",
+			Project:    project,
+			RawURL:     url,
+			UserAgent:  userAgent,
+			ApiVersion: ComputeVpnTunnelApiVersion,
 		})
 		if err != nil {
 			return "", fmt.Errorf("Error reading tunnel: %s", err)
@@ -161,6 +162,8 @@ func getVpnTunnelLink(config *transport_tpg.Config, project, region, tunnel, use
 
 	return tunnel, nil
 }
+
+const ComputeVpnTunnelApiVersion = "2026-11-01"
 
 var (
 	_ = bytes.Clone
@@ -418,7 +421,7 @@ func expandComputeVpnTunnelRouter(v interface{}, d tpgresource.TerraformResource
 		return nil, fmt.Errorf("Invalid value for router: %s", err)
 	}
 
-	url, err := tpgresource.ReplaceVars(d, config, transport_tpg.BaseUrl(Product, config)+f.RelativeLink())
+	url, err := tpgresource.ReplaceVars(d, config, transport_tpg.VersionedUrl(Product, config)+f.RelativeLink())
 	if err != nil {
 		return nil, err
 	}
