@@ -37,6 +37,12 @@ func TestAccDatabaseMigrationServiceConnectionProfile(t *testing.T) {
 			Name: "TestAccDatabaseMigrationServiceConnectionProfile_databaseMigrationServiceConnectionProfilePostgresRequiredSslExample",
 		},
 		{
+			Name: "TestAccDatabaseMigrationServiceConnectionProfile_databaseMigrationServiceConnectionProfilePostgresSslFlagsExample",
+		},
+		{
+			Name: "TestAccDatabaseMigrationServiceConnectionProfile_databaseMigrationServiceConnectionProfileMysqlSslFlagsExample",
+		},
+		{
 			Name: "TestAccDatabaseMigrationServiceConnectionProfile_databaseMigrationServiceConnectionProfileExistingMysqlExample",
 		},
 		{
@@ -46,10 +52,10 @@ func TestAccDatabaseMigrationServiceConnectionProfile(t *testing.T) {
 			Name: "TestAccDatabaseMigrationServiceConnectionProfile_databaseMigrationServiceConnectionProfileExistingAlloydbExample",
 		},
 		{
-			Name: "TestAccDatabaseMigrationServiceConnectionProfile_update",
+			Name: "TestAccDatabaseMigrationServiceConnectionProfile_databaseMigrationServiceConnectionProfileAlloydbSharedNetworkExample",
 		},
 		{
-			Name: "TestAccDatabaseMigrationServiceConnectionProfile_databaseMigrationServiceConnectionProfileAlloydb",
+			Name: "TestAccDatabaseMigrationServiceConnectionProfile_update",
 		},
 	}
 
