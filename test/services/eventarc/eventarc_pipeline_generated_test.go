@@ -28,6 +28,9 @@ func TestAccEventarcPipeline(t *testing.T) {
 			Name: "TestAccEventarcPipeline_eventarcPipelineWithTopicDestinationExample",
 		},
 		{
+			Name: "TestAccEventarcPipeline_eventarcPipelineUpdateExample",
+		},
+		{
 			Name: "TestAccEventarcPipeline_eventarcPipelineWithHttpDestinationExample",
 		},
 		{
@@ -43,7 +46,7 @@ func TestAccEventarcPipeline(t *testing.T) {
 			Name: "TestAccEventarcPipeline_eventarcPipelineWithCmekAndAvroFormatExample",
 		},
 		{
-			Name: "TestAccEventarcPipeline_update",
+			Name: "TestAccEventarcMessageBus/Pipeline_withMessageBusDestinationExample",
 		},
 	}
 
