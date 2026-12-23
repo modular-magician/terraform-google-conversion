@@ -25,7 +25,7 @@ func TestAccCloudQuotasQuotaPreference(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccCloudQuotasQuotaPreference_cloudquotasQuotaPreferenceBasicExample_update",
+			Name: "TestAccCloudQuotasQuotaPreference_cloudquotasQuotaPreferenceUpdateExample",
 		},
 	}
 
@@ -53,6 +53,7 @@ func TestAccCloudQuotasQuotaPreference(t *testing.T) {
 					"lifecycle",
 					"parent",
 					"provider",
+					"quota_config.annotations",
 					"timeouts",
 				},
 				"google_cloud_quotas_quota_preference",

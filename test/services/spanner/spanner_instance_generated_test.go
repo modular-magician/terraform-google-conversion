@@ -42,6 +42,15 @@ func TestAccSpannerInstance(t *testing.T) {
 			Name: "TestAccSpannerInstance_spannerInstanceMultiRegionalExample",
 		},
 		{
+			Name: "TestAccSpannerInstance_spannerInstanceFreeInstanceExample",
+		},
+		{
+			Name: "TestAccSpannerInstance_spannerInstanceTagsExample",
+		},
+		{
+			Name: "TestAccSpannerInstance_spannerInstanceWithAutoscalingExample",
+		},
+		{
 			Name: "TestAccSpannerInstance_basic",
 		},
 		{
@@ -78,9 +87,6 @@ func TestAccSpannerInstance(t *testing.T) {
 			Name: "TestAccSpannerInstance_basicWithAsymmetricAutoscalingConfigsUpdate",
 		},
 		{
-			Name: "TestAccSpannerInstance_spannerInstanceWithAutoscaling",
-		},
-		{
 			Name: "TestAccSpannerInstance_autoscalingWithTotalCPUUtilizationPercent",
 		},
 		{
@@ -112,6 +118,7 @@ func TestAccSpannerInstance(t *testing.T) {
 					"lifecycle",
 					"processing_units",
 					"provider",
+					"tags",
 					"timeouts",
 				},
 				"google_spanner_instance",
