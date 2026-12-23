@@ -34,13 +34,13 @@ func TestAccGkeonpremBareMetalCluster(t *testing.T) {
 			Name: "TestAccGkeonpremBareMetalCluster_gkeonpremBareMetalClusterBgplbExample",
 		},
 		{
-			Name: "TestAccGkeonpremBareMetalCluster_bareMetalClusterUpdateBasic",
+			Name: "TestAccGkeonpremBareMetalCluster_gkeonpremBareMetalClusterUpdateBasicExample",
 		},
 		{
-			Name: "TestAccGkeonpremBareMetalCluster_bareMetalClusterUpdateManualLb",
+			Name: "TestAccGkeonpremBareMetalCluster_gkeonpremBareMetalClusterUpdateManualLbExample",
 		},
 		{
-			Name: "TestAccGkeonpremBareMetalCluster_bareMetalClusterUpdateBgpLb",
+			Name: "TestAccGkeonpremBareMetalCluster_gkeonpremBareMetalClusterUpdateBgpLbExample",
 		},
 	}
 

@@ -48,6 +48,15 @@ func TestAccComputeRegionDisk(t *testing.T) {
 			Name: "TestAccComputeRegionDisk_regionDiskSourceMachineImageExample",
 		},
 		{
+			Name: "TestAccComputeRegionDisk_regionDiskResourcePoliciesExample",
+		},
+		{
+			Name: "TestAccComputeRegionDisk_regionDiskSourceInstantSnapshotExample",
+		},
+		{
+			Name: "TestAccComputeRegionDisk_regionDiskSourceSnapshotKmsServiceAccountExample",
+		},
+		{
 			Name: "TestAccComputeRegionDisk_basic",
 		},
 		{
@@ -81,9 +90,6 @@ func TestAccComputeRegionDisk(t *testing.T) {
 			Name: "TestAccComputeRegionDisk_createSnapshotBeforeDestroy",
 		},
 		{
-			Name: "TestAccComputeRegionDisk_VSSWindowsDefault",
-		},
-		{
 			Name: "TestAccComputeRegionDisk_VSSWindows",
 		},
 		{
@@ -101,6 +107,9 @@ func TestAccComputeRegionDisk(t *testing.T) {
 		{
 			Name: "TestAccComputeRegionDisk_fromSnapshotKMS",
 		},
+		{
+			Name: "TestAccComputeRegionDisk_encryptionKMSUpdateWithServiceAccount",
+		},
 	}
 
 	for _, tt := range tests {
@@ -116,6 +125,7 @@ func TestAccComputeRegionDisk(t *testing.T) {
 			test.BidirectionalConversion(
 				t,
 				[]string{
+					"architecture",
 					"count",
 					"create_snapshot_before_destroy",
 					"create_snapshot_before_destroy_prefix",
@@ -126,10 +136,14 @@ func TestAccComputeRegionDisk(t *testing.T) {
 					"dynamic",
 					"for_each",
 					"lifecycle",
+					"params",
+					"params.resource_manager_tags",
 					"provider",
 					"source_image_encryption_key",
 					"source_image_encryption_key.raw_key",
 					"source_image_encryption_key.rsa_encrypted_key",
+					"source_machine_image",
+					"source_machine_image_disk_device_name",
 					"source_machine_image_encryption_key",
 					"source_snapshot_encryption_key",
 					"timeouts",
