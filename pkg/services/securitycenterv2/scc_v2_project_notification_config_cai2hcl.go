@@ -133,7 +133,7 @@ func (c *SecurityCenterV2ProjectNotificationConfigCai2hclConverter) convertResou
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"name": struct{}{}, "service_account": struct{}{}}
+	outputFields := map[string]struct{}{"crypto_key_name": struct{}{}, "name": struct{}{}, "service_account": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//securitycenter.googleapis.com/projects/{{project}}/locations/{{location}}/notificationConfigs/{{config_id}}", outputFields, hclData)
 
 	hclData["description"] = flattenSecurityCenterV2ProjectNotificationConfigDescription(res["description"], d, config)
