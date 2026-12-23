@@ -31,7 +31,7 @@ func TestAccNetworkServicesAuthzExtension(t *testing.T) {
 			Name: "TestAccNetworkServicesAuthzExtension_networkServicesAuthzExtensionIapExample",
 		},
 		{
-			Name: "TestAccNetworkServicesAuthzExtension_update",
+			Name: "TestAccNetworkServicesAuthzExtension_networkServicesAuthzExtensionUpdateExample",
 		},
 	}
 
@@ -56,6 +56,7 @@ func TestAccNetworkServicesAuthzExtension(t *testing.T) {
 					"lifecycle",
 					"location",
 					"provider",
+					"service",
 					"timeouts",
 				},
 				"google_network_services_authz_extension",
