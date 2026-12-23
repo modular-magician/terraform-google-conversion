@@ -28,22 +28,22 @@ func TestAccLustreInstance(t *testing.T) {
 			Name: "TestAccLustreInstance_lustreInstanceBasicExample",
 		},
 		{
+			Name: "TestAccLustreInstance_lustreInstanceUpdateExample",
+		},
+		{
+			Name: "TestAccLustreInstance_lustreInstanceAccessRulesOptionsExample",
+		},
+		{
+			Name: "TestAccLustreInstance_lustreInstanceKmsKeyExample",
+		},
+		{
+			Name: "TestAccLustreInstance_lustreInstancePlacementPolicyExample",
+		},
+		{
+			Name: "TestAccLustreInstance_lustreInstanceDynamicTierExample",
+		},
+		{
 			Name: "TestAccLustreInstance_withMaintenancePolicy",
-		},
-		{
-			Name: "TestAccLustreInstance_update",
-		},
-		{
-			Name: "TestAccLustreInstance_withAccessRulesOptions",
-		},
-		{
-			Name: "TestAccLustreInstance_withKmsKey",
-		},
-		{
-			Name: "TestAccLustreInstance_withPlacementPolicy",
-		},
-		{
-			Name: "TestAccLustreInstance_dynamicTier",
 		},
 	}
 
@@ -65,12 +65,14 @@ func TestAccLustreInstance(t *testing.T) {
 					"depends_on",
 					"dynamic",
 					"for_each",
+					"gke_support_enabled",
 					"instance_id",
 					"lifecycle",
 					"location",
 					"provider",
 					"target_version",
 					"timeouts",
+					"update_time",
 				},
 				"google_lustre_instance",
 			)
