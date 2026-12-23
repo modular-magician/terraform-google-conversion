@@ -31,7 +31,7 @@ func TestAccApphubService(t *testing.T) {
 			Name: "TestAccApphubService_apphubServiceFullExample",
 		},
 		{
-			Name: "TestAccApphubService_serviceUpdate",
+			Name: "TestAccApphubService_apphubServiceUpdateExample",
 		},
 	}
 
