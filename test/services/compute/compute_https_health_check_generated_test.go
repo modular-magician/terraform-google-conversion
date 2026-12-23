@@ -28,7 +28,7 @@ func TestAccComputeHttpsHealthCheck(t *testing.T) {
 			Name: "TestAccComputeHttpsHealthCheck_httpsHealthCheckBasicExample",
 		},
 		{
-			Name: "TestAccComputeHttpsHealthCheck_update",
+			Name: "TestAccComputeHttpsHealthCheck_httpsHealthCheckUpdateExample",
 		},
 	}
 
