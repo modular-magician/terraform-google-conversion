@@ -76,16 +76,28 @@ func TestAccComputeRegionBackendService(t *testing.T) {
 			Name: "TestAccComputeRegionBackendService_regionBackendServiceIdentityExample",
 		},
 		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceBackendPreferenceExample",
+		},
+		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceTrafficDirectorExample",
+		},
+		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceMetadatasExample",
+		},
+		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceIlbUnspecifiedProtocolExample",
+		},
+		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceUpdateIapEnabledExample",
+		},
+		{
+			Name: "TestAccComputeRegionBackendService_regionBackendServiceInternalManagedMultipleBackendsExample",
+		},
+		{
 			Name: "TestAccComputeRegionBackendService_basic",
 		},
 		{
-			Name: "TestAccComputeRegionBackendService_ilbBasic_withUnspecifiedProtocol",
-		},
-		{
 			Name: "TestAccComputeRegionBackendService_withBackendInternal",
-		},
-		{
-			Name: "TestAccComputeRegionBackendService_withBackendInternalManaged",
 		},
 		{
 			Name: "TestAccComputeRegionBackendService_withBackendMultiNic",
@@ -101,9 +113,6 @@ func TestAccComputeRegionBackendService(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeRegionBackendService_withBackendAndIAP",
-		},
-		{
-			Name: "TestAccComputeRegionBackendService_updateIAPEnabled",
 		},
 		{
 			Name: "TestAccComputeRegionBackendService_UDPFailOverPolicyUpdate",
