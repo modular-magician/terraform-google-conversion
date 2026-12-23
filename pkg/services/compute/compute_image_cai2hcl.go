@@ -133,9 +133,10 @@ func (c *ComputeImageCai2hclConverter) convertResourceData(asset caiasset.Asset,
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"archive_size_bytes": struct{}{}, "creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "label_fingerprint": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"archive_size_bytes": struct{}{}, "creation_timestamp": struct{}{}, "deprecated": struct{}{}, "effective_labels": struct{}{}, "enable_confidential_compute": struct{}{}, "label_fingerprint": struct{}{}, "satisfies_pzi": struct{}{}, "satisfies_pzs": struct{}{}, "source_disk_id": struct{}{}, "source_image_id": struct{}{}, "source_snapshot_id": struct{}{}, "status": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/global/images/{{name}}", outputFields, hclData)
 
+	hclData["architecture"] = flattenComputeImageArchitecture(res["architecture"], d, config)
 	hclData["description"] = flattenComputeImageDescription(res["description"], d, config)
 	hclData["storage_locations"] = flattenComputeImageStorageLocations(res["storageLocations"], d, config)
 	hclData["disk_size_gb"] = flattenComputeImageDiskSizeGb(res["diskSizeGb"], d, config)
@@ -145,6 +146,7 @@ func (c *ComputeImageCai2hclConverter) convertResourceData(asset caiasset.Asset,
 	hclData["labels"] = flattenComputeImageLabels(res["labels"], d, config)
 	hclData["params"] = flattenComputeImageParams(res["params"], d, config)
 	hclData["licenses"] = flattenComputeImageLicenses(res["licenses"], d, config)
+	hclData["license_codes"] = flattenComputeImageLicenseCodes(res["licenseCodes"], d, config)
 	hclData["name"] = flattenComputeImageName(res["name"], d, config)
 	hclData["raw_disk"] = flattenComputeImageRawDisk(res["rawDisk"], d, config)
 	hclData["source_disk"] = flattenComputeImageSourceDisk(res["sourceDisk"], d, config)
@@ -152,6 +154,7 @@ func (c *ComputeImageCai2hclConverter) convertResourceData(asset caiasset.Asset,
 	hclData["source_image"] = flattenComputeImageSourceImage(res["sourceImage"], d, config)
 	hclData["source_image_encryption_key"] = flattenComputeImageSourceImageEncryptionKey(res["sourceImageEncryptionKey"], d, config)
 	hclData["source_snapshot"] = flattenComputeImageSourceSnapshot(res["sourceSnapshot"], d, config)
+	hclData["source_type"] = flattenComputeImageSourceType(res["sourceType"], d, config)
 	hclData["shielded_instance_initial_state"] = flattenComputeImageShieldedInstanceInitialState(res["shieldedInstanceInitialState"], d, config)
 	hclData["source_snapshot_encryption_key"] = flattenComputeImageSourceSnapshotEncryptionKey(res["sourceSnapshotEncryptionKey"], d, config)
 
@@ -163,6 +166,10 @@ func (c *ComputeImageCai2hclConverter) convertResourceData(asset caiasset.Asset,
 		Labels: []string{c.name, hclBlockName},
 		Value:  ctyVal,
 	}, nil
+}
+
+func flattenComputeImageArchitecture(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeImageDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -314,6 +321,10 @@ func flattenComputeImageLicenses(v interface{}, d *schema.ResourceData, config *
 		return v
 	}
 	return tpgresource.ConvertAndMapStringArr(v.([]interface{}), tpgresource.ConvertSelfLinkToV1)
+}
+
+func flattenComputeImageLicenseCodes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeImageName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -517,6 +528,10 @@ func flattenComputeImageSourceSnapshot(v interface{}, d *schema.ResourceData, co
 		return v
 	}
 	return relative
+}
+
+func flattenComputeImageSourceType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeImageShieldedInstanceInitialState(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {

@@ -37,6 +37,9 @@ func TestAccCloudfunctions2function(t *testing.T) {
 			Name: "TestAccCloudfunctions2function_cloudfunctions2BasicAuditlogsExample",
 		},
 		{
+			Name: "TestAccCloudfunctions2function_cloudfunctions2BasicAuditlogsUpdateExample",
+		},
+		{
 			Name: "TestAccCloudfunctions2function_cloudfunctions2BasicBuilderExample",
 		},
 		{
@@ -52,22 +55,19 @@ func TestAccCloudfunctions2function(t *testing.T) {
 			Name: "TestAccCloudfunctions2function_cloudfunctions2DirectvpcExample",
 		},
 		{
+			Name: "TestAccCloudfunctions2function_cloudfunctions2AbiuUpdateExample",
+		},
+		{
+			Name: "TestAccCloudfunctions2function_cloudfunctions2DirectvpcUpdateExample",
+		},
+		{
 			Name: "TestAccCloudFunctions2Function_update",
-		},
-		{
-			Name: "TestAccCloudFunctions2Function_fullUpdate",
-		},
-		{
-			Name: "TestAccCloudFunctions2Function_updateAbiuFull",
 		},
 		{
 			Name: "TestAccCloudFunctions2Function_generation",
 		},
 		{
 			Name: "TestAccCloudFunctions2Function_binAuthPolicy",
-		},
-		{
-			Name: "TestAccCloudfunctions2function_cloudfunctions2DirectvpcExample_update",
 		},
 	}
 
@@ -85,6 +85,7 @@ func TestAccCloudfunctions2function(t *testing.T) {
 				t,
 				[]string{
 					"build_config.source.storage_source.bucket",
+					"build_config.source.storage_source.generation",
 					"build_config.source.storage_source.object",
 					"count",
 					"deletion_protection",
