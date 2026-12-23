@@ -247,6 +247,13 @@ func expandCloudbuildv2ConnectionGithubEnterpriseConfig(v interface{}, d tpgreso
 		transformed["hostUri"] = transformedHostUri
 	}
 
+	transformedApiKey, err := expandCloudbuildv2ConnectionGithubEnterpriseConfigApiKey(original["api_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedApiKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["apiKey"] = transformedApiKey
+	}
+
 	transformedAppId, err := expandCloudbuildv2ConnectionGithubEnterpriseConfigAppId(original["app_id"], d, config)
 	if err != nil {
 		return nil, err
@@ -300,6 +307,10 @@ func expandCloudbuildv2ConnectionGithubEnterpriseConfig(v interface{}, d tpgreso
 }
 
 func expandCloudbuildv2ConnectionGithubEnterpriseConfigHostUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudbuildv2ConnectionGithubEnterpriseConfigApiKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
