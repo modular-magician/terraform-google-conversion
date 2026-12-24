@@ -133,11 +133,12 @@ func (c *ComputeRegionSecurityPolicyCai2hclConverter) convertResourceData(asset 
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"fingerprint": struct{}{}, "policy_id": struct{}{}, "self_link": struct{}{}, "self_link_with_policy_id": struct{}{}}
+	outputFields := map[string]struct{}{"effective_labels": struct{}{}, "fingerprint": struct{}{}, "label_fingerprint": struct{}{}, "policy_id": struct{}{}, "self_link": struct{}{}, "self_link_with_policy_id": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/regions/{{region}}/securityPolicies/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenComputeRegionSecurityPolicyName(res["name"], d, config)
 	hclData["description"] = flattenComputeRegionSecurityPolicyDescription(res["description"], d, config)
+	hclData["labels"] = flattenComputeRegionSecurityPolicyLabels(res["labels"], d, config)
 	hclData["type"] = flattenComputeRegionSecurityPolicyType(res["type"], d, config)
 	hclData["ddos_protection_config"] = flattenComputeRegionSecurityPolicyDdosProtectionConfig(res["ddosProtectionConfig"], d, config)
 	hclData["advanced_options_config"] = flattenComputeRegionSecurityPolicyAdvancedOptionsConfig(res["advancedOptionsConfig"], d, config)
@@ -174,6 +175,10 @@ func flattenComputeRegionSecurityPolicyDescription(v interface{}, d *schema.Reso
 		return nil
 	}
 	return v
+}
+
+func flattenComputeRegionSecurityPolicyLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return tgcresource.RemoveTerraformAttributionLabel(v)
 }
 
 func flattenComputeRegionSecurityPolicyType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -409,6 +414,8 @@ func flattenComputeRegionSecurityPolicyRulesMatch(v interface{}, d *schema.Resou
 		flattenComputeRegionSecurityPolicyRulesMatchExpr(original["expr"], d, config)
 	transformed["config"] =
 		flattenComputeRegionSecurityPolicyRulesMatchConfig(original["config"], d, config)
+	transformed["expr_options"] =
+		flattenComputeRegionSecurityPolicyRulesMatchExprOptions(original["exprOptions"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -459,6 +466,44 @@ func flattenComputeRegionSecurityPolicyRulesMatchConfig(v interface{}, d *schema
 }
 
 func flattenComputeRegionSecurityPolicyRulesMatchConfigSrcIpRanges(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeRegionSecurityPolicyRulesMatchExprOptions(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["recaptcha_options"] =
+		flattenComputeRegionSecurityPolicyRulesMatchExprOptionsRecaptchaOptions(original["recaptchaOptions"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeRegionSecurityPolicyRulesMatchExprOptionsRecaptchaOptions(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["action_token_site_keys"] =
+		flattenComputeRegionSecurityPolicyRulesMatchExprOptionsRecaptchaOptionsActionTokenSiteKeys(original["actionTokenSiteKeys"], d, config)
+	transformed["session_token_site_keys"] =
+		flattenComputeRegionSecurityPolicyRulesMatchExprOptionsRecaptchaOptionsSessionTokenSiteKeys(original["sessionTokenSiteKeys"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeRegionSecurityPolicyRulesMatchExprOptionsRecaptchaOptionsActionTokenSiteKeys(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeRegionSecurityPolicyRulesMatchExprOptionsRecaptchaOptionsSessionTokenSiteKeys(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
