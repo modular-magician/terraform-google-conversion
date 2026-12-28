@@ -28,7 +28,7 @@ func TestAccComputePacketMirroring(t *testing.T) {
 			Name: "TestAccComputePacketMirroring_computePacketMirroringFullExample",
 		},
 		{
-			Name: "TestAccComputePacketMirroring_update",
+			Name: "TestAccComputePacketMirroring_computePacketMirroringUpdateExample",
 		},
 	}
 
