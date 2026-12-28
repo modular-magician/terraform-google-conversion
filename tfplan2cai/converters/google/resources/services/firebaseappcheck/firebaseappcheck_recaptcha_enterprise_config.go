@@ -124,6 +124,12 @@ func GetFirebaseAppCheckRecaptchaEnterpriseConfigApiObject(d tpgresource.Terrafo
 	} else if v, ok := d.GetOkExists("site_key"); !tpgresource.IsEmptyValue(reflect.ValueOf(siteKeyProp)) && (ok || !reflect.DeepEqual(v, siteKeyProp)) {
 		obj["siteKey"] = siteKeyProp
 	}
+	riskAnalysisProp, err := expandFirebaseAppCheckRecaptchaEnterpriseConfigRiskAnalysis(d.Get("risk_analysis"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("risk_analysis"); !tpgresource.IsEmptyValue(reflect.ValueOf(riskAnalysisProp)) && (ok || !reflect.DeepEqual(v, riskAnalysisProp)) {
+		obj["riskAnalysis"] = riskAnalysisProp
+	}
 
 	return obj, nil
 }
@@ -133,5 +139,31 @@ func expandFirebaseAppCheckRecaptchaEnterpriseConfigTokenTtl(v interface{}, d tp
 }
 
 func expandFirebaseAppCheckRecaptchaEnterpriseConfigSiteKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandFirebaseAppCheckRecaptchaEnterpriseConfigRiskAnalysis(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedMinValidScore, err := expandFirebaseAppCheckRecaptchaEnterpriseConfigRiskAnalysisMinValidScore(original["min_valid_score"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["minValidScore"] = transformedMinValidScore
+	}
+
+	return transformed, nil
+}
+
+func expandFirebaseAppCheckRecaptchaEnterpriseConfigRiskAnalysisMinValidScore(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
