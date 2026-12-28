@@ -213,6 +213,13 @@ func expandConfigDeploymentTerraformBlueprint(v interface{}, d tpgresource.Terra
 		transformed["inputValues"] = transformedInputValues
 	}
 
+	transformedExternalValues, err := expandConfigDeploymentTerraformBlueprintExternalValues(original["external_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedExternalValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["externalValues"] = transformedExternalValues
+	}
+
 	return transformed, nil
 }
 
@@ -312,6 +319,68 @@ func expandConfigDeploymentTerraformBlueprintInputValuesInputValue(v interface{}
 	}
 
 	return out, nil
+}
+
+func expandConfigDeploymentTerraformBlueprintExternalValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
+	if v == nil {
+		return map[string]interface{}{}, nil
+	}
+	m := make(map[string]interface{})
+	for _, raw := range v.(*schema.Set).List() {
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedDeploymentSource, err := expandConfigDeploymentTerraformBlueprintExternalValuesDeploymentSource(original["deployment_source"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDeploymentSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["deploymentSource"] = transformedDeploymentSource
+		}
+
+		transformedVariableName, err := tpgresource.ExpandString(original["variable_name"], d, config)
+		if err != nil {
+			return nil, err
+		}
+		m[transformedVariableName] = transformed
+	}
+	return m, nil
+}
+
+func expandConfigDeploymentTerraformBlueprintExternalValuesDeploymentSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDeployment, err := expandConfigDeploymentTerraformBlueprintExternalValuesDeploymentSourceDeployment(original["deployment"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDeployment); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["deployment"] = transformedDeployment
+	}
+
+	transformedOutputName, err := expandConfigDeploymentTerraformBlueprintExternalValuesDeploymentSourceOutputName(original["output_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOutputName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["outputName"] = transformedOutputName
+	}
+
+	return transformed, nil
+}
+
+func expandConfigDeploymentTerraformBlueprintExternalValuesDeploymentSourceDeployment(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandConfigDeploymentTerraformBlueprintExternalValuesDeploymentSourceOutputName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandConfigDeploymentTfVersionConstraint(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
