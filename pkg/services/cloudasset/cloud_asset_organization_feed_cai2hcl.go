@@ -144,6 +144,7 @@ func (c *CloudAssetOrganizationFeedCai2hclConverter) convertResourceData(asset c
 	hclData["asset_names"] = flattenCloudAssetOrganizationFeedAssetNames(res["assetNames"], d, config)
 	hclData["asset_types"] = flattenCloudAssetOrganizationFeedAssetTypes(res["assetTypes"], d, config)
 	hclData["content_type"] = flattenCloudAssetOrganizationFeedContentType(res["contentType"], d, config)
+	hclData["relationship_types"] = flattenCloudAssetOrganizationFeedRelationshipTypes(res["relationshipTypes"], d, config)
 	hclData["feed_output_config"] = flattenCloudAssetOrganizationFeedFeedOutputConfig(res["feedOutputConfig"], d, config)
 	hclData["condition"] = flattenCloudAssetOrganizationFeedCondition(res["condition"], d, config)
 
@@ -166,6 +167,10 @@ func flattenCloudAssetOrganizationFeedAssetTypes(v interface{}, d *schema.Resour
 }
 
 func flattenCloudAssetOrganizationFeedContentType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenCloudAssetOrganizationFeedRelationshipTypes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
