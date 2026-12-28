@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *CloudAssetOrganizationFeedCai2hclConverter) convertResourceData(asset c
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -144,6 +143,7 @@ func (c *CloudAssetOrganizationFeedCai2hclConverter) convertResourceData(asset c
 	hclData["asset_names"] = flattenCloudAssetOrganizationFeedAssetNames(res["assetNames"], d, config)
 	hclData["asset_types"] = flattenCloudAssetOrganizationFeedAssetTypes(res["assetTypes"], d, config)
 	hclData["content_type"] = flattenCloudAssetOrganizationFeedContentType(res["contentType"], d, config)
+	hclData["relationship_types"] = flattenCloudAssetOrganizationFeedRelationshipTypes(res["relationshipTypes"], d, config)
 	hclData["feed_output_config"] = flattenCloudAssetOrganizationFeedFeedOutputConfig(res["feedOutputConfig"], d, config)
 	hclData["condition"] = flattenCloudAssetOrganizationFeedCondition(res["condition"], d, config)
 
@@ -166,6 +166,10 @@ func flattenCloudAssetOrganizationFeedAssetTypes(v interface{}, d *schema.Resour
 }
 
 func flattenCloudAssetOrganizationFeedContentType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenCloudAssetOrganizationFeedRelationshipTypes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
