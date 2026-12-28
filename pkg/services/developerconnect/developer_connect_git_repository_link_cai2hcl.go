@@ -133,7 +133,7 @@ func (c *DeveloperConnectGitRepositoryLinkCai2hclConverter) convertResourceData(
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "delete_time": struct{}{}, "effective_annotations": struct{}{}, "effective_labels": struct{}{}, "name": struct{}{}, "reconciling": struct{}{}, "terraform_labels": struct{}{}, "uid": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "delete_time": struct{}{}, "effective_annotations": struct{}{}, "effective_labels": struct{}{}, "git_proxy_uri": struct{}{}, "name": struct{}{}, "reconciling": struct{}{}, "terraform_labels": struct{}{}, "uid": struct{}{}, "update_time": struct{}{}, "webhook_id": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//developerconnect.googleapis.com/projects/{{project}}/locations/{{location}}/connections/{{parent_connection}}/gitRepositoryLinks/{{git_repository_link_id}}", outputFields, hclData)
 
 	hclData["clone_uri"] = flattenDeveloperConnectGitRepositoryLinkCloneUri(res["cloneUri"], d, config)

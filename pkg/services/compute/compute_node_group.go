@@ -224,6 +224,12 @@ than or equal to max-nodes. The default value is 0.`,
 				Computed:    true,
 				Description: `The total number of nodes in the node group.`,
 			},
+			"status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of the node group. Possible values include 'CREATING', 'DELETING', 'INVALID', and 'READY'.
+For more information, see the [API documentation](https://cloud.google.com/compute/docs/reference/rest/v1/nodeGroups).`,
+			},
 			"project": {
 				Type:     schema.TypeString,
 				Optional: true,
