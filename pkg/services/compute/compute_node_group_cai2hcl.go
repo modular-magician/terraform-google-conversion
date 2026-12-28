@@ -133,7 +133,7 @@ func (c *ComputeNodeGroupCai2hclConverter) convertResourceData(asset caiasset.As
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "size": struct{}{}}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "size": struct{}{}, "status": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/zones/{{zone}}/nodeGroups/{{name}}", outputFields, hclData)
 
 	hclData["description"] = flattenComputeNodeGroupDescription(res["description"], d, config)

@@ -136,6 +136,12 @@ func GetDNSResponsePolicyApiObject(d tpgresource.TerraformResourceData, config *
 	} else if v, ok := d.GetOkExists("gke_clusters"); !tpgresource.IsEmptyValue(reflect.ValueOf(gkeClustersProp)) && (ok || !reflect.DeepEqual(v, gkeClustersProp)) {
 		obj["gkeClusters"] = gkeClustersProp
 	}
+	effectiveLabelsProp, err := expandDNSResponsePolicyEffectiveLabels(d.Get("effective_labels"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("effective_labels"); !tpgresource.IsEmptyValue(reflect.ValueOf(effectiveLabelsProp)) && (ok || !reflect.DeepEqual(v, effectiveLabelsProp)) {
+		obj["labels"] = effectiveLabelsProp
+	}
 
 	return obj, nil
 }
@@ -168,6 +174,13 @@ func expandDNSResponsePolicyNetworks(v interface{}, d tpgresource.TerraformResou
 			transformed["networkUrl"] = transformedNetworkUrl
 		}
 
+		transformedKind, err := expandDNSResponsePolicyNetworksKind(original["kind"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["kind"] = transformedKind
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -184,6 +197,10 @@ func expandDNSResponsePolicyNetworksNetworkUrl(v interface{}, d tpgresource.Terr
 		return "", err
 	}
 	return tpgresource.ConvertSelfLinkToV1(url), nil
+}
+
+func expandDNSResponsePolicyNetworksKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandDNSResponsePolicyGkeClusters(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -206,6 +223,13 @@ func expandDNSResponsePolicyGkeClusters(v interface{}, d tpgresource.TerraformRe
 			transformed["gkeClusterName"] = transformedGkeClusterName
 		}
 
+		transformedKind, err := expandDNSResponsePolicyGkeClustersKind(original["kind"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["kind"] = transformedKind
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -213,4 +237,19 @@ func expandDNSResponsePolicyGkeClusters(v interface{}, d tpgresource.TerraformRe
 
 func expandDNSResponsePolicyGkeClustersGkeClusterName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandDNSResponsePolicyGkeClustersKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDNSResponsePolicyEffectiveLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
