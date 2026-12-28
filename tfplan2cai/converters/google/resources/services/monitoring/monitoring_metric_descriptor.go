@@ -272,6 +272,13 @@ func expandMonitoringMetricDescriptorMetadata(v interface{}, d tpgresource.Terra
 		transformed["ingestDelay"] = transformedIngestDelay
 	}
 
+	transformedTimeSeriesResourceHierarchyLevel, err := expandMonitoringMetricDescriptorMetadataTimeSeriesResourceHierarchyLevel(original["time_series_resource_hierarchy_level"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTimeSeriesResourceHierarchyLevel); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["timeSeriesResourceHierarchyLevel"] = transformedTimeSeriesResourceHierarchyLevel
+	}
+
 	return transformed, nil
 }
 
@@ -280,6 +287,10 @@ func expandMonitoringMetricDescriptorMetadataSamplePeriod(v interface{}, d tpgre
 }
 
 func expandMonitoringMetricDescriptorMetadataIngestDelay(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandMonitoringMetricDescriptorMetadataTimeSeriesResourceHierarchyLevel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
