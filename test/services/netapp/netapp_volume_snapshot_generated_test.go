@@ -28,7 +28,7 @@ func TestAccNetappVolumeSnapshot(t *testing.T) {
 			Name: "TestAccNetappVolumeSnapshot_volumeSnapshotCreateExample",
 		},
 		{
-			Name: "TestAccNetappVolumeSnapshot_volumeSnapshotCreateExample_update",
+			Name: "TestAccNetappVolumeSnapshot_volumeSnapshotUpdateExample",
 		},
 	}
 

@@ -25,16 +25,16 @@ func TestAccEventarcGoogleChannelConfig(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccEventarcGoogleChannelConfig/basic",
+			Name: "TestAccEventarcGoogleChannelConfig/GoogleChannelConfig_basicExample",
 		},
 		{
-			Name: "TestAccEventarcGoogleChannelConfig/cryptoKeyUpdate",
+			Name: "TestAccEventarcGoogleChannelConfig/GoogleChannelConfig_longFormExample",
 		},
 		{
-			Name: "TestAccEventarcGoogleChannelConfig/longForm",
+			Name: "TestAccEventarcGoogleChannelConfig/GoogleChannelConfig_cryptoKeyUpdateExample",
 		},
 		{
-			Name: "TestAccEventarcGoogleChannelConfig",
+			Name: "TestAccEventarcGoogleChannelConfig/GoogleChannelConfig_labelsUpdateExample",
 		},
 	}
 
@@ -58,6 +58,7 @@ func TestAccEventarcGoogleChannelConfig(t *testing.T) {
 					"for_each",
 					"lifecycle",
 					"location",
+					"project",
 					"provider",
 					"timeouts",
 				},
