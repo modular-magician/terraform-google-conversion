@@ -154,6 +154,24 @@ func GetDataformRepositoryApiObject(d tpgresource.TerraformResourceData, config 
 	} else if v, ok := d.GetOkExists("kms_key_name"); !tpgresource.IsEmptyValue(reflect.ValueOf(kmsKeyNameProp)) && (ok || !reflect.DeepEqual(v, kmsKeyNameProp)) {
 		obj["kmsKeyName"] = kmsKeyNameProp
 	}
+	containingFolderProp, err := expandDataformRepositoryContainingFolder(d.Get("containing_folder"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("containing_folder"); !tpgresource.IsEmptyValue(reflect.ValueOf(containingFolderProp)) && (ok || !reflect.DeepEqual(v, containingFolderProp)) {
+		obj["containingFolder"] = containingFolderProp
+	}
+	endUserAuthConfigProp, err := expandDataformRepositoryEndUserAuthConfig(d.Get("end_user_auth_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("end_user_auth_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(endUserAuthConfigProp)) && (ok || !reflect.DeepEqual(v, endUserAuthConfigProp)) {
+		obj["endUserAuthConfig"] = endUserAuthConfigProp
+	}
+	setAuthenticatedUserAdminProp, err := expandDataformRepositorySetAuthenticatedUserAdmin(d.Get("set_authenticated_user_admin"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("set_authenticated_user_admin"); !tpgresource.IsEmptyValue(reflect.ValueOf(setAuthenticatedUserAdminProp)) && (ok || !reflect.DeepEqual(v, setAuthenticatedUserAdminProp)) {
+		obj["setAuthenticatedUserAdmin"] = setAuthenticatedUserAdminProp
+	}
 	effectiveLabelsProp, err := expandDataformRepositoryEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -194,6 +212,13 @@ func expandDataformRepositoryGitRemoteSettings(v interface{}, d tpgresource.Terr
 		transformed["defaultBranch"] = transformedDefaultBranch
 	}
 
+	transformedEffectiveDefaultBranch, err := expandDataformRepositoryGitRemoteSettingsEffectiveDefaultBranch(original["effective_default_branch"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEffectiveDefaultBranch); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["effectiveDefaultBranch"] = transformedEffectiveDefaultBranch
+	}
+
 	transformedAuthenticationTokenSecretVersion, err := expandDataformRepositoryGitRemoteSettingsAuthenticationTokenSecretVersion(original["authentication_token_secret_version"], d, config)
 	if err != nil {
 		return nil, err
@@ -230,6 +255,10 @@ func expandDataformRepositoryGitRemoteSettingsUrl(v interface{}, d tpgresource.T
 }
 
 func expandDataformRepositoryGitRemoteSettingsDefaultBranch(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataformRepositoryGitRemoteSettingsEffectiveDefaultBranch(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -343,6 +372,62 @@ func expandDataformRepositoryDisplayName(v interface{}, d tpgresource.TerraformR
 }
 
 func expandDataformRepositoryKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataformRepositoryContainingFolder(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataformRepositoryEndUserAuthConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedOauthConfig, err := expandDataformRepositoryEndUserAuthConfigOauthConfig(original["oauth_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedOauthConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["oauthConfig"] = transformedOauthConfig
+	}
+
+	return transformed, nil
+}
+
+func expandDataformRepositoryEndUserAuthConfigOauthConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAdditionalOauthScopes, err := expandDataformRepositoryEndUserAuthConfigOauthConfigAdditionalOauthScopes(original["additional_oauth_scopes"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAdditionalOauthScopes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["additionalOauthScopes"] = transformedAdditionalOauthScopes
+	}
+
+	return transformed, nil
+}
+
+func expandDataformRepositoryEndUserAuthConfigOauthConfigAdditionalOauthScopes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataformRepositorySetAuthenticatedUserAdmin(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

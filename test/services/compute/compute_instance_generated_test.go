@@ -365,6 +365,9 @@ func TestAccComputeInstance(t *testing.T) {
 			Name: "TestAccComputeInstance_flexStart",
 		},
 		{
+			Name: "TestAccComputeInstance_flexStartRequestValidForDuration",
+		},
+		{
 			Name: "TestAccComputeInstance_reservationBound",
 		},
 		{
@@ -434,6 +437,9 @@ func TestAccComputeInstance(t *testing.T) {
 			Name: "TestAccComputeInstance_keyRevocationActionType",
 		},
 		{
+			Name: "TestAccComputeInstance_localSsdEncryptionModeAndPrivateIpv6GoogleAccess",
+		},
+		{
 			Name: "TestAccComputeInstanceNetworkIntefaceWithSecurityPolicy",
 		},
 		{
@@ -486,6 +492,12 @@ func TestAccComputeInstance(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeInstance_bootAndAttachedDisk_interface",
+		},
+		{
+			Name: "TestAccComputeInstance_bootDiskInitializeParamsAndDiskOutputs",
+		},
+		{
+			Name: "TestAccComputeInstance_bootDiskShieldedInstanceInitialState",
 		},
 	}
 
