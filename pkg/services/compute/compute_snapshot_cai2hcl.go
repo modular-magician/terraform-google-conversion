@@ -153,6 +153,7 @@ func (c *ComputeSnapshotCai2hclConverter) convertResourceData(asset caiasset.Ass
 
 	hclData["source_disk"] = flattenComputeSnapshotSourceDisk(res["sourceDisk"], d, config)
 	hclData["source_instant_snapshot"] = flattenComputeSnapshotSourceInstantSnapshot(res["sourceInstantSnapshot"], d, config)
+	hclData["source_instant_snapshot_encryption_key"] = flattenComputeSnapshotSourceInstantSnapshotEncryptionKey(res["sourceInstantSnapshotEncryptionKey"], d, config)
 	hclData["chain_name"] = flattenComputeSnapshotChainName(res["chainName"], d, config)
 	hclData["name"] = flattenComputeSnapshotName(res["name"], d, config)
 	hclData["description"] = flattenComputeSnapshotDescription(res["description"], d, config)
@@ -195,6 +196,43 @@ func flattenComputeSnapshotSourceInstantSnapshot(v interface{}, d *schema.Resour
 		return v
 	}
 	return relative
+}
+
+func flattenComputeSnapshotSourceInstantSnapshotEncryptionKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["kms_key_name"] =
+		flattenComputeSnapshotSourceInstantSnapshotEncryptionKeyKmsKeyName(original["kmsKeyName"], d, config)
+	transformed["kms_key_service_account"] =
+		flattenComputeSnapshotSourceInstantSnapshotEncryptionKeyKmsKeyServiceAccount(original["kmsKeyServiceAccount"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeSnapshotSourceInstantSnapshotEncryptionKeyKmsKeyName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenComputeSnapshotSourceInstantSnapshotEncryptionKeyKmsKeyServiceAccount(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
 }
 
 func flattenComputeSnapshotChainName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
