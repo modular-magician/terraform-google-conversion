@@ -38,6 +38,12 @@ func TestAccFilestoreInstance(t *testing.T) {
 			Name: "TestAccFilestoreInstance_filestoreInstanceProtocolExample",
 		},
 		{
+			Name: "TestAccFilestoreInstance_filestoreInstancePscExample",
+		},
+		{
+			Name: "TestAccFilestoreInstance_filestoreInstanceTagsExample",
+		},
+		{
 			Name: "TestAccFilestoreInstance_update",
 		},
 		{
@@ -50,13 +56,7 @@ func TestAccFilestoreInstance(t *testing.T) {
 			Name: "TestAccFilestoreInstance_performanceConfig",
 		},
 		{
-			Name: "TestAccFilestoreInstance_tags",
-		},
-		{
 			Name: "TestAccFilestoreInstance_replication",
-		},
-		{
-			Name: "TestAccFilestoreInstance_psc",
 		},
 		{
 			Name: "TestAccFilestoreInstance_nfsExportOptionsNetwork_update",
@@ -95,6 +95,7 @@ func TestAccFilestoreInstance(t *testing.T) {
 					"lifecycle",
 					"location",
 					"name",
+					"networks.reserved_ip_range",
 					"provider",
 					"tags",
 					"timeouts",
