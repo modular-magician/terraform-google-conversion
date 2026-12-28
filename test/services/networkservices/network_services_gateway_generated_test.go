@@ -37,16 +37,25 @@ func TestAccNetworkServicesGateway(t *testing.T) {
 			Name: "TestAccNetworkServicesGateway_networkServicesGatewayMultipleSwpSameNetworkExample",
 		},
 		{
-			Name: "TestAccNetworkServicesGateway_update",
+			Name: "TestAccNetworkServicesGateway_networkServicesGatewayUpdateExample",
+		},
+		{
+			Name: "TestAccNetworkServicesGateway_networkServicesGatewaySwpWithoutAddressesExample",
+		},
+		{
+			Name: "TestAccNetworkServicesGateway_networkServicesGatewaySwpMultiplePortsExample",
+		},
+		{
+			Name: "TestAccNetworkServicesGateway_networkServicesGatewayMinimalSwpExample",
+		},
+		{
+			Name: "TestAccNetworkServicesGateway_networkServicesGatewaySwpAsNextHopExample",
+		},
+		{
+			Name: "TestAccNetworkServicesGateway_networkServicesGatewaySwpListenAllPortsExample",
 		},
 		{
 			Name: "TestAccNetworkServicesGateway_serverTlsPolicy",
-		},
-		{
-			Name: "TestAccNetworkServicesGateway_networkServicesGatewaySecureWebProxyWithoutAddresses",
-		},
-		{
-			Name: "TestAccNetworkServicesGateway_networkServicesGatewaySecureWebProxyMultiplePorts",
 		},
 		{
 			Name: "TestAccNetworkServicesGateway_swpUpdate",
@@ -56,15 +65,6 @@ func TestAccNetworkServicesGateway(t *testing.T) {
 		},
 		{
 			Name: "TestAccNetworkServicesGateway_multipleSwpGatewaysDifferentNetwork",
-		},
-		{
-			Name: "TestAccNetworkServicesGateway_minimalSwp",
-		},
-		{
-			Name: "TestAccNetworkServicesGateway_swpAsNextHop",
-		},
-		{
-			Name: "TestAccNetworkServicesGateway_swpListenAllPorts",
 		},
 		{
 			Name: "TestAccNetworkServicesGateway_swpAllPortsReplace",
