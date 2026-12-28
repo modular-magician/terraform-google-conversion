@@ -113,6 +113,53 @@ func ResourceIdentityPlatformDefaultSupportedIdpConfig() *schema.Resource {
 
 * 'yahoo.com'`,
 			},
+			"apple_sign_in_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Additional config for Apple-based projects. Only applicable when 'idp_id' is 'apple.com'.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"bundle_ids": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `A list of Bundle IDs usable by this project.`,
+							MinItems:    1,
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+							AtLeastOneOf: []string{"apple_sign_in_config.0.bundle_ids", "apple_sign_in_config.0.code_flow_config"},
+						},
+						"code_flow_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `Additional config for Apple for code flow.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"key_id": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Key ID for the private key.`,
+									},
+									"private_key": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Private key used for signing the client secret JWT.`,
+										Sensitive:   true,
+									},
+									"team_id": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Apple Developer Team ID.`,
+									},
+								},
+							},
+							AtLeastOneOf: []string{"apple_sign_in_config.0.bundle_ids", "apple_sign_in_config.0.code_flow_config"},
+						},
+					},
+				},
+			},
 			"enabled": {
 				Type:        schema.TypeBool,
 				Optional:    true,
