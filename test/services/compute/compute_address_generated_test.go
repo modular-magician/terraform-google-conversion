@@ -47,6 +47,9 @@ func TestAccComputeAddress(t *testing.T) {
 			Skip: "fix later",
 		},
 		{
+			Name: "TestAccComputeAddress_addressInternalIpv6Example",
+		},
+		{
 			Name: "TestAccComputeAddress_networkTier",
 		},
 		{
@@ -78,9 +81,6 @@ func TestAccComputeAddress(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeAddress_withAttributionRemoved",
-		},
-		{
-			Name: "TestAccComputeAddress_internalIpv6",
 		},
 	}
 

@@ -61,6 +61,66 @@ func sha256DiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
 	return hex.EncodeToString(sha256.New().Sum([]byte(old))) == new
 }
 
+// SslCertificatePrivateKeyDiffSuppress suppresses diffs on private_key and
+// self_managed.0.private_key when old matches new via sha256DiffSuppress or
+// when migrating in place between top-level private_key and
+// self_managed.0.private_key with the same private key value.
+func SslCertificatePrivateKeyDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
+	if sha256DiffSuppress(k, old, new, d) {
+		return true
+	}
+	if d == nil {
+		return false
+	}
+
+	var otherKey string
+	switch k {
+	case "private_key":
+		otherKey = "self_managed.0.private_key"
+	case "self_managed.0.private_key":
+		otherKey = "private_key"
+	default:
+		return false
+	}
+
+	otherOldRaw, otherNewRaw := d.GetChange(otherKey)
+	otherOld, _ := otherOldRaw.(string)
+	otherNew, _ := otherNewRaw.(string)
+
+	// Migrating away from this field while setting the counterpart field in
+	// config to the same key.
+	if old != "" && new == "" && otherNew != "" {
+		return old == otherNew || sha256DiffSuppress(k, old, otherNew, d)
+	}
+
+	// Migrating onto this field while the counterpart field in state holds
+	// the same key.
+	if old == "" && new != "" && otherOld != "" {
+		return otherOld == new || sha256DiffSuppress(k, otherOld, new, d)
+	}
+
+	return false
+}
+
+// SslCertificateSelfManagedDiffSuppress suppresses diffs on self_managed when
+// the block is omitted from configuration (for example, when legacy top-level
+// certificate/private_key fields are used instead), because the Compute API
+// always returns selfManaged alongside top-level certificate on GET.
+func SslCertificateSelfManagedDiffSuppress(_, _, _ string, d *schema.ResourceData) bool {
+	if d == nil {
+		return false
+	}
+	rawCfg := d.GetRawConfig()
+	if rawCfg.IsNull() || !rawCfg.Type().IsObjectType() {
+		return false
+	}
+	sm := rawCfg.GetAttr("self_managed")
+	if sm.IsNull() {
+		return true
+	}
+	return sm.IsKnown() && sm.LengthInt() == 0
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -147,11 +207,25 @@ func GetComputeRegionSslCertificateApiObject(d tpgresource.TerraformResourceData
 	} else if v, ok := d.GetOkExists("private_key"); !tpgresource.IsEmptyValue(reflect.ValueOf(privateKeyProp)) && (ok || !reflect.DeepEqual(v, privateKeyProp)) {
 		obj["privateKey"] = privateKeyProp
 	}
+	selfManagedProp, err := expandComputeRegionSslCertificateSelfManaged(d.Get("self_managed"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("self_managed"); !tpgresource.IsEmptyValue(reflect.ValueOf(selfManagedProp)) && (ok || !reflect.DeepEqual(v, selfManagedProp)) {
+		obj["selfManaged"] = selfManagedProp
+	}
 	regionProp, err := expandComputeRegionSslCertificateRegion(d.Get("region"), d, config)
 	if err != nil {
 		return nil, err
 	} else if v, ok := d.GetOkExists("region"); !tpgresource.IsEmptyValue(reflect.ValueOf(regionProp)) && (ok || !reflect.DeepEqual(v, regionProp)) {
 		obj["region"] = regionProp
+	}
+
+	return resourceComputeRegionSslCertificateEncoder(d, config, obj)
+}
+
+func resourceComputeRegionSslCertificateEncoder(d tpgresource.TerraformResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
+	if _, ok := obj["selfManaged"]; ok {
+		obj["type"] = "SELF_MANAGED"
 	}
 
 	return obj, nil
@@ -189,6 +263,43 @@ func expandComputeRegionSslCertificateName(v interface{}, d tpgresource.Terrafor
 }
 
 func expandComputeRegionSslCertificatePrivateKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeRegionSslCertificateSelfManaged(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedCertificate, err := expandComputeRegionSslCertificateSelfManagedCertificate(original["certificate"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCertificate); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["certificate"] = transformedCertificate
+	}
+
+	transformedPrivateKey, err := expandComputeRegionSslCertificateSelfManagedPrivateKey(original["private_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateKey"] = transformedPrivateKey
+	}
+
+	return transformed, nil
+}
+
+func expandComputeRegionSslCertificateSelfManagedCertificate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeRegionSslCertificateSelfManagedPrivateKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
