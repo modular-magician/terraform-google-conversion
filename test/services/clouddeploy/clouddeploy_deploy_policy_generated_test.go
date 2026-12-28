@@ -31,7 +31,7 @@ func TestAccClouddeployDeployPolicy(t *testing.T) {
 			Name: "TestAccClouddeployDeployPolicy_clouddeployDeployPolicyFullExample",
 		},
 		{
-			Name: "TestAccClouddeployDeployPolicy_update",
+			Name: "TestAccClouddeployDeployPolicy_clouddeployDeployPolicyUpdateExample",
 		},
 	}
 
