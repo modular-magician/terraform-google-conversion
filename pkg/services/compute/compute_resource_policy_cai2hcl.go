@@ -133,7 +133,7 @@ func (c *ComputeResourcePolicyCai2hclConverter) convertResourceData(asset caiass
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "resource_status": struct{}{}, "status": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/regions/{{region}}/resourcePolicies/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenComputeResourcePolicyName(res["name"], d, config)

@@ -34,7 +34,13 @@ func TestAccComputeImage(t *testing.T) {
 			Name: "TestAccComputeImage_imageBasicStorageLocationExample",
 		},
 		{
-			Name: "TestAccComputeImage_withLicense",
+			Name: "TestAccComputeImage_imageFullExample",
+		},
+		{
+			Name: "TestAccComputeImage_imageResourceManagerTagsExample",
+		},
+		{
+			Name: "TestAccComputeImage_imageWithLicenseExample",
 		},
 		{
 			Name: "TestAccComputeImage_update",
@@ -68,9 +74,6 @@ func TestAccComputeImage(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeImage_sourceDiskEncryptionKey",
-		},
-		{
-			Name: "TestAccComputeImage_resourceManagerTags",
 		},
 	}
 
