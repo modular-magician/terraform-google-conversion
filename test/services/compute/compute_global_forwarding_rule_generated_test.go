@@ -34,6 +34,12 @@ func TestAccComputeGlobalForwardingRule(t *testing.T) {
 			Name: "TestAccComputeGlobalForwardingRule_globalForwardingRuleHybridExample",
 		},
 		{
+			Name: "TestAccComputeGlobalForwardingRule_globalForwardingRuleExternalPassthroughAllPortsExample",
+		},
+		{
+			Name: "TestAccComputeGlobalForwardingRule_globalForwardingRuleExternalPassthroughPortsExample",
+		},
+		{
 			Name: "TestAccComputeGlobalForwardingRule_updateTarget",
 		},
 		{
@@ -56,6 +62,9 @@ func TestAccComputeGlobalForwardingRule(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeGlobalForwardingRule_ExternalPassthrough",
+		},
+		{
+			Name: "TestAccComputeGlobalForwardingRule_attachedExtensions",
 		},
 	}
 
