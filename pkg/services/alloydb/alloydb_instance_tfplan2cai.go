@@ -195,6 +195,12 @@ func GetAlloydbInstanceCaiObject(d tpgresource.TerraformResourceData, config *tr
 	} else if v, ok := d.GetOkExists("connection_pool_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(connectionPoolConfigProp)) && (ok || !reflect.DeepEqual(v, connectionPoolConfigProp)) {
 		obj["connectionPoolConfig"] = connectionPoolConfigProp
 	}
+	dataApiAccessProp, err := expandAlloydbInstanceDataApiAccess(d.Get("data_api_access"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("data_api_access"); !tpgresource.IsEmptyValue(reflect.ValueOf(dataApiAccessProp)) && (ok || !reflect.DeepEqual(v, dataApiAccessProp)) {
+		obj["dataApiAccess"] = dataApiAccessProp
+	}
 	effectiveLabelsProp, err := expandAlloydbInstanceEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -661,10 +667,21 @@ func expandAlloydbInstanceClientConnectionConfigSslConfig(v interface{}, d tpgre
 		transformed["sslMode"] = transformedSslMode
 	}
 
+	transformedCaSource, err := expandAlloydbInstanceClientConnectionConfigSslConfigCaSource(original["ca_source"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCaSource); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["caSource"] = transformedCaSource
+	}
+
 	return transformed, nil
 }
 
 func expandAlloydbInstanceClientConnectionConfigSslConfigSslMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandAlloydbInstanceClientConnectionConfigSslConfigCaSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -902,6 +919,20 @@ func expandAlloydbInstanceConnectionPoolConfig(v interface{}, d tpgresource.Terr
 		transformed["enabled"] = transformedEnabled
 	}
 
+	transformedPoolerScalingType, err := expandAlloydbInstanceConnectionPoolConfigPoolerScalingType(original["pooler_scaling_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPoolerScalingType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["poolerScalingType"] = transformedPoolerScalingType
+	}
+
+	transformedAuthproxyPoolerScalingType, err := expandAlloydbInstanceConnectionPoolConfigAuthproxyPoolerScalingType(original["authproxy_pooler_scaling_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAuthproxyPoolerScalingType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["authproxyPoolerScalingType"] = transformedAuthproxyPoolerScalingType
+	}
+
 	transformedFlags, err := expandAlloydbInstanceConnectionPoolConfigFlags(original["flags"], d, config)
 	if err != nil {
 		return nil, err
@@ -916,6 +947,14 @@ func expandAlloydbInstanceConnectionPoolConfigEnabled(v interface{}, d tpgresour
 	return v, nil
 }
 
+func expandAlloydbInstanceConnectionPoolConfigPoolerScalingType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandAlloydbInstanceConnectionPoolConfigAuthproxyPoolerScalingType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandAlloydbInstanceConnectionPoolConfigFlags(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
 	if v == nil {
 		return map[string]string{}, nil
@@ -925,6 +964,10 @@ func expandAlloydbInstanceConnectionPoolConfigFlags(v interface{}, d tpgresource
 		m[k] = val.(string)
 	}
 	return m, nil
+}
+
+func expandAlloydbInstanceDataApiAccess(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandAlloydbInstanceEffectiveLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {

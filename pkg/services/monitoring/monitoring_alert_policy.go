@@ -1214,11 +1214,29 @@ be ignored.`,
 					Schema: map[string]*schema.Schema{},
 				},
 			},
+			"mutation_record": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `A record of the most recent change to the alerting policy.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
 				Description: `The unique resource name for this policy.
 Its syntax is: projects/[PROJECT_ID]/alertPolicies/[ALERT_POLICY_ID]`,
+			},
+			"validity": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Description of how the alerting policy is invalid. This field is
+only set when the alerting policy is invalid. An invalid alerting
+policy will not generate incidents.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"project": {
 				Type:     schema.TypeString,
