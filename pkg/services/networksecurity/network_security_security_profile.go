@@ -84,11 +84,10 @@ func ResourceNetworkSecuritySecurityProfile() *schema.Resource {
 				Description: `The name of the security profile resource.`,
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"THREAT_PREVENTION", "URL_FILTERING", "CUSTOM_MIRRORING", "CUSTOM_INTERCEPT", "WILDFIRE_ANALYSIS"}),
-				Description:  `The type of security profile. Possible values: ["THREAT_PREVENTION", "URL_FILTERING", "CUSTOM_MIRRORING", "CUSTOM_INTERCEPT", "WILDFIRE_ANALYSIS"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `The type of security profile. Possible values: ["THREAT_PREVENTION", "URL_FILTERING", "CUSTOM_MIRRORING", "CUSTOM_INTERCEPT", "WILDFIRE_ANALYSIS"]`,
 			},
 			"custom_intercept_profile": {
 				Type:     schema.TypeList,
@@ -237,22 +236,19 @@ and the first filter that a domain name matches with is the one whose actions ge
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"action": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"ALLOW", "DENY", "ALERT"}),
-										Description:  `The action to take when a rule is matched. Possible values: ["ALLOW", "DENY", "ALERT"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `The action to take when a rule is matched. Possible values: ["ALLOW", "DENY", "ALERT"]`,
 									},
 									"direction": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"UPLOAD", "DOWNLOAD", "BOTH"}),
-										Description:  `Direction of traffic to match for a rule. Possible values: ["UPLOAD", "DOWNLOAD", "BOTH"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Direction of traffic to match for a rule. Possible values: ["UPLOAD", "DOWNLOAD", "BOTH"]`,
 									},
 									"file_selection_mode": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"ALL_FILE_TYPES", "CUSTOM_FILE_TYPES"}),
-										Description:  `Defines the file selection mode for a rule. Possible values: ["ALL_FILE_TYPES", "CUSTOM_FILE_TYPES"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Defines the file selection mode for a rule. Possible values: ["ALL_FILE_TYPES", "CUSTOM_FILE_TYPES"]`,
 									},
 									"custom_file_types": {
 										Type:        schema.TypeList,
@@ -326,16 +322,14 @@ and the first filter that a domain name matches with is the one whose actions ge
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"direction": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"UPLOAD", "DOWNLOAD", "BOTH"}),
-										Description:  `Direction of traffic to match for a rule. Possible values: ["UPLOAD", "DOWNLOAD", "BOTH"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Direction of traffic to match for a rule. Possible values: ["UPLOAD", "DOWNLOAD", "BOTH"]`,
 									},
 									"file_selection_mode": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"ALL_FILE_TYPES", "CUSTOM_FILE_TYPES"}),
-										Description:  `Defines the file selection mode for a rule. Possible values: ["ALL_FILE_TYPES", "CUSTOM_FILE_TYPES"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Defines the file selection mode for a rule. Possible values: ["ALL_FILE_TYPES", "CUSTOM_FILE_TYPES"]`,
 									},
 									"custom_file_types": {
 										Type:        schema.TypeList,
@@ -414,16 +408,14 @@ func networksecuritySecurityProfileThreatPreventionProfileSeverityOverridesSchem
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"}),
-				Description:  `Threat action override. Possible values: ["ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Threat action override. Possible values: ["ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"]`,
 			},
 			"severity": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"CRITICAL", "HIGH", "INFORMATIONAL", "LOW", "MEDIUM"}),
-				Description:  `Severity level to match. Possible values: ["CRITICAL", "HIGH", "INFORMATIONAL", "LOW", "MEDIUM"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Severity level to match. Possible values: ["CRITICAL", "HIGH", "INFORMATIONAL", "LOW", "MEDIUM"]`,
 			},
 		},
 	}
@@ -433,10 +425,9 @@ func networksecuritySecurityProfileThreatPreventionProfileThreatOverridesSchema(
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"}),
-				Description:  `Threat action. Possible values: ["ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Threat action. Possible values: ["ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"]`,
 			},
 			"threat_id": {
 				Type:        schema.TypeString,
@@ -451,16 +442,14 @@ func networksecuritySecurityProfileThreatPreventionProfileAntivirusOverridesSche
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"}),
-				Description:  `Threat action override. For some threat types, only a subset of actions applies. Possible values: ["ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Threat action override. For some threat types, only a subset of actions applies. Possible values: ["ALERT", "ALLOW", "DEFAULT_ACTION", "DENY"]`,
 			},
 			"protocol": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"SMTP", "SMB", "POP3", "IMAP", "HTTP2", "HTTP", "FTP"}),
-				Description:  `Required protocol to match. Possible values: ["SMTP", "SMB", "POP3", "IMAP", "HTTP2", "HTTP", "FTP"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Required protocol to match. Possible values: ["SMTP", "SMB", "POP3", "IMAP", "HTTP2", "HTTP", "FTP"]`,
 			},
 		},
 	}
@@ -470,10 +459,9 @@ func networksecuritySecurityProfileUrlFilteringProfileUrlFiltersSchema() *schema
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"filtering_action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ALLOW", "DENY"}),
-				Description:  `The action to take when the filter is applied. Possible values: ["ALLOW", "DENY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `The action to take when the filter is applied. Possible values: ["ALLOW", "DENY"]`,
 			},
 			"priority": {
 				Type:     schema.TypeInt,
@@ -499,16 +487,14 @@ func networksecuritySecurityProfileWildfireAnalysisProfileWildfireOverridesSchem
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW", "WILDFIRE_ALERT", "WILDFIRE_DENY"}),
-				Description:  `Threat action override. Possible values: ["WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW", "WILDFIRE_ALERT", "WILDFIRE_DENY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Threat action override. Possible values: ["WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW", "WILDFIRE_ALERT", "WILDFIRE_DENY"]`,
 			},
 			"protocol": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"WILDFIRE_SMTP", "WILDFIRE_SMB", "WILDFIRE_POP3", "WILDFIRE_IMAP", "WILDFIRE_HTTP2", "WILDFIRE_HTTP", "WILDFIRE_FTP"}),
-				Description:  `Required protocol to match. Possible values: ["WILDFIRE_SMTP", "WILDFIRE_SMB", "WILDFIRE_POP3", "WILDFIRE_IMAP", "WILDFIRE_HTTP2", "WILDFIRE_HTTP", "WILDFIRE_FTP"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Required protocol to match. Possible values: ["WILDFIRE_SMTP", "WILDFIRE_SMB", "WILDFIRE_POP3", "WILDFIRE_IMAP", "WILDFIRE_HTTP2", "WILDFIRE_HTTP", "WILDFIRE_FTP"]`,
 			},
 		},
 	}
@@ -518,16 +504,14 @@ func networksecuritySecurityProfileWildfireAnalysisProfileWildfireInlineMlOverri
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW", "WILDFIRE_ALERT", "WILDFIRE_DENY"}),
-				Description:  `Threat action override. Possible values: ["WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW", "WILDFIRE_ALERT", "WILDFIRE_DENY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Threat action override. Possible values: ["WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW", "WILDFIRE_ALERT", "WILDFIRE_DENY"]`,
 			},
 			"protocol": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"WILDFIRE_SMTP", "WILDFIRE_SMB", "WILDFIRE_POP3", "WILDFIRE_IMAP", "WILDFIRE_HTTP2", "WILDFIRE_HTTP", "WILDFIRE_FTP"}),
-				Description:  `Required protocol to match. Possible values: ["WILDFIRE_SMTP", "WILDFIRE_SMB", "WILDFIRE_POP3", "WILDFIRE_IMAP", "WILDFIRE_HTTP2", "WILDFIRE_HTTP", "WILDFIRE_FTP"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Required protocol to match. Possible values: ["WILDFIRE_SMTP", "WILDFIRE_SMB", "WILDFIRE_POP3", "WILDFIRE_IMAP", "WILDFIRE_HTTP2", "WILDFIRE_HTTP", "WILDFIRE_FTP"]`,
 			},
 		},
 	}
@@ -537,10 +521,9 @@ func networksecuritySecurityProfileWildfireAnalysisProfileWildfireThreatOverride
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW"}),
-				Description:  `Threat action override. Possible values: ["WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Threat action override. Possible values: ["WILDFIRE_DEFAULT_ACTION", "WILDFIRE_ALLOW"]`,
 			},
 			"threat_id": {
 				Type:        schema.TypeString,
@@ -555,10 +538,9 @@ func networksecuritySecurityProfileWildfireAnalysisProfileWildfireInlineMlSettin
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"DISABLE", "ALERT", "ENABLE"}),
-				Description:  `The action to take for a file type. Possible values: ["DISABLE", "ALERT", "ENABLE"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `The action to take for a file type. Possible values: ["DISABLE", "ALERT", "ENABLE"]`,
 			},
 			"file_type": {
 				Type:        schema.TypeString,

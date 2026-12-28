@@ -40,10 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func InterconnectTypeDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	return old == "IT_PRIVATE" && new == "DEDICATED"
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -82,21 +78,18 @@ func ResourceComputeInterconnect() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"interconnect_type": {
-				Type:             schema.TypeString,
-				Required:         true,
-				ForceNew:         true,
-				ValidateFunc:     verify.ValidateEnum([]string{"DEDICATED", "PARTNER", "IT_PRIVATE"}),
-				DiffSuppressFunc: InterconnectTypeDiffSuppress,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Type of interconnect. Note that a value IT_PRIVATE has been deprecated in favor of DEDICATED.
 Can take one of the following values:
   - PARTNER: A partner-managed interconnection shared between customers though a partner.
   - DEDICATED: A dedicated physical interconnection with the customer. Possible values: ["DEDICATED", "PARTNER", "IT_PRIVATE"]`,
 			},
 			"link_type": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"LINK_TYPE_ETHERNET_10G_LR", "LINK_TYPE_ETHERNET_100G_LR", "LINK_TYPE_ETHERNET_400G_LR4"}),
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Type of link requested. Note that this field indicates the speed of each of the links in the
 bundle, not the speed of the entire bundle. Can take one of the following values:
   - LINK_TYPE_ETHERNET_10G_LR: A 10G Ethernet with LR optics.
@@ -111,10 +104,9 @@ bundle, not the speed of the entire bundle. Can take one of the following values
 Specifies the location inside Google's Networks.`,
 			},
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^[a-z]([-a-z0-9]*[a-z0-9])?$`),
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Name of the resource. Provided by the client when the resource is created. The name must be
 1-63 characters long, and comply with RFC1035. Specifically, the name must be 1-63 characters
 long and match the regular expression '[a-z]([-a-z0-9]*[a-z0-9])?' which means the first
@@ -168,11 +160,10 @@ type Bandwidth Percent.`,
 													Description: `Bandwidth percentage for a specific traffic class.`,
 												},
 												"traffic_class": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"TC_UNSPECIFIED", "TC1", "TC2", "TC3", "TC4", "TC5", "TC6", ""}),
-													Description:  `Enum representing the various traffic classes offered by AAI. Default value: "TC_UNSPECIFIED" Possible values: ["TC_UNSPECIFIED", "TC1", "TC2", "TC3", "TC4", "TC5", "TC6"]`,
-													Default:      "TC_UNSPECIFIED",
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: `Enum representing the various traffic classes offered by AAI. Default value: "TC_UNSPECIFIED" Possible values: ["TC_UNSPECIFIED", "TC1", "TC2", "TC3", "TC4", "TC5", "TC6"]`,
+													Default:     "TC_UNSPECIFIED",
 												},
 											},
 										},
@@ -198,11 +189,10 @@ applied in conjunction with StrictPriorityPolicy or BandwidthPercentagePolicy`,
 										Description: `Bandwidth percentage for a specific traffic class.`,
 									},
 									"traffic_class": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"TC_UNSPECIFIED", "TC1", "TC2", "TC3", "TC4", "TC5", "TC6", ""}),
-										Description:  `Enum representing the various traffic classes offered by AAI. Default value: "TC_UNSPECIFIED" Possible values: ["TC_UNSPECIFIED", "TC1", "TC2", "TC3", "TC4", "TC5", "TC6"]`,
-										Default:      "TC_UNSPECIFIED",
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Enum representing the various traffic classes offered by AAI. Default value: "TC_UNSPECIFIED" Possible values: ["TC_UNSPECIFIED", "TC1", "TC2", "TC3", "TC4", "TC5", "TC6"]`,
+										Default:     "TC_UNSPECIFIED",
 									},
 								},
 							},
@@ -261,9 +251,8 @@ or re-establishing a MACsec secure link.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"name": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateRegexp(`^[a-z]([-a-z0-9]*[a-z0-9])?$`),
+										Type:     schema.TypeString,
+										Required: true,
 										Description: `A name for this pre-shared key. The name must be 1-63 characters long, and
  comply with RFC1035. Specifically, the name must be 1-63 characters long and match
  the regular expression '[a-z]([-a-z0-9]*[a-z0-9])?' which means the first character
@@ -357,8 +346,7 @@ Possible values include:
 
 Note: 'MACSEC' and 'CROSS_SITE_NETWORK' exist only for backwards compatibility and have no effect on the Compute API. 'IF_MACSEC' and 'IF_CROSS_SITE_NETWORK' should be used instead. Possible values: ["MACSEC", "CROSS_SITE_NETWORK", "IF_MACSEC", "IF_L2_FORWARDING", "IF_CROSS_SITE_NETWORK"]`,
 				Elem: &schema.Schema{
-					Type:         schema.TypeString,
-					ValidateFunc: verify.ValidateEnum([]string{"MACSEC", "CROSS_SITE_NETWORK", "IF_MACSEC", "IF_L2_FORWARDING", "IF_CROSS_SITE_NETWORK"}),
+					Type: schema.TypeString,
 				},
 			},
 			"available_features": {
@@ -472,6 +460,11 @@ This can be used only for ping tests.`,
 				Type:        schema.TypeBool,
 				Computed:    true,
 				Description: `Reserved for future use.`,
+			},
+			"self_link_with_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Server-defined URL for this resource with the resource id.`,
 			},
 			"state": {
 				Type:     schema.TypeString,

@@ -40,105 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func resourceDatastreamStreamCustomDiffFunc(diff tpgresource.TerraformResourceDiff) error {
-	if diff.HasChange("desired_state") {
-		old, new := diff.GetChange("desired_state")
-		oldState := old.(string)
-		newState := new.(string)
-
-		if tpgresource.IsNewResource(diff) {
-			if newState != "NOT_STARTED" && newState != "RUNNING" {
-				return fmt.Errorf("`desired_state` can only be set to `NOT_STARTED` or `RUNNING` when creating a new Stream")
-			}
-		} else {
-			if newState == "NOT_STARTED" && oldState != newState {
-				return fmt.Errorf("Field `desired_state` cannot be changed to `NOT_STARTED` for an already-created Stream")
-			}
-
-			if oldState == "NOT_STARTED" && newState != "RUNNING" {
-				return fmt.Errorf("Field `desired_state` can only be set to `RUNNING` from `NOT_STARTED`")
-			}
-
-			if newState != "RUNNING" && newState != "PAUSED" {
-				return fmt.Errorf("`desired_state` can only be set to `RUNNING` or `PAUSED` when updating a Stream")
-			}
-		}
-	}
-	return nil
-}
-func resourceDatastreamStreamCustomDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	// separate func to allow unit testing
-	if err := resourceDatastreamStreamCustomDiffFunc(diff); err != nil {
-		return err
-	}
-	return resourceDatastreamStreamObjectsSetStyleDiff(diff)
-}
-
-// resourceDatastreamStreamObjectsSetStyleDiff suppresses positional diffs on
-// include_objects.objects and exclude_objects.objects inside the Salesforce
-// source config. These arrays are order-independent but use TypeList, so
-// Terraform would otherwise show misleading rename diffs when an object is
-// added or reordered.
-func resourceDatastreamStreamObjectsSetStyleDiff(diff tpgresource.TerraformResourceDiff) error {
-	paths := []string{
-		"source_config.0.salesforce_source_config.0.include_objects.0.objects",
-		"source_config.0.salesforce_source_config.0.exclude_objects.0.objects",
-	}
-	for _, basePath := range paths {
-		keys := diff.GetChangedKeysPrefix(basePath)
-		if len(keys) == 0 {
-			continue
-		}
-		oldCount, newCount := diff.GetChange(basePath + ".#")
-		oldN, _ := oldCount.(int)
-		newN, _ := newCount.(int)
-		if oldN == 0 && newN == 0 {
-			continue
-		}
-		// Real additions or removals: counts differ, so this is not just reordering.
-		if oldN != newN {
-			continue
-		}
-		old := make([]interface{}, 0, oldN)
-		new := make([]interface{}, 0, newN)
-		for i := 0; i < oldN; i++ {
-			o, n := diff.GetChange(fmt.Sprintf("%s.%d", basePath, i))
-			if o != nil {
-				old = append(old, o)
-			}
-			if n != nil {
-				new = append(new, n)
-			}
-		}
-		hashFunc := func(v interface{}) int {
-			m := v.(map[string]interface{})
-			return schema.HashString(m["object_name"])
-		}
-		oldSet := schema.NewSet(hashFunc, old)
-		newSet := schema.NewSet(hashFunc, new)
-		if oldSet.Equal(newSet) {
-			if err := diff.Clear(basePath); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
-func resourceDatastreamStreamDatabaseIdDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	re := regexp.MustCompile(`projects/(.+)/datasets/([^\.\?\#]+)`)
-	paths := re.FindStringSubmatch(new)
-
-	// db returns value in form <project>:<dataset_id>
-	if len(paths) == 3 {
-		project := paths[1]
-		datasetId := paths[2]
-		new = fmt.Sprintf("%s:%s", project, datasetId)
-	}
-
-	return old == new
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -274,9 +175,8 @@ in the source database. With Merge mode, no historical record of the change even
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"dataset_id": {
-													Type:             schema.TypeString,
-													Required:         true,
-													DiffSuppressFunc: resourceDatastreamStreamDatabaseIdDiffSuppress,
+													Type:     schema.TypeString,
+													Required: true,
 													Description: `Dataset ID in the format projects/{project}/datasets/{dataset_id} or
 {project}:{dataset_id}`,
 												},
@@ -374,16 +274,14 @@ A duration in seconds with up to nine fractional digits, terminated by 's'. Exam
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"compression": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"NO_COMPRESSION", "GZIP", ""}),
-													Description:  `Compression of the loaded JSON file. Possible values: ["NO_COMPRESSION", "GZIP"]`,
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: `Compression of the loaded JSON file. Possible values: ["NO_COMPRESSION", "GZIP"]`,
 												},
 												"schema_file_format": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"NO_SCHEMA_FILE", "AVRO_SCHEMA_FILE", ""}),
-													Description:  `The schema file format along JSON data files. Possible values: ["NO_SCHEMA_FILE", "AVRO_SCHEMA_FILE"]`,
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: `The schema file format along JSON data files. Possible values: ["NO_SCHEMA_FILE", "AVRO_SCHEMA_FILE"]`,
 												},
 											},
 										},
@@ -737,18 +635,16 @@ https://dev.mysql.com/doc/refman/8.0/en/data-types.html`,
 										},
 									},
 									"max_concurrent_backfill_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
+										Type:     schema.TypeInt,
+										Computed: true,
+										Optional: true,
 										Description: `Maximum number of concurrent backfill tasks. The number should be non negative.
 If not set (or set to 0), the system's default value will be used.`,
 									},
 									"max_concurrent_cdc_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
+										Type:     schema.TypeInt,
+										Computed: true,
+										Optional: true,
 										Description: `Maximum number of concurrent CDC tasks. The number should be non negative.
 If not set (or set to 0), the system's default value will be used.`,
 									},
@@ -895,18 +791,16 @@ https://docs.oracle.com/en/database/oracle/oracle-database/21/sqlrf/Data-Types.h
 										},
 									},
 									"max_concurrent_backfill_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
+										Type:     schema.TypeInt,
+										Computed: true,
+										Optional: true,
 										Description: `Maximum number of concurrent backfill tasks. The number should be non negative.
 If not set (or set to 0), the system's default value will be used.`,
 									},
 									"max_concurrent_cdc_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
+										Type:     schema.TypeInt,
+										Computed: true,
+										Optional: true,
 										Description: `Maximum number of concurrent CDC tasks. The number should be non negative.
 If not set (or set to 0), the system's default value will be used.`,
 									},
@@ -1095,10 +989,9 @@ https://www.postgresql.org/docs/current/datatype.html`,
 										},
 									},
 									"max_concurrent_backfill_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
+										Type:     schema.TypeInt,
+										Computed: true,
+										Optional: true,
 										Description: `Maximum number of concurrent backfill tasks. The number should be non
 negative. If not set (or set to 0), the system's default value will be used.`,
 									},
@@ -1335,24 +1228,21 @@ negative. If not set (or set to 0), the system's default value will be used.`,
 										},
 									},
 									"max_concurrent_backfill_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
-										Description:  `Max concurrent backfill tasks.`,
+										Type:        schema.TypeInt,
+										Computed:    true,
+										Optional:    true,
+										Description: `Max concurrent backfill tasks.`,
 									},
 									"max_concurrent_cdc_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
-										Description:  `Max concurrent CDC tasks.`,
+										Type:        schema.TypeInt,
+										Computed:    true,
+										Optional:    true,
+										Description: `Max concurrent CDC tasks.`,
 									},
 									"spanner_rpc_priority": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"LOW", "MEDIUM", "HIGH", ""}),
-										Description:  `The RPC priority to use for Spanner queries. Possible values: ["LOW", "MEDIUM", "HIGH"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `The RPC priority to use for Spanner queries. Possible values: ["LOW", "MEDIUM", "HIGH"]`,
 									},
 								},
 							},
@@ -1497,18 +1387,16 @@ https://learn.microsoft.com/en-us/sql/t-sql/data-types/data-types-transact-sql?v
 										},
 									},
 									"max_concurrent_backfill_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
-										Description:  `Max concurrent backfill tasks.`,
+										Type:        schema.TypeInt,
+										Computed:    true,
+										Optional:    true,
+										Description: `Max concurrent backfill tasks.`,
 									},
 									"max_concurrent_cdc_tasks": {
-										Type:         schema.TypeInt,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(0),
-										Description:  `Max concurrent CDC tasks.`,
+										Type:        schema.TypeInt,
+										Computed:    true,
+										Optional:    true,
+										Description: `Max concurrent CDC tasks.`,
 									},
 									"transaction_logs": {
 										Type:        schema.TypeList,
@@ -2050,10 +1938,9 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"partitioning_time_granularity": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"PARTITIONING_TIME_GRANULARITY_UNSPECIFIED", "PARTITIONING_TIME_GRANULARITY_HOUR", "PARTITIONING_TIME_GRANULARITY_DAY", "PARTITIONING_TIME_GRANULARITY_MONTH", "PARTITIONING_TIME_GRANULARITY_YEAR", ""}),
-																Description:  `Partition granularity. Possible values: ["PARTITIONING_TIME_GRANULARITY_UNSPECIFIED", "PARTITIONING_TIME_GRANULARITY_HOUR", "PARTITIONING_TIME_GRANULARITY_DAY", "PARTITIONING_TIME_GRANULARITY_MONTH", "PARTITIONING_TIME_GRANULARITY_YEAR"]`,
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Partition granularity. Possible values: ["PARTITIONING_TIME_GRANULARITY_UNSPECIFIED", "PARTITIONING_TIME_GRANULARITY_HOUR", "PARTITIONING_TIME_GRANULARITY_DAY", "PARTITIONING_TIME_GRANULARITY_MONTH", "PARTITIONING_TIME_GRANULARITY_YEAR"]`,
 															},
 														},
 													},
@@ -2106,10 +1993,9 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 																Description: `The partitioning column.`,
 															},
 															"partitioning_time_granularity": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"PARTITIONING_TIME_GRANULARITY_UNSPECIFIED", "PARTITIONING_TIME_GRANULARITY_HOUR", "PARTITIONING_TIME_GRANULARITY_DAY", "PARTITIONING_TIME_GRANULARITY_MONTH", "PARTITIONING_TIME_GRANULARITY_YEAR", ""}),
-																Description:  `Partition granularity. Possible values: ["PARTITIONING_TIME_GRANULARITY_UNSPECIFIED", "PARTITIONING_TIME_GRANULARITY_HOUR", "PARTITIONING_TIME_GRANULARITY_DAY", "PARTITIONING_TIME_GRANULARITY_MONTH", "PARTITIONING_TIME_GRANULARITY_YEAR"]`,
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Partition granularity. Possible values: ["PARTITIONING_TIME_GRANULARITY_UNSPECIFIED", "PARTITIONING_TIME_GRANULARITY_HOUR", "PARTITIONING_TIME_GRANULARITY_DAY", "PARTITIONING_TIME_GRANULARITY_MONTH", "PARTITIONING_TIME_GRANULARITY_YEAR"]`,
 															},
 														},
 													},

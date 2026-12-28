@@ -40,31 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Suppress diffs when the lists of project have the same number of entries to handle the case that
-// API does not return what the user originally provided. Instead, API does some transformation.
-// For example, user provides a list of project number, but API returns a list of project Id.
-func projectListDiffSuppress(_, _, _ string, d *schema.ResourceData) bool {
-	return ProjectListDiffSuppressFunc(d)
-}
-
-func ProjectListDiffSuppressFunc(d tpgresource.TerraformResourceDataChange) bool {
-	kLength := "consumer_accept_list.#"
-	oldLength, newLength := d.GetChange(kLength)
-
-	oldInt, ok := oldLength.(int)
-	if !ok {
-		return false
-	}
-
-	newInt, ok := newLength.(int)
-	if !ok {
-		return false
-	}
-	log.Printf("[DEBUG] - suppressing diff with oldInt %d, newInt %d", oldInt, newInt)
-
-	return oldInt == newInt
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -149,10 +124,9 @@ evaluation to build the filter condition. (Ex: "filter": statusCode >= 200 && st
 				},
 			},
 			"consumer_accept_list": {
-				Type:             schema.TypeList,
-				Computed:         true,
-				Optional:         true,
-				DiffSuppressFunc: projectListDiffSuppress,
+				Type:     schema.TypeList,
+				Computed: true,
+				Optional: true,
 				Description: `Optional. Customer accept list represents the list of projects (id/number) on customer
 side that can privately connect to the service attachment. It is an optional field
 which the customers can provide during the instance creation. By default, the customer

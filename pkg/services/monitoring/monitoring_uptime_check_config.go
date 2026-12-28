@@ -40,19 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func resourceMonitoringUptimeCheckConfigHttpCheckPathDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	return old == "/"+new
-}
-
-func resourceMonitoringUptimeCheckConfigMonitoredResourceLabelsDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	// GCP adds the project_id to the labels if unset.
-	// We want to suppress the diff if not set in the config.
-	if strings.HasSuffix(k, "project_id") && new == "" && old != "" {
-		return true
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -101,12 +88,11 @@ func ResourceMonitoringUptimeCheckConfig() *schema.Resource {
 				Description: `The maximum amount of time to wait for the request to complete (must be between 1 and 60 seconds). [See the accepted formats]( https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.Duration)`,
 			},
 			"checker_type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"STATIC_IP_CHECKERS", "VPC_CHECKERS", ""}),
-				Description:  `The checker type to use for the check. If the monitored resource type is 'servicedirectory_service', 'checker_type' must be set to 'VPC_CHECKERS'. Possible values: ["STATIC_IP_CHECKERS", "VPC_CHECKERS"]`,
+				Type:        schema.TypeString,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The checker type to use for the check. If the monitored resource type is 'servicedirectory_service', 'checker_type' must be set to 'VPC_CHECKERS'. Possible values: ["STATIC_IP_CHECKERS", "VPC_CHECKERS"]`,
 			},
 			"content_matchers": {
 				Type:        schema.TypeList,
@@ -132,21 +118,19 @@ func ResourceMonitoringUptimeCheckConfig() *schema.Resource {
 										Description: `JSONPath within the response output pointing to the expected 'ContentMatcher::content' to match against.`,
 									},
 									"json_matcher": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"EXACT_MATCH", "REGEX_MATCH", ""}),
-										Description:  `Options to perform JSONPath content matching. Default value: "EXACT_MATCH" Possible values: ["EXACT_MATCH", "REGEX_MATCH"]`,
-										Default:      "EXACT_MATCH",
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Options to perform JSONPath content matching. Default value: "EXACT_MATCH" Possible values: ["EXACT_MATCH", "REGEX_MATCH"]`,
+										Default:     "EXACT_MATCH",
 									},
 								},
 							},
 						},
 						"matcher": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"CONTAINS_STRING", "NOT_CONTAINS_STRING", "MATCHES_REGEX", "NOT_MATCHES_REGEX", "MATCHES_JSON_PATH", "NOT_MATCHES_JSON_PATH", ""}),
-							Description:  `The type of content matcher that will be applied to the server output, compared to the content string when the check is run. Default value: "CONTAINS_STRING" Possible values: ["CONTAINS_STRING", "NOT_CONTAINS_STRING", "MATCHES_REGEX", "NOT_MATCHES_REGEX", "MATCHES_JSON_PATH", "NOT_MATCHES_JSON_PATH"]`,
-							Default:      "CONTAINS_STRING",
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `The type of content matcher that will be applied to the server output, compared to the content string when the check is run. Default value: "CONTAINS_STRING" Possible values: ["CONTAINS_STRING", "NOT_CONTAINS_STRING", "MATCHES_REGEX", "NOT_MATCHES_REGEX", "MATCHES_JSON_PATH", "NOT_MATCHES_JSON_PATH"]`,
+							Default:     "CONTAINS_STRING",
 						},
 					},
 				},
@@ -165,10 +149,9 @@ func ResourceMonitoringUptimeCheckConfig() *schema.Resource {
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"status_class": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"STATUS_CLASS_1XX", "STATUS_CLASS_2XX", "STATUS_CLASS_3XX", "STATUS_CLASS_4XX", "STATUS_CLASS_5XX", "STATUS_CLASS_ANY", ""}),
-										Description:  `A class of status codes to accept. Possible values: ["STATUS_CLASS_1XX", "STATUS_CLASS_2XX", "STATUS_CLASS_3XX", "STATUS_CLASS_4XX", "STATUS_CLASS_5XX", "STATUS_CLASS_ANY"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `A class of status codes to accept. Possible values: ["STATUS_CLASS_1XX", "STATUS_CLASS_2XX", "STATUS_CLASS_3XX", "STATUS_CLASS_4XX", "STATUS_CLASS_5XX", "STATUS_CLASS_ANY"]`,
 									},
 									"status_value": {
 										Type:        schema.TypeInt,
@@ -206,10 +189,9 @@ func ResourceMonitoringUptimeCheckConfig() *schema.Resource {
 							Description: `The request body associated with the HTTP POST request. If 'content_type' is 'URL_ENCODED', the body passed in must be URL-encoded. Users can provide a 'Content-Length' header via the 'headers' field or the API will do so. If the 'request_method' is 'GET' and 'body' is not empty, the API will return an error. The maximum byte size is 1 megabyte. Note - As with all bytes fields JSON representations are base64 encoded. e.g. 'foo=bar' in URL-encoded form is 'foo%3Dbar' and in base64 encoding is 'Zm9vJTI1M0RiYXI='.`,
 						},
 						"content_type": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"TYPE_UNSPECIFIED", "URL_ENCODED", "USER_PROVIDED", ""}),
-							Description:  `The content type to use for the check. Possible values: ["TYPE_UNSPECIFIED", "URL_ENCODED", "USER_PROVIDED"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `The content type to use for the check. Possible values: ["TYPE_UNSPECIFIED", "URL_ENCODED", "USER_PROVIDED"]`,
 						},
 						"custom_content_type": {
 							Type:        schema.TypeString,
@@ -231,12 +213,11 @@ func ResourceMonitoringUptimeCheckConfig() *schema.Resource {
 							AtLeastOneOf: []string{"http_check.0.auth_info", "http_check.0.headers", "http_check.0.mask_headers", "http_check.0.path", "http_check.0.port", "http_check.0.use_ssl"},
 						},
 						"path": {
-							Type:             schema.TypeString,
-							Optional:         true,
-							DiffSuppressFunc: resourceMonitoringUptimeCheckConfigHttpCheckPathDiffSuppress,
-							Description:      `The path to the page to run the check against. Will be combined with the host (specified within the MonitoredResource) and port to construct the full URL. If the provided path does not begin with '/', a '/' will be prepended automatically. Optional (defaults to '/').`,
-							Default:          "/",
-							AtLeastOneOf:     []string{"http_check.0.auth_info", "http_check.0.headers", "http_check.0.mask_headers", "http_check.0.path", "http_check.0.port", "http_check.0.use_ssl"},
+							Type:         schema.TypeString,
+							Optional:     true,
+							Description:  `The path to the page to run the check against. Will be combined with the host (specified within the MonitoredResource) and port to construct the full URL. If the provided path does not begin with '/', a '/' will be prepended automatically. Optional (defaults to '/').`,
+							Default:      "/",
+							AtLeastOneOf: []string{"http_check.0.auth_info", "http_check.0.headers", "http_check.0.mask_headers", "http_check.0.path", "http_check.0.port", "http_check.0.use_ssl"},
 						},
 						"ping_config": {
 							Type:        schema.TypeList,
@@ -261,12 +242,11 @@ func ResourceMonitoringUptimeCheckConfig() *schema.Resource {
 							AtLeastOneOf: []string{"http_check.0.auth_info", "http_check.0.headers", "http_check.0.mask_headers", "http_check.0.path", "http_check.0.port", "http_check.0.use_ssl"},
 						},
 						"request_method": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"METHOD_UNSPECIFIED", "GET", "POST", ""}),
-							Description:  `The HTTP request method to use for the check. If set to 'METHOD_UNSPECIFIED' then 'request_method' defaults to 'GET'. Default value: "GET" Possible values: ["METHOD_UNSPECIFIED", "GET", "POST"]`,
-							Default:      "GET",
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `The HTTP request method to use for the check. If set to 'METHOD_UNSPECIFIED' then 'request_method' defaults to 'GET'. Default value: "GET" Possible values: ["METHOD_UNSPECIFIED", "GET", "POST"]`,
+							Default:     "GET",
 						},
 						"service_agent_authentication": {
 							Type:        schema.TypeList,
@@ -276,10 +256,9 @@ func ResourceMonitoringUptimeCheckConfig() *schema.Resource {
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"type": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"SERVICE_AGENT_AUTHENTICATION_TYPE_UNSPECIFIED", "OIDC_TOKEN", ""}),
-										Description:  `The type of authentication to use. Possible values: ["SERVICE_AGENT_AUTHENTICATION_TYPE_UNSPECIFIED", "OIDC_TOKEN"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `The type of authentication to use. Possible values: ["SERVICE_AGENT_AUTHENTICATION_TYPE_UNSPECIFIED", "OIDC_TOKEN"]`,
 									},
 								},
 							},
@@ -322,12 +301,11 @@ uptime checks:
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"labels": {
-							Type:             schema.TypeMap,
-							Required:         true,
-							ForceNew:         true,
-							DiffSuppressFunc: resourceMonitoringUptimeCheckConfigMonitoredResourceLabelsDiffSuppress,
-							Description:      `Values for all of the labels listed in the associated monitored resource descriptor. For example, Compute Engine VM instances use the labels 'project_id', 'instance_id', and 'zone'.`,
-							Elem:             &schema.Schema{Type: schema.TypeString},
+							Type:        schema.TypeMap,
+							Required:    true,
+							ForceNew:    true,
+							Description: `Values for all of the labels listed in the associated monitored resource descriptor. For example, Compute Engine VM instances use the labels 'project_id', 'instance_id', and 'zone'.`,
+							Elem:        &schema.Schema{Type: schema.TypeString},
 						},
 						"type": {
 							Type:        schema.TypeString,
@@ -365,7 +343,6 @@ uptime checks:
 							Type:         schema.TypeString,
 							Optional:     true,
 							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"RESOURCE_TYPE_UNSPECIFIED", "INSTANCE", "AWS_ELB_LOAD_BALANCER", ""}),
 							Description:  `The resource type of the group members. Possible values: ["RESOURCE_TYPE_UNSPECIFIED", "INSTANCE", "AWS_ELB_LOAD_BALANCER"]`,
 							AtLeastOneOf: []string{"resource_group.0.group_id", "resource_group.0.resource_type"},
 						},

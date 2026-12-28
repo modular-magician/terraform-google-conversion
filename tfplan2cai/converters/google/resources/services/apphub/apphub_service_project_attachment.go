@@ -50,11 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// Suppress all diff for the field Service Project
-func ServiceProjectDiffSuppress(_, _, _ string, _ *schema.ResourceData) bool {
-	return true
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

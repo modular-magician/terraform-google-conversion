@@ -40,22 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-var sensitiveLabels = []string{"auth_token", "service_key", "password"}
-var writeOnlySensitiveLabels = []string{"auth_token_wo_version", "service_key_wo_version", "password_wo_version"}
-
-func sensitiveLabelCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, v interface{}) error {
-	for _, sl := range append(sensitiveLabels, writeOnlySensitiveLabels...) {
-		l := strings.TrimSuffix(sl, "_wo")
-		l = strings.TrimSuffix(l, "_wo_version")
-		val := diff.Get("labels." + l).(string)
-		sensitiveVal := diff.Get("sensitive_labels.0." + sl).(string)
-		if val != "" && sensitiveVal != "" {
-			return fmt.Errorf("Sensitive label %q cannot be set at the same time as label %q.", sl, l)
-		}
-	}
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -168,6 +152,22 @@ to a different credential configuration in the config will require an apply to u
 				Optional:    true,
 				Description: `User-supplied key/value data that does not need to conform to the corresponding NotificationChannelDescriptor's schema, unlike the labels field. This field is intended to be used for organizing and identifying the NotificationChannel objects.The field can contain up to 64 entries. Each key and value is limited to 63 Unicode characters or 128 bytes, whichever is smaller. Labels and values can contain only lowercase letters, numerals, underscores, and dashes. Keys must begin with a letter.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+			"creation_record": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Record of the creation of this channel.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"mutation_records": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Records of the modification of this channel.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"name": {
 				Type:     schema.TypeString,

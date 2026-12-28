@@ -40,90 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-const datasetIdRegexp = `^[0-9A-Za-z_]+$`
-
-var bigqueryDatasetAccessPrimitiveToRoleMap = map[string]string{
-	"OWNER":  "roles/bigquery.dataOwner",
-	"WRITER": "roles/bigquery.dataEditor",
-	"READER": "roles/bigquery.dataViewer",
-}
-
-func validateDatasetId(v interface{}, k string) (ws []string, errors []error) {
-	value := v.(string)
-	if !regexp.MustCompile(datasetIdRegexp).MatchString(value) {
-		errors = append(errors, fmt.Errorf(
-			"%q must contain only letters (a-z, A-Z), numbers (0-9), or underscores (_)", k))
-	}
-
-	if len(value) > 1024 {
-		errors = append(errors, fmt.Errorf(
-			"%q cannot be greater than 1,024 characters", k))
-	}
-
-	return
-}
-
-func validateDefaultTableExpirationMs(v interface{}, k string) (ws []string, errors []error) {
-	value := v.(int)
-	if value < 3600000 {
-		errors = append(errors, fmt.Errorf("%q cannot be shorter than 3600000 milliseconds (one hour)", k))
-	}
-
-	return
-}
-
-// resourceBigqueryDatasetReplicasHash normalizes the 'location' field to lowercase
-// before hashing so case-insensitive BigQuery locations (e.g. "us" vs "US") hash identically.
-func resourceBigqueryDatasetReplicasHash(v interface{}) int {
-	m, ok := v.(map[string]interface{})
-	if !ok {
-		return 0
-	}
-	normalized := make(map[string]interface{}, len(m))
-	for k, val := range m {
-		normalized[k] = val
-	}
-	if loc, ok := normalized["location"].(string); ok && loc != "" {
-		normalized["location"] = strings.ToLower(loc)
-	}
-	return schema.HashResource(bigqueryDatasetReplicasSchema())(normalized)
-}
-
-// bigqueryDatasetAccessHash is a custom hash function for the access block.
-// It normalizes
-// 1) the 'role' field before hashing, treating legacy roles
-// and their modern IAM equivalents as the same,
-// 2) the 'user_by_email' and 'group_by_email' fields to be case-insensitive.
-func resourceBigqueryDatasetAccessHash(v interface{}) int {
-	m, ok := v.(map[string]interface{})
-	if !ok {
-		return 0
-	}
-	// Make a copy of the map to avoid modifying the underlying data.
-	copy := make(map[string]interface{}, len(m))
-	for k, val := range m {
-		copy[k] = val
-	}
-
-	// Normalize user_by_email and group_by_email to be case-insensitive
-	if email, ok := copy["user_by_email"].(string); ok && email != "" {
-		copy["user_by_email"] = strings.ToLower(email)
-	}
-	if email, ok := copy["group_by_email"].(string); ok && email != "" {
-		copy["group_by_email"] = strings.ToLower(email)
-	}
-
-	// Normalize the role if it exists and matches a legacy role.
-	if role, ok := copy["role"].(string); ok {
-		if newRole, ok := bigqueryDatasetAccessPrimitiveToRoleMap[role]; ok {
-			copy["role"] = newRole
-		}
-	}
-
-	// Use the default HashResource function on the (potentially modified) copy.
-	return schema.HashResource(bigqueryDatasetAccessSchema())(copy)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -162,10 +78,9 @@ func ResourceBigQueryDataset() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"dataset_id": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: validateDatasetId,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `A unique ID for this dataset, without the project name. The ID
 must contain only letters (a-z, A-Z), numbers (0-9), or
 underscores (_). The maximum length is 1,024 characters.`,
@@ -177,7 +92,7 @@ underscores (_). The maximum length is 1,024 characters.`,
 				Optional:    true,
 				Description: `An array of objects that define dataset access for one or more entities.`,
 				Elem:        bigqueryDatasetAccessSchema(),
-				Set:         resourceBigqueryDatasetAccessHash,
+				// Default schema.HashSchema is used.
 			},
 			"default_collation": {
 				Type:     schema.TypeString,
@@ -230,9 +145,8 @@ creating or updating a partitioned table, that value takes precedence
 over the default partition expiration time indicated by this property.`,
 			},
 			"default_rounding_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ROUND_HALF_AWAY_FROM_ZERO", "ROUND_HALF_EVEN", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Defines the default rounding mode specification of new tables created
 within this dataset. During table creation, if this field is specified,
 the table within this dataset will inherit the default rounding mode of
@@ -242,9 +156,8 @@ are defined during that table creation, they will immediately inherit the
 table's default rounding mode, unless otherwise specified. Possible values: ["ROUND_HALF_AWAY_FROM_ZERO", "ROUND_HALF_EVEN"]`,
 			},
 			"default_table_expiration_ms": {
-				Type:         schema.TypeInt,
-				Optional:     true,
-				ValidateFunc: validateDefaultTableExpirationMs,
+				Type:     schema.TypeInt,
+				Optional: true,
 				Description: `The default lifetime of all tables in the dataset, in milliseconds.
 The minimum value is 3600000 milliseconds (one hour).
 Once this property is set, all newly-created tables in the dataset
@@ -342,6 +255,43 @@ organize and group your datasets.
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
+			"linked_dataset_source": {
+				Type:     schema.TypeList,
+				Optional: true,
+				ForceNew: true,
+				Description: `The source dataset reference when the dataset is of type 'LINKED'. For all other dataset
+types it is not set. This field cannot be updated once it is set.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"source_dataset": {
+							Type:        schema.TypeList,
+							Required:    true,
+							ForceNew:    true,
+							Description: `The source dataset reference.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"dataset_id": {
+										Type:        schema.TypeString,
+										Required:    true,
+										ForceNew:    true,
+										Description: `The ID of the source dataset, without the project name.`,
+									},
+									"project_id": {
+										Type:             schema.TypeString,
+										Required:         true,
+										ForceNew:         true,
+										DiffSuppressFunc: tpgresource.CompareProjectNames,
+										Description: `The project ID or project number of the project containing the source dataset.
+The BigQuery API always returns the project number in responses.`,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 			"location": {
 				Type:             schema.TypeString,
 				Optional:         true,
@@ -372,7 +322,7 @@ When adding replicas, the primary replica in the dataset's location must be incl
 Once a dataset has replicas configured, the primary replica cannot be dropped; to drop
 all secondary replicas, specify only the primary replica in 'replicas'.`,
 				Elem: bigqueryDatasetReplicasSchema(),
-				Set:  resourceBigqueryDatasetReplicasHash,
+				// Default schema.HashSchema is used.
 			},
 			"resource_tags": {
 				Type:     schema.TypeMap,
@@ -393,6 +343,12 @@ Set this flag value to LOGICAL to use logical bytes for storage billing,
 or to PHYSICAL to use physical bytes instead.
 
 LOGICAL is the default if this flag isn't specified.`,
+			},
+			"catalog_source": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The origin of the dataset. Possible values include 'BIGLAKE' (dataset is backed by a
+namespace stored natively in BigLake). If unset, the dataset is a native BigQuery dataset.`,
 			},
 			"creation_time": {
 				Type:     schema.TypeInt,
@@ -417,12 +373,49 @@ epoch.`,
 				Description: `The date when this dataset or any of its tables was last modified, in
 milliseconds since the epoch.`,
 			},
+			"linked_dataset_metadata": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Metadata about the LinkedDataset. Filled out when the dataset type is 'LINKED'.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"restrictions": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Restriction config for all tables and dataset. If set, restrict certain accesses on the
+dataset and all its tables based on the config. See
+[Data egress](https://cloud.google.com/bigquery/docs/analytics-hub-introduction#data_egress)
+for more details.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
 				Computed: true,
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"type": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The type of the dataset. Possible values include 'DEFAULT', 'PUBLIC', 'LINKED',
+'EXTERNAL', 'BIGLAKE_ICEBERG', and 'BIGLAKE_HIVE'.
+See the [API documentation](https://cloud.google.com/bigquery/docs/reference/rest/v2/datasets#resource:-dataset)
+for more information.`,
 			},
 			"delete_contents_on_destroy": {
 				Type:     schema.TypeBool,

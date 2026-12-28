@@ -87,11 +87,10 @@ func ResourceComputeRegionNetworkFirewallPolicy() *schema.Resource {
 				Description: `An optional description of this resource. Provide this property when you create the resource.`,
 			},
 			"policy_source": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"USER_DEFINED", "SYSTEM", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Indicates the source of this Firewall Policy. This field is optional on creation and defaults to 'USER_DEFINED'.
 The 'USER_DEFINED' value indicates a regular firewall policy.
 The 'SYSTEM' value indicates a system-level policy managed by an internal service like GKE.
@@ -99,11 +98,10 @@ This 'SYSTEM' value is reserved for internal services and cannot be set by users
 Policies with a 'SYSTEM' source cannot be modified or deleted by users. Possible values: ["USER_DEFINED", "SYSTEM"]`,
 			},
 			"policy_type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"VPC_POLICY", "RDMA_ROCE_POLICY", "RDMA_FALCON_POLICY", "ULL_POLICY", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Policy type is used to determine which resources (networks) the policy can be associated with.
 A policy can be associated with a network only if the network has the matching policyType in its network profile.
 Different policy types may support some of the Firewall Rules features. Possible values: ["VPC_POLICY", "RDMA_ROCE_POLICY", "RDMA_FALCON_POLICY", "ULL_POLICY"]`,

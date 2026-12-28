@@ -128,11 +128,10 @@ will trigger recreation. To apply tags to an existing resource, see the
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"FIXED_RECORD", "PER_PROJECT_RECORD", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `type of DNS authorization. If unset during the resource creation, FIXED_RECORD will
 be used for global resources, and PER_PROJECT_RECORD will be used for other locations.
 

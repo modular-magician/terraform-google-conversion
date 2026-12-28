@@ -161,9 +161,8 @@ Defines a mechanism to provision server identity (public and private keys). Cann
 							},
 						},
 						"client_validation_mode": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"CLIENT_VALIDATION_MODE_UNSPECIFIED", "ALLOW_INVALID_OR_MISSING_CLIENT_CERT", "REJECT_INVALID", "ALLOW_VALIDATION_RELAXATIONS", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `When the client presents an invalid certificate or no certificate to the load balancer, the clientValidationMode specifies how the client connection is handled.
 Required if the policy is to be used with the external HTTPS load balancing. For Traffic Director it must be empty. Possible values: ["CLIENT_VALIDATION_MODE_UNSPECIFIED", "ALLOW_INVALID_OR_MISSING_CLIENT_CERT", "REJECT_INVALID", "ALLOW_VALIDATION_RELAXATIONS"]`,
 						},
@@ -174,8 +173,7 @@ Required if the policy is to be used with the external HTTPS load balancing. For
 Must be non-empty when clientValidationMode is set to ALLOW_VALIDATION_RELAXATIONS,
 and must be empty for all other clientValidationMode values. Possible values: ["ALLOW_MISSING_EKU", "ALLOW_SHA1_HASHING", "ALLOW_EXPIRED_LEAF_CERTIFICATE"]`,
 							Elem: &schema.Schema{
-								Type:         schema.TypeString,
-								ValidateFunc: verify.ValidateEnum([]string{"ALLOW_MISSING_EKU", "ALLOW_SHA1_HASHING", "ALLOW_EXPIRED_LEAF_CERTIFICATE"}),
+								Type: schema.TypeString,
 							},
 							Set: schema.HashString,
 						},

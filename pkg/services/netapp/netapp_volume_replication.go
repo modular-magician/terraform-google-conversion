@@ -40,58 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Custom function to wait for mirrorState target states
-func NetappVolumeReplicationWaitForMirror(d *schema.ResourceData, meta interface{}, targetState string) error {
-	config := meta.(*transport_tpg.Config)
-	userAgent, err := tpgresource.GenerateUserAgentString(d, config.UserAgent)
-	if err != nil {
-		return err
-	}
-
-	url, err := tpgresource.ReplaceVars(d, config, transport_tpg.BaseUrl(Product, config)+"projects/{{project}}/locations/{{location}}/volumes/{{volume_name}}/replications/{{name}}")
-	if err != nil {
-		return err
-	}
-
-	billingProject := ""
-
-	project, err := tpgresource.GetProject(d, config)
-	if err != nil {
-		return fmt.Errorf("Error fetching project for volume replication: %s", err)
-	}
-	billingProject = project
-
-	// err == nil indicates that the billing_project value was found
-	if bp, err := tpgresource.GetBillingProject(d, config); err == nil {
-		billingProject = bp
-	}
-
-	for {
-		res, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-			Config:    config,
-			Method:    "GET",
-			Project:   billingProject,
-			RawURL:    url,
-			UserAgent: userAgent,
-		})
-		if err != nil {
-			return transport_tpg.HandleNotFoundError(err, d, fmt.Sprintf("NetappVolumeReplication %q", d.Id()))
-		}
-
-		log.Printf("[DEBUG] waiting for mirrorState. actual: %v, target: %v", res["mirrorState"], targetState)
-
-		if res["mirrorState"] == targetState {
-			break
-		}
-
-		time.Sleep(30 * config.SleepUnit)
-		// This method can potentially run for days, e.g. when setting up a replication for a source volume
-		// with dozens of TiB of data. Timeout handling yes/no?
-	}
-
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -142,10 +90,9 @@ func ResourceNetappVolumeReplication() *schema.Resource {
 				Description: `The name of the replication. Needs to be unique per location.`,
 			},
 			"replication_schedule": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"EVERY_10_MINUTES", "HOURLY", "DAILY"}),
-				Description:  `Specifies the replication interval. Possible values: ["EVERY_10_MINUTES", "HOURLY", "DAILY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Specifies the replication interval. Possible values: ["EVERY_10_MINUTES", "HOURLY", "DAILY"]`,
 			},
 			"volume_name": {
 				Type:        schema.TypeString,
@@ -205,11 +152,10 @@ Default is 31.`,
 Only applicable to Flex service level.`,
 									},
 									"tier_action": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"ENABLED", "PAUSED", ""}),
-										Description:  `Optional. Flag indicating if the volume has tiering policy enable/pause. Default is PAUSED. Default value: "PAUSED" Possible values: ["ENABLED", "PAUSED"]`,
-										Default:      "PAUSED",
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Optional. Flag indicating if the volume has tiering policy enable/pause. Default is PAUSED. Default value: "PAUSED" Possible values: ["ENABLED", "PAUSED"]`,
+										Default:     "PAUSED",
 									},
 								},
 							},

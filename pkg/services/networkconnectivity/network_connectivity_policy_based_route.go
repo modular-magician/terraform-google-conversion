@@ -86,11 +86,10 @@ func ResourceNetworkConnectivityPolicyBasedRoute() *schema.Resource {
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"protocol_version": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"IPV4", "IPV6"}),
-							Description:  `Internet protocol versions this policy-based route applies to. Possible values: ["IPV4", "IPV6"]`,
+							Type:        schema.TypeString,
+							Required:    true,
+							ForceNew:    true,
+							Description: `Internet protocol versions this policy-based route applies to. Possible values: ["IPV4", "IPV6"]`,
 						},
 						"dest_range": {
 							Type:        schema.TypeString,
@@ -173,7 +172,6 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Type:         schema.TypeString,
 				Optional:     true,
 				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"DEFAULT_ROUTING", ""}),
 				Description:  `Other routes that will be referenced to determine the next hop of the packet. Possible values: ["DEFAULT_ROUTING"]`,
 				ExactlyOneOf: []string{"next_hop_ilb_ip", "next_hop_other_routes"},
 			},

@@ -278,9 +278,8 @@ restriction on number of single occurrence windows.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"duration": {
-													Type:         schema.TypeString,
-													Required:     true,
-													ValidateFunc: verify.ValidateDuration(),
+													Type:     schema.TypeString,
+													Required: true,
 													Description: `Specifies duration of the window in seconds with up to nine fractional digits,
 terminated by 's'. Example: "3.5s". Restrictions for duration based on the
 recurrence type to allow some time for backup to happen:
@@ -340,8 +339,7 @@ Only one of singleOccurrenceDate, daily and daysOfWeek may be set.`,
 																Optional:    true,
 																Description: `A list of days of week. Possible values: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]`,
 																Elem: &schema.Schema{
-																	Type:         schema.TypeString,
-																	ValidateFunc: verify.ValidateEnum([]string{"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"}),
+																	Type: schema.TypeString,
 																},
 															},
 														},
@@ -399,7 +397,7 @@ from being created via this BackupPlan (including scheduled Backups).`,
 			"labels": {
 				Type:     schema.TypeMap,
 				Optional: true,
-				Description: `Description: A set of custom labels supplied by the user.
+				Description: `A set of custom labels supplied by the user.
 A list of key->value pairs.
 Example: { "name": "wrench", "mass": "1.3kg", "count": "3" }.
 

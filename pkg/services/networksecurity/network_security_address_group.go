@@ -95,10 +95,9 @@ The default value is 'global'.`,
 				Description: `Name of the AddressGroup resource.`,
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"IPV4", "IPV6"}),
-				Description:  `The type of the Address Group. Possible values are "IPV4" or "IPV6". Possible values: ["IPV4", "IPV6"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `The type of the Address Group. Possible values are "IPV4" or "IPV6". Possible values: ["IPV4", "IPV6"]`,
 			},
 			"description": {
 				Type:        schema.TypeString,
@@ -129,6 +128,15 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Optional:    true,
 				ForceNew:    true,
 				Description: `The name of the parent this address group belongs to. Format: organizations/{organization_id} or projects/{project_id}.`,
+			},
+			"purpose": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				Description: `List of supported purposes of the Address Group. Possible values: ["DEFAULT", "CLOUD_ARMOR"]`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
 			},
 			"create_time": {
 				Type:     schema.TypeString,

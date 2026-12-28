@@ -31,6 +31,9 @@ func TestAccComputeNetworkEndpointGroup(t *testing.T) {
 			Name: "TestAccComputeNetworkEndpointGroup_networkEndpointGroupNonGcpExample",
 		},
 		{
+			Name: "TestAccComputeNetworkEndpointGroup_networkEndpointGroupAnnotationsExample",
+		},
+		{
 			Name: "TestAccComputeNetworkEndpointGroup_networkEndpointGroup",
 		},
 		{

@@ -91,10 +91,81 @@ destination that you don't intend to test.`,
 				MaxItems: 1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
+						"app_engine_version": {
+							Type:     schema.TypeList,
+							Optional: true,
+							Description: `An [App Engine](https://cloud.google.com/appengine) [service version](https://cloud.google.com/appengine/docs/admin-api/reference/rest/v1/apps.services.versions).
+Applicable only to source endpoint.`,
+							MaxItems: 1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"uri": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `An [App Engine](https://cloud.google.com/appengine) [service version](https://cloud.google.com/appengine/docs/admin-api/reference/rest/v1/apps.services.versions) name.`,
+									},
+								},
+							},
+						},
+						"cloud_function": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `A [Cloud Run function (1st gen)](https://cloud.google.com/functions). Applicable only to source endpoint.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"uri": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `A [Cloud Run function (1st gen)](https://cloud.google.com/functions) name.`,
+									},
+								},
+							},
+						},
+						"cloud_run_job": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `A [Cloud Run](https://cloud.google.com/run) [job](https://cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs#Job)
+URI. Applicable only to source endpoint. Format:
+'projects/{project}/locations/{location}/jobs/{job}'`,
+						},
+						"cloud_run_revision": {
+							Type:     schema.TypeList,
+							Optional: true,
+							Description: `A [Cloud Run](https://cloud.google.com/run) [revision](https://cloud.google.com/run/docs/reference/rest/v1/namespaces.revisions/get).
+Applicable to source endpoints for Cloud Run service and worker pool
+revisions, and to destination endpoints for Cloud Run worker pool
+revisions.`,
+							MaxItems: 1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"uri": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `A [Cloud Run](https://cloud.google.com/run) [revision](https://cloud.google.com/run/docs/reference/rest/v1/namespaces.revisions/get) URI.
+Format: 'projects/{project}/locations/{location}/revisions/{revision}'`,
+									},
+								},
+							},
+						},
 						"cloud_sql_instance": {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: `A Cloud SQL instance URI.`,
+						},
+						"datastream_private_connection": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `A [Datastream private connection](https://cloud.google.com/datastream/docs/reference/rest/v1/projects.locations.privateConnections)
+name. Format:
+'projects/{project}/locations/{location}/privateConnections/{private_connection}'`,
+						},
+						"dms_private_connection": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `A [Database Migration Service private connection](https://cloud.google.com/database-migration/docs/reference/rest/v1/projects.locations.privateConnections)
+name. Format:
+'projects/{project}/locations/{location}/privateConnections/{private_connection}'`,
 						},
 						"forwarding_rule": {
 							Type:     schema.TypeString,
@@ -135,10 +206,9 @@ ip_address or network. Applicable only to destination endpoint.`,
 							Description: `A VPC network URI.`,
 						},
 						"network_type": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"GCP_NETWORK", "NON_GCP_NETWORK", "INTERNET", ""}),
-							Description:  `For source endpoints, type of the network where the endpoint is located. Not relevant for destination endpoints. Possible values: ["GCP_NETWORK", "NON_GCP_NETWORK", "INTERNET"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `For source endpoints, type of the network where the endpoint is located. Not relevant for destination endpoints. Possible values: ["GCP_NETWORK", "NON_GCP_NETWORK", "INTERNET"]`,
 						},
 						"port": {
 							Type:     schema.TypeInt,
@@ -224,6 +294,13 @@ that you don't intend to test.`,
 								},
 							},
 						},
+						"cloud_run_job": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `A [Cloud Run](https://cloud.google.com/run) [job](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs#Job) URI.
+Applicable only to source endpoint.
+The format is: 'projects/{project}/locations/{location}/jobs/{job}'.`,
+						},
 						"cloud_run_revision": {
 							Type:        schema.TypeList,
 							Optional:    true,
@@ -245,10 +322,45 @@ that you don't intend to test.`,
 							Optional:    true,
 							Description: `A Cloud SQL instance URI.`,
 						},
+						"datastream_private_connection": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `A [Datastream Private Connection](https://docs.cloud.google.com/datastream/docs/reference/rest/v1/projects.locations.privateConnections)
+name format: 'projects/{project}/locations/{location}/privateConnections/{privateConnection}'.`,
+						},
+						"dms_private_connection": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `A [DMS Private Connection](https://docs.cloud.google.com/database-migration/docs/reference/rest/v1/projects.locations.privateConnections)
+name format: 'projects/{project}/locations/{location}/privateConnections/{privateConnection}'.`,
+						},
+						"forwarding_rule": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `A forwarding rule and its corresponding IP address represent the frontend
+configuration of a Google Cloud load balancer. Forwarding rules are also
+used for protocol forwarding, Private Service Connect and other network
+services to provide forwarding information in the control plane. Applicable
+only to destination endpoint. Format:
+'projects/{project}/global/forwardingRules/{id}' or
+'projects/{project}/regions/{region}/forwardingRules/{id}'`,
+						},
+						"fqdn": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `DNS endpoint of Google Kubernetes Engine cluster control plane.
+Requires 'gke_master_cluster' to be set, can't be used simultaneously with
+'ip_address' or 'network'. Applicable only to destination endpoint.`,
+						},
 						"gke_master_cluster": {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: `A cluster URI for Google Kubernetes Engine cluster control plane.`,
+						},
+						"gke_pod": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `A [GKE Pod](https://cloud.google.com/kubernetes-engine/docs/concepts/pod) URI.`,
 						},
 						"instance": {
 							Type:        schema.TypeString,
@@ -266,10 +378,9 @@ that you don't intend to test.`,
 							Description: `A VPC network URI.`,
 						},
 						"network_type": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"GCP_NETWORK", "NON_GCP_NETWORK", ""}),
-							Description:  `Type of the network where the endpoint is located. Possible values: ["GCP_NETWORK", "NON_GCP_NETWORK"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Type of the network where the endpoint is located. Possible values: ["GCP_NETWORK", "NON_GCP_NETWORK"]`,
 						},
 						"port": {
 							Type:     schema.TypeInt,
@@ -289,6 +400,16 @@ Cloud project.
 2. When you are using Shared VPC and the IP address that you provide is
 from the service project. In this case, the network that the IP address
 resides in is defined in the host project.`,
+						},
+						"redis_cluster": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `A Redis Cluster URI. Applicable only to destination endpoint.`,
+						},
+						"redis_instance": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `A Redis Instance URI. Applicable only to destination endpoint.`,
 						},
 					},
 				},

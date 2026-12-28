@@ -143,11 +143,10 @@ A full list of valid locations can be found by running 'gcloud kms locations lis
 				Description: `Optional. Etag of the currently stored EkmConnection.`,
 			},
 			"key_management_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"MANUAL", "CLOUD_KMS", ""}),
-				Description:  `Optional. Describes who can perform control plane operations on the EKM. If unset, this defaults to MANUAL Default value: "MANUAL" Possible values: ["MANUAL", "CLOUD_KMS"]`,
-				Default:      "MANUAL",
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `Optional. Describes who can perform control plane operations on the EKM. If unset, this defaults to MANUAL Default value: "MANUAL" Possible values: ["MANUAL", "CLOUD_KMS"]`,
+				Default:     "MANUAL",
 			},
 			"create_time": {
 				Type:     schema.TypeString,

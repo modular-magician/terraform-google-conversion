@@ -40,170 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// suppress changes on sample_rate if log_config is set to disabled.
-func suppressWhenDisabled(k, old, new string, d *schema.ResourceData) bool {
-	_, n := d.GetChange("log_config.0.enable")
-	if tpgresource.IsEmptyValue(reflect.ValueOf(n)) {
-		return true
-	}
-	return false
-}
-
-// Suppress API-returned IAP values when the iap block is omitted from configuration.
-func suppressIapDiffWhenUnset(_ string, _, _ string, d *schema.ResourceData) bool {
-	iap := d.GetRawConfig().GetAttr("iap")
-	if iap.IsNull() {
-		return true
-	}
-	return iap.IsKnown() && iap.LengthInt() == 0
-}
-
-// suppress changes on authentication_config if identity is set.
-func suppressAuthenticationConfigWhenIdentitySet(k, old, new string, d *schema.ResourceData) bool {
-	if v, ok := d.GetOk("tls_settings.0.identity"); ok && v.(string) != "" {
-		return true
-	}
-	return false
-}
-
-// Whether the backend is a global or regional NEG
-func isNegBackend(backend map[string]interface{}) bool {
-	backendGroup, ok := backend["group"]
-	if !ok {
-		return false
-	}
-
-	match, err := regexp.MatchString("(?:global|regions/[^/]+)/networkEndpointGroups", backendGroup.(string))
-	if err != nil {
-		// should not happen as long as the regexp pattern compiled correctly
-		return false
-	}
-	return match
-}
-
-func resourceGoogleComputeBackendServiceBackendHash(v interface{}) int {
-	if v == nil {
-		return 0
-	}
-
-	var buf bytes.Buffer
-	m := v.(map[string]interface{})
-	log.Printf("[DEBUG] hashing %v", m)
-
-	if group, err := tpgresource.GetRelativePath(m["group"].(string)); err != nil {
-		log.Printf("[WARN] Error on retrieving relative path of instance group: %s", err)
-		buf.WriteString(fmt.Sprintf("%s-", m["group"].(string)))
-	} else {
-		buf.WriteString(fmt.Sprintf("%s-", group))
-	}
-
-	if v, ok := m["balancing_mode"]; ok {
-		if v == nil {
-			v = ""
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["capacity_scaler"]; ok {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-	if v, ok := m["description"]; ok {
-		if v == nil {
-			v = ""
-		}
-
-		log.Printf("[DEBUG] writing description %s", v)
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_rate"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_rate_per_instance"]; ok {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-	if v, ok := m["max_connections"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_connections_per_instance"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_rate_per_instance"]; ok {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-	if v, ok := m["max_connections_per_endpoint"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_rate_per_endpoint"]; ok {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-	if v, ok := m["max_utilization"]; ok && !isNegBackend(m) {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-
-	// This is in region backend service, but not in backend service.  Should be a no-op
-	// if it's not present.
-	if v, ok := m["failover"]; ok {
-		if v == nil {
-			v = false
-		}
-		buf.WriteString(fmt.Sprintf("%v-", v.(bool)))
-	}
-
-	log.Printf("[DEBUG] computed hash value of %v from %v", tpgresource.Hashcode(buf.String()), buf.String())
-	return tpgresource.Hashcode(buf.String())
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -268,7 +104,7 @@ When the load balancing scheme is INTERNAL, this field is not used.`,
 				Optional:    true,
 				Description: `The set of backends that serve this BackendService.`,
 				Elem:        computeBackendServiceBackendSchema(),
-				Set:         resourceGoogleComputeBackendServiceBackendHash,
+				// Default schema.HashSchema is used.
 			},
 			"cdn_policy": {
 				Type:        schema.TypeList,
@@ -378,10 +214,9 @@ delimiters.`,
 							AtLeastOneOf: []string{"cdn_policy.0.cache_key_policy", "cdn_policy.0.signed_url_cache_max_age_sec"},
 						},
 						"cache_mode": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_ORIGIN_HEADERS", "FORCE_CACHE_ALL", "CACHE_ALL_STATIC", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `Specifies the cache setting for all responses from this backend.
 The possible values are: USE_ORIGIN_HEADERS, FORCE_CACHE_ALL and CACHE_ALL_STATIC Possible values: ["USE_ORIGIN_HEADERS", "FORCE_CACHE_ALL", "CACHE_ALL_STATIC"]`,
 						},
@@ -517,10 +352,9 @@ Defaults to 3.`,
 				},
 			},
 			"compression_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"AUTOMATIC", "DISABLED", ""}),
-				Description:  `Compress text responses using Brotli or gzip compression, based on the client's Accept-Encoding header. Possible values: ["AUTOMATIC", "DISABLED"]`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `Compress text responses using Brotli or gzip compression, based on the client's Accept-Encoding header. Possible values: ["AUTOMATIC", "DISABLED"]`,
 			},
 			"connection_draining_timeout_sec": {
 				Type:     schema.TypeInt,
@@ -530,6 +364,48 @@ connections, but still work to finish started).`,
 				Default: 300,
 			},
 
+			"connection_tracking_policy": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `Connection Tracking configuration for this BackendService.
+This is available only for Global External Passthrough Network Load Balancers.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"connection_persistence_on_unhealthy_backends": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `Specifies connection persistence when backends are unhealthy.
+
+If set to 'DEFAULT_FOR_PROTOCOL', the existing connections persist on
+unhealthy backends only for connection-oriented protocols (TCP and SCTP)
+and only if the Tracking Mode is PER_CONNECTION (default tracking mode)
+or the Session Affinity is configured for 5-tuple. They do not persist
+for UDP.
+
+If set to 'NEVER_PERSIST', after a backend becomes unhealthy, the existing
+connections on the unhealthy backend are never persisted on the unhealthy
+backend. They are always diverted to newly selected healthy backends
+(unless all backends are unhealthy).
+
+If set to 'ALWAYS_PERSIST', existing connections always persist on
+unhealthy backends regardless of protocol and session affinity. It is
+generally not recommended to use this mode overriding the default. Default value: "DEFAULT_FOR_PROTOCOL" Possible values: ["DEFAULT_FOR_PROTOCOL", "NEVER_PERSIST", "ALWAYS_PERSIST"]`,
+							Default: "DEFAULT_FOR_PROTOCOL",
+						},
+						"tracking_mode": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `Specifies the key used for connection tracking. For Global External Passthrough
+Network Load Balancers, only 'PER_CONNECTION' is supported.
+
+'PER_CONNECTION': The Connection Tracking is performed as per the
+Connection Key (default Hash Method) for the specific protocol. Default value: "PER_CONNECTION" Possible values: ["PER_CONNECTION"]`,
+							Default: "PER_CONNECTION",
+						},
+					},
+				},
+			},
 			"consistent_hash": {
 				Type:     schema.TypeList,
 				Optional: true,
@@ -708,9 +584,8 @@ feature which together with Service Extension allows customized and complex rout
 				Description: `If true, enable Cloud CDN for this BackendService.`,
 			},
 			"external_managed_migration_state": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"PREPARE", "TEST_BY_PERCENTAGE", "TEST_ALL_TRAFFIC", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Specifies the canary migration state. Possible values are PREPARE, TEST_BY_PERCENTAGE, and
 TEST_ALL_TRAFFIC.
 
@@ -757,9 +632,8 @@ For internal load balancing, a URL to a HealthCheck resource must be specified i
 				Set: tpgresource.SelfLinkRelativePathHash,
 			},
 			"iap": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: suppressIapDiffWhenUnset,
+				Type:     schema.TypeList,
+				Optional: true,
 				Description: `Settings for enabling Cloud Identity Aware Proxy.
 If OAuth client is not set, the Google-managed OAuth client is used.`,
 				MaxItems: 1,
@@ -787,15 +661,13 @@ If OAuth client is not set, the Google-managed OAuth client is used.`,
 				},
 			},
 			"ip_address_selection_policy": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"IPV4_ONLY", "PREFER_IPV6", "IPV6_ONLY", ""}),
-				Description:  `Specifies preference of traffic to the backend (from the proxy and from the client for proxyless gRPC). Possible values: ["IPV4_ONLY", "PREFER_IPV6", "IPV6_ONLY"]`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `Specifies preference of traffic to the backend (from the proxy and from the client for proxyless gRPC). Possible values: ["IPV4_ONLY", "PREFER_IPV6", "IPV6_ONLY"]`,
 			},
 			"load_balancing_scheme": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"EXTERNAL", "INTERNAL_SELF_MANAGED", "INTERNAL_MANAGED", "EXTERNAL_MANAGED", "EXTERNAL_PASSTHROUGH", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Indicates whether the backend service will be used with internal or
 external load balancing. A backend service created for one type of
 load balancing cannot be used with the other. For more information, refer to
@@ -852,9 +724,8 @@ by a locally installed custom policy implementation.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"name": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"ROUND_ROBIN", "LEAST_REQUEST", "RING_HASH", "RANDOM", "ORIGINAL_DESTINATION", "MAGLEV"}),
+										Type:     schema.TypeString,
+										Required: true,
 										Description: `The name of a locality load balancer policy to be used. The value
 should be one of the predefined ones as supported by localityLbPolicy,
 although at the moment only ROUND_ROBIN is supported.
@@ -898,9 +769,8 @@ The possible values are:
 				},
 			},
 			"locality_lb_policy": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ROUND_ROBIN", "LEAST_REQUEST", "RING_HASH", "RANDOM", "ORIGINAL_DESTINATION", "MAGLEV", "WEIGHTED_MAGLEV", "WEIGHTED_ROUND_ROBIN", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The load balancing algorithm used within the scope of the locality.
 The possible values are:
 
@@ -992,10 +862,9 @@ For example: orca_load_report, tls.protocol`,
 							},
 						},
 						"optional_mode": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"INCLUDE_ALL_OPTIONAL", "EXCLUDE_ALL_OPTIONAL", "CUSTOM", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `Specifies the optional logging mode for the load balancer traffic.
 Supported values: INCLUDE_ALL_OPTIONAL, EXCLUDE_ALL_OPTIONAL, CUSTOM. Possible values: ["INCLUDE_ALL_OPTIONAL", "EXCLUDE_ALL_OPTIONAL", "CUSTOM"]`,
 							AtLeastOneOf: []string{"log_config.0.enable", "log_config.0.optional_mode", "log_config.0.sample_rate"},
@@ -1029,9 +898,8 @@ Supported values: INCLUDE_ALL_OPTIONAL, EXCLUDE_ALL_OPTIONAL, CUSTOM. Possible v
 							},
 						},
 						"sample_rate": {
-							Type:             schema.TypeFloat,
-							Optional:         true,
-							DiffSuppressFunc: suppressWhenDisabled,
+							Type:     schema.TypeFloat,
+							Optional: true,
 							Description: `This field can only be specified if logging is enabled for this backend service. The value of
 the field must be in [0, 1]. This configures the sampling rate of requests to the load balancer
 where 1.0 means all logged requests are reported and 0.0 means no logged requests are reported.
@@ -1068,6 +936,13 @@ Must be from 0 to 999,999,999 inclusive.`,
 						},
 					},
 				},
+			},
+			"metadatas": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				Description: `Deployment metadata associated with the resource.
+Only applicable when 'load_balancing_scheme' is set to 'INTERNAL_SELF_MANAGED'.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"outlier_detection": {
 				Type:     schema.TypeList,
@@ -1238,10 +1113,9 @@ groups referenced by this service. Required when the load balancing
 scheme is EXTERNAL.`,
 			},
 			"protocol": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"HTTP", "HTTPS", "HTTP2", "TCP", "SSL", "UDP", "GRPC", "UNSPECIFIED", "H2C", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The protocol this BackendService uses to communicate with backends.
 The default is HTTP. Possible values are HTTP, HTTPS, HTTP2, H2C, TCP, SSL, UDP
 or GRPC. Refer to the documentation for the load balancers or for Traffic Director
@@ -1326,10 +1200,9 @@ alt name matches one of the specified values.`,
 Can only be set if load balancing scheme is EXTERNAL_MANAGED, INTERNAL_MANAGED or INTERNAL_SELF_MANAGED. For a global backend service, the service lb policy must be global. For a regional backend service, the service lb policy must be regional and in the same region.`,
 			},
 			"session_affinity": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NONE", "CLIENT_IP", "CLIENT_IP_PORT_PROTO", "CLIENT_IP_PROTO", "GENERATED_COOKIE", "HEADER_FIELD", "HTTP_COOKIE", "STRONG_COOKIE_AFFINITY", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `Type of session affinity to use. The default is NONE. Session affinity is
 not applicable if the protocol is UDP. Possible values: ["NONE", "CLIENT_IP", "CLIENT_IP_PORT_PROTO", "CLIENT_IP_PROTO", "GENERATED_COOKIE", "HEADER_FIELD", "HTTP_COOKIE", "STRONG_COOKIE_AFFINITY"]`,
 			},
@@ -1397,9 +1270,8 @@ The full range of timeout values allowed goes from 1 through 2,147,483,647 secon
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"authentication_config": {
-							Type:             schema.TypeString,
-							Optional:         true,
-							DiffSuppressFunc: suppressAuthenticationConfigWhenIdentitySet,
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Reference to the BackendAuthenticationConfig resource from the networksecurity.googleapis.com namespace.
 Can be used in authenticating TLS connections to the backend, as specified by the authenticationMode field.
 Can only be specified if authenticationMode is not NONE.`,
@@ -1508,9 +1380,8 @@ Group resource using the fully-qualified URL, rather than a
 partial URL.`,
 			},
 			"balancing_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"UTILIZATION", "RATE", "CONNECTION", "CUSTOM_METRICS", "IN_FLIGHT", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Specifies the balancing mode for this backend.
 
 For global HTTP(S) or TCP/SSL load balancing, the default is
@@ -1668,9 +1539,8 @@ either maxRate or maxRatePerInstance must be set.`,
 CPU utilization target for the group. Valid range is [0.0, 1.0].`,
 			},
 			"preference": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"PREFERRED", "DEFAULT", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `This field indicates whether this backend should be fully utilized before sending traffic to backends
 with default preference. This field cannot be set when loadBalancingScheme is set to 'EXTERNAL'. The possible values are:
   - PREFERRED: Backends with this preference level will be filled up to their capacity limits first,
@@ -1679,9 +1549,8 @@ with default preference. This field cannot be set when loadBalancingScheme is se
     traffic would be assigned based on the load balancing algorithm you use. This is the default Possible values: ["PREFERRED", "DEFAULT"]`,
 			},
 			"traffic_duration": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"LONG", "SHORT", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `This field specifies how long a connection should be kept alive for:
 - LONG: Most of the requests are expected to take more than multiple
   seconds to finish.

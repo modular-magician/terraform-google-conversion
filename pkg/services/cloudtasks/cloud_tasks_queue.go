@@ -40,14 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func suppressOmittedMaxDuration(k, old, new string, d *schema.ResourceData) bool {
-	if old == "" && new == "0s" {
-		log.Printf("[INFO] max retry is 0s and api omitted field, suppressing diff")
-		return true
-	}
-	return tpgresource.DurationDiffSuppress(k, old, new, d)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -176,10 +168,9 @@ The size of the headers must be less than 80KB. Queue-level headers to override 
 							},
 						},
 						"http_method": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"HTTP_METHOD_UNSPECIFIED", "POST", "GET", "HEAD", "PUT", "DELETE", "PATCH", "OPTIONS", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `The HTTP method to use for the request.
 
 When specified, it overrides HttpRequest for the task.
@@ -306,19 +297,17 @@ When specified, replaces the query part of the task URI. Setting the query value
 										},
 									},
 									"scheme": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"HTTP", "HTTPS", ""}),
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
 										Description: `Scheme override.
 
 When specified, the task URI scheme is replaced by the provided value (HTTP or HTTPS). Possible values: ["HTTP", "HTTPS"]`,
 									},
 									"uri_override_enforce_mode": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"ALWAYS", "IF_NOT_EXISTS", ""}),
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
 										Description: `URI Override Enforce Mode
 
 When specified, determines the Target UriOverride mode. If not specified, it defaults to ALWAYS. Possible values: ["ALWAYS", "IF_NOT_EXISTS"]`,
@@ -408,10 +397,9 @@ then increases linearly, and finally retries retries at intervals of maxBackoff
 up to maxAttempts times.`,
 						},
 						"max_retry_duration": {
-							Type:             schema.TypeString,
-							Computed:         true,
-							Optional:         true,
-							DiffSuppressFunc: suppressOmittedMaxDuration,
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `If positive, maxRetryDuration specifies the time limit for
 retrying a failed task, measured from when the task was first
 attempted. Once maxRetryDuration time has passed and the task has
@@ -455,9 +443,8 @@ default and means that no operations are logged.`,
 				Description: `The current state of the queue.`,
 			},
 			"desired_state": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"RUNNING", "PAUSED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The desired state of the queue. Use this to pause and resume the queue.
 
 * RUNNING: The queue is running. Tasks can be dispatched.

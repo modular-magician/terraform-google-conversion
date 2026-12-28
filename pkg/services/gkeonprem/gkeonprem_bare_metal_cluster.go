@@ -171,10 +171,9 @@ Example: 192.168.0.1`,
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"effect": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE", ""}),
-																Description:  `Specifies the nodes operating system (default: LINUX). Possible values: ["EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE"]`,
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Specifies the nodes operating system (default: LINUX). Possible values: ["EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE"]`,
 															},
 															"key": {
 																Type:        schema.TypeString,
@@ -459,10 +458,9 @@ Example: 192.168.0.1`,
 																Elem: &schema.Resource{
 																	Schema: map[string]*schema.Schema{
 																		"effect": {
-																			Type:         schema.TypeString,
-																			Optional:     true,
-																			ValidateFunc: verify.ValidateEnum([]string{"EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE", ""}),
-																			Description:  `Specifies the nodes operating system (default: LINUX). Possible values: ["EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE"]`,
+																			Type:        schema.TypeString,
+																			Optional:    true,
+																			Description: `Specifies the nodes operating system (default: LINUX). Possible values: ["EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE"]`,
 																		},
 																		"key": {
 																			Type:        schema.TypeString,
@@ -619,10 +617,9 @@ Example: 192.168.0.1`,
 																Elem: &schema.Resource{
 																	Schema: map[string]*schema.Schema{
 																		"effect": {
-																			Type:         schema.TypeString,
-																			Optional:     true,
-																			ValidateFunc: verify.ValidateEnum([]string{"EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE", ""}),
-																			Description:  `Specifies the nodes operating system (default: LINUX). Possible values: ["EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE"]`,
+																			Type:        schema.TypeString,
+																			Optional:    true,
+																			Description: `Specifies the nodes operating system (default: LINUX). Possible values: ["EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE"]`,
 																		},
 																		"key": {
 																			Type:        schema.TypeString,
@@ -833,9 +830,8 @@ Please refer to the field 'effective_annotations' for all of the annotations pre
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"evaluation_mode": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DISABLED", "PROJECT_SINGLETON_POLICY_ENFORCE", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Mode of operation for binauthz policy evaluation. If unspecified,
 defaults to DISABLED. Possible values: ["DISABLED", "PROJECT_SINGLETON_POLICY_ENFORCE"]`,
 						},
@@ -908,11 +904,10 @@ It defaults to "root" if not set.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"container_runtime": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"CONTAINER_RUNTIME_UNSPECIFIED", "DOCKER", "CONTAINERD", ""}),
-							Description:  `The available runtimes that can be used to run containers in a Bare Metal User Cluster. Possible values: ["CONTAINER_RUNTIME_UNSPECIFIED", "DOCKER", "CONTAINERD"]`,
+							Type:        schema.TypeString,
+							Computed:    true,
+							Optional:    true,
+							Description: `The available runtimes that can be used to run containers in a Bare Metal User Cluster. Possible values: ["CONTAINER_RUNTIME_UNSPECIFIED", "DOCKER", "CONTAINERD"]`,
 						},
 						"max_pods_per_node": {
 							Type:     schema.TypeInt,
@@ -1009,10 +1004,9 @@ For example ["127.0.0.1", "example.com", ".corp", "localhost"].`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"policy": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"SERIAL", "CONCURRENT", ""}),
-							Description:  `Specifies which upgrade policy to use. Possible values: ["SERIAL", "CONCURRENT"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Specifies which upgrade policy to use. Possible values: ["SERIAL", "CONCURRENT"]`,
 						},
 					},
 				},

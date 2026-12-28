@@ -40,24 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// customizeDiff func for additional checks on google_compute_router properties:
-func resourceComputeRouterCustomDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-
-	block := diff.Get("bgp.0").(map[string]interface{})
-	advertiseMode := block["advertise_mode"]
-	advertisedGroups := block["advertised_groups"].([]interface{})
-	advertisedIPRanges := block["advertised_ip_ranges"].(*schema.Set).List()
-
-	if advertiseMode == "DEFAULT" && len(advertisedGroups) != 0 {
-		return fmt.Errorf("Error in bgp: advertised_groups cannot be specified when using advertise_mode DEFAULT")
-	}
-	if advertiseMode == "DEFAULT" && len(advertisedIPRanges) != 0 {
-		return fmt.Errorf("Error in bgp: advertised_ip_ranges cannot be specified when using advertise_mode DEFAULT")
-	}
-
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -96,10 +78,9 @@ func ResourceComputeRouter() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateGCEName,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Name of the resource. The name must be 1-63 characters long, and
 comply with RFC1035. Specifically, the name must be 1-63 characters
 long and match the regular expression '[a-z]([-a-z0-9]*[a-z0-9])?'
@@ -115,20 +96,18 @@ except the last character, which cannot be a dash.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"asn": {
-							Type:         schema.TypeInt,
-							Required:     true,
-							ValidateFunc: verify.ValidateRFC6996Asn,
+							Type:     schema.TypeInt,
+							Required: true,
 							Description: `Local BGP Autonomous System Number (ASN). Must be an RFC6996
 private ASN, either 16-bit or 32-bit. The value will be fixed for
 this router resource. All VPN tunnels that link to this router
 will have the same local ASN.`,
 						},
 						"advertise_mode": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DEFAULT", "CUSTOM", ""}),
-							Description:  `User-specified flag to indicate which mode to use for advertisement. Default value: "DEFAULT" Possible values: ["DEFAULT", "CUSTOM"]`,
-							Default:      "DEFAULT",
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `User-specified flag to indicate which mode to use for advertisement. Default value: "DEFAULT" Possible values: ["DEFAULT", "CUSTOM"]`,
+							Default:     "DEFAULT",
 						},
 						"advertised_groups": {
 							Type:     schema.TypeList,

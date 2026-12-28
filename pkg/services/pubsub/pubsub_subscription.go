@@ -40,40 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func comparePubsubSubscriptionExpirationPolicy(_, old, new string, _ *schema.ResourceData) bool {
-	trimmedNew := strings.TrimLeft(new, "0")
-	trimmedOld := strings.TrimLeft(old, "0")
-	if strings.Contains(trimmedNew, ".") {
-		trimmedNew = strings.TrimRight(strings.TrimSuffix(trimmedNew, "s"), "0") + "s"
-	}
-	if strings.Contains(trimmedOld, ".") {
-		trimmedOld = strings.TrimRight(strings.TrimSuffix(trimmedOld, "s"), "0") + "s"
-	}
-	return trimmedNew == trimmedOld
-}
-
-func IgnoreMissingKeyInMap(key string) schema.SchemaDiffSuppressFunc {
-	return func(k, old, new string, d *schema.ResourceData) bool {
-		log.Printf("[DEBUG] - suppressing diff %q with old %q, new %q", k, old, new)
-		if strings.HasSuffix(k, ".%") {
-			oldNum, err := strconv.Atoi(old)
-			if err != nil {
-				log.Printf("[ERROR] could not parse %q as number, no longer attempting diff suppress", old)
-				return false
-			}
-			newNum, err := strconv.Atoi(new)
-			if err != nil {
-				log.Printf("[ERROR] could not parse %q as number, no longer attempting diff suppress", new)
-				return false
-			}
-			return oldNum+1 == newNum
-		} else if strings.HasSuffix(k, "."+key) {
-			return old == ""
-		}
-		return false
-	}
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -473,9 +439,8 @@ is 1 day.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"ttl": {
-							Type:             schema.TypeString,
-							Required:         true,
-							DiffSuppressFunc: comparePubsubSubscriptionExpirationPolicy,
+							Type:     schema.TypeString,
+							Required: true,
 							Description: `Specifies the "time-to-live" duration for an associated resource. The
 resource expires if it is not active for a period of ttl.
 If ttl is set to "", the associated resource never expires.
@@ -486,10 +451,9 @@ Example - "3.5s".`,
 				},
 			},
 			"filter": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^[\s\S]{0,256}$`),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The subscription only delivers the messages that match the filter.
 Pub/Sub automatically acknowledges the messages that don't match the filter. You can filter messages
 by their attributes. The maximum length of a filter is 256 bytes. After creating the subscription,
@@ -585,10 +549,9 @@ message data using a user-specified compression algorithm.`,
 Possible values include 'ZLIB'.`,
 									},
 									"compression_mode": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"COMPRESS", "DECOMPRESS"}),
-										Description:  `Specifies whether to compress or decompress the message. Possible values: ["COMPRESS", "DECOMPRESS"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Specifies whether to compress or decompress the message. Possible values: ["COMPRESS", "DECOMPRESS"]`,
 									},
 								},
 							},
@@ -668,9 +631,8 @@ For example, a Webhook endpoint might use
 "https://example.com/push".`,
 						},
 						"attributes": {
-							Type:             schema.TypeMap,
-							Optional:         true,
-							DiffSuppressFunc: IgnoreMissingKeyInMap("x-goog-version"),
+							Type:     schema.TypeMap,
+							Optional: true,
 							Description: `Endpoint configuration attributes.
 
 Every endpoint has a set of API supported attributes that can

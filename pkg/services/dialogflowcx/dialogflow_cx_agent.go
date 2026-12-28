@@ -290,10 +290,9 @@ to Dialogflow responses. Feature works only if interaction logging is enabled in
 				},
 			},
 			"description": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: validation.StringLenBetween(0, 500),
-				Description:  `The description of this agent. The maximum length is 500 characters. If exceeded, the request is rejected.`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `The description of this agent. The maximum length is 500 characters. If exceeded, the request is rejected.`,
 			},
 			"enable_multi_language_training": {
 				Type:        schema.TypeBool,
@@ -390,10 +389,8 @@ Format: projects/{Project ID}/locations/{Location ID}/collections/{Collection ID
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"default_end_user_metadata": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: validation.StringIsJSON,
-							StateFunc:    func(v interface{}) string { s, _ := structure.NormalizeJsonString(v); return s },
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Default end user metadata, used when processing DetectIntent requests. Recommended to be filled as a template instead of hard-coded value, for example { "age": "$session.params.age" }.
 The data will be merged with the [QueryParameters.end_user_metadata](https://cloud.google.com/dialogflow/cx/docs/reference/rest/v3/QueryParameters#FIELDS.end_user_metadata)
 in [DetectIntentRequest.query_params](https://cloud.google.com/dialogflow/cx/docs/reference/rest/v3/projects.locations.agents.sessions/detectIntent#body.request_body.FIELDS.query_params) during query processing.
@@ -445,10 +442,8 @@ This field uses JSON data as a string. The value provided must be a valid JSON r
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"synthesize_speech_configs": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: validation.StringIsJSON,
-							StateFunc:    func(v interface{}) string { s, _ := structure.NormalizeJsonString(v); return s },
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Configuration of how speech should be synthesized, mapping from [language](https://cloud.google.com/dialogflow/cx/docs/reference/language) to [SynthesizeSpeechConfig](https://cloud.google.com/dialogflow/cx/docs/reference/rest/v3/projects.locations.agents#synthesizespeechconfig).
 These settings affect:
 * The phone gateway synthesize configuration set via Agent.text_to_speech_settings.

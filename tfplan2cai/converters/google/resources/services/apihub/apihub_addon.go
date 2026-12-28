@@ -50,46 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-type apihubAddonResourceDiff interface {
-	tpgresource.TerraformResourceDiff
-	Id() string
-}
-
-func apihubAddonCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	return apihubAddonCustomizeDiffFunc(diff)
-}
-
-func apihubAddonCustomizeDiffFunc(diff apihubAddonResourceDiff) error {
-	if diff.Id() != "" && diff.HasChange("config") {
-		if state, ok := diff.GetOk("state"); ok && state.(string) != "ACTIVE" {
-			return fmt.Errorf("addon is in state %q; ManageAddonConfig requires ACTIVE", state.(string))
-		}
-	}
-	if v, ok := diff.GetOk("config.0.gateway_plugin_addon_config.0.gateway_plugin_configs"); ok {
-		configs := v.([]interface{})
-		for i, raw := range configs {
-			cfg, ok := raw.(map[string]interface{})
-			if !ok {
-				continue
-			}
-			setCount := 0
-			if _, ok := cfg["apigee_x_hybrid_config"]; ok && len(cfg["apigee_x_hybrid_config"].([]interface{})) > 0 {
-				setCount++
-			}
-			if _, ok := cfg["apigee_edge_config"]; ok && len(cfg["apigee_edge_config"].([]interface{})) > 0 {
-				setCount++
-			}
-			if _, ok := cfg["apigee_opdk_config"]; ok && len(cfg["apigee_opdk_config"].([]interface{})) > 0 {
-				setCount++
-			}
-			if setCount != 1 {
-				return fmt.Errorf("config.0.gateway_plugin_addon_config.0.gateway_plugin_configs.%d: exactly one of apigee_x_hybrid_config, apigee_edge_config, or apigee_opdk_config must be set, but %d were set", i, setCount)
-			}
-		}
-	}
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

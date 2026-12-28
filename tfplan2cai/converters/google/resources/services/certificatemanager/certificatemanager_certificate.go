@@ -50,13 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func certManagerDefaultScopeDiffSuppress(_, old, new string, diff *schema.ResourceData) bool {
-	if old == "" && new == "DEFAULT" || old == "DEFAULT" && new == "" {
-		return true
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

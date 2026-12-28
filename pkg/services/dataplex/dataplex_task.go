@@ -121,11 +121,10 @@ func ResourceDataplexTask() *schema.Resource {
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ON_DEMAND", "RECURRING"}),
-							Description:  `Trigger type of the user-specified Task Possible values: ["ON_DEMAND", "RECURRING"]`,
+							Type:        schema.TypeString,
+							Required:    true,
+							ForceNew:    true,
+							Description: `Trigger type of the user-specified Task Possible values: ["ON_DEMAND", "RECURRING"]`,
 						},
 						"disabled": {
 							Type:        schema.TypeBool,

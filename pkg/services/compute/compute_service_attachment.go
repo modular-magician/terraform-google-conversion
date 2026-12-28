@@ -40,50 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Hash based on key, which is either project_id_or_num or network_url.
-func computeServiceAttachmentConsumerAcceptListsHash(v interface{}) int {
-	if v == nil {
-		return 0
-	}
-
-	var buf bytes.Buffer
-	m := v.(map[string]interface{})
-	log.Printf("[DEBUG] hashing %v", m)
-
-	if v, ok := m["project_id_or_num"]; ok {
-		if v == nil {
-			v = ""
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-
-	if v, ok := m["network_url"]; ok {
-		if v == nil {
-			v = ""
-		} else {
-			if networkUrl, err := tpgresource.GetRelativePath(v.(string)); err != nil {
-				log.Printf("[WARN] Error on retrieving relative path of network url: %s", err)
-			} else {
-				v = networkUrl
-			}
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-
-	if v, ok := m["connection_limit"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-
-	log.Printf("[DEBUG] computed hash value of %v from %v", tpgresource.Hashcode(buf.String()), buf.String())
-	return tpgresource.Hashcode(buf.String())
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -167,7 +123,7 @@ except the last character, which cannot be a dash.`,
 				Description: `An array of projects that are allowed to connect to this service
 attachment.`,
 				Elem: computeServiceAttachmentConsumerAcceptListsSchema(),
-				Set:  computeServiceAttachmentConsumerAcceptListsHash,
+				// Default schema.HashSchema is used.
 			},
 			"consumer_reject_lists": {
 				Type:     schema.TypeSet,
@@ -195,6 +151,12 @@ supported is 1.`,
 				Elem: &schema.Schema{
 					Type: schema.TypeString,
 				},
+			},
+			"metadata": {
+				Type:        schema.TypeMap,
+				Optional:    true,
+				Description: `Metadata of the service attachment.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
 			"nat_ips_per_endpoint": {
 				Type:        schema.TypeInt,
@@ -246,6 +208,11 @@ attachment.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{},
 				},
+			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
 			},
 			"fingerprint": {
 				Type:     schema.TypeString,

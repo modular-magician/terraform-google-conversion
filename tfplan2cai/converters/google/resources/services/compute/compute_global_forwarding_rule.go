@@ -112,6 +112,18 @@ func GetComputeGlobalForwardingRuleCaiObject(d tpgresource.TerraformResourceData
 
 func GetComputeGlobalForwardingRuleApiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	allPortsProp, err := expandComputeGlobalForwardingRuleAllPorts(d.Get("all_ports"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("all_ports"); !tpgresource.IsEmptyValue(reflect.ValueOf(allPortsProp)) && (ok || !reflect.DeepEqual(v, allPortsProp)) {
+		obj["allPorts"] = allPortsProp
+	}
+	portsProp, err := expandComputeGlobalForwardingRulePorts(d.Get("ports"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("ports"); !tpgresource.IsEmptyValue(reflect.ValueOf(portsProp)) && (ok || !reflect.DeepEqual(v, portsProp)) {
+		obj["ports"] = portsProp
+	}
 	backendServiceProp, err := expandComputeGlobalForwardingRuleBackendService(d.Get("backend_service"), d, config)
 	if err != nil {
 		return nil, err
@@ -226,12 +238,6 @@ func GetComputeGlobalForwardingRuleApiObject(d tpgresource.TerraformResourceData
 	} else if v, ok := d.GetOkExists("source_ip_ranges"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceIpRangesProp)) && (ok || !reflect.DeepEqual(v, sourceIpRangesProp)) {
 		obj["sourceIpRanges"] = sourceIpRangesProp
 	}
-	allowPscGlobalAccessProp, err := expandComputeGlobalForwardingRuleAllowPscGlobalAccess(d.Get("allow_psc_global_access"), d, config)
-	if err != nil {
-		return nil, err
-	} else if v, ok := d.GetOkExists("allow_psc_global_access"); !tpgresource.IsEmptyValue(reflect.ValueOf(allowPscGlobalAccessProp)) && (ok || !reflect.DeepEqual(v, allowPscGlobalAccessProp)) {
-		obj["allowPscGlobalAccess"] = allowPscGlobalAccessProp
-	}
 	noAutomateDnsZoneProp, err := expandComputeGlobalForwardingRuleNoAutomateDnsZone(d.Get("no_automate_dns_zone"), d, config)
 	if err != nil {
 		return nil, err
@@ -246,6 +252,14 @@ func GetComputeGlobalForwardingRuleApiObject(d tpgresource.TerraformResourceData
 	}
 
 	return obj, nil
+}
+
+func expandComputeGlobalForwardingRuleAllPorts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeGlobalForwardingRulePorts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v.(*schema.Set).List(), nil
 }
 
 func expandComputeGlobalForwardingRuleBackendService(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -441,10 +455,6 @@ func expandComputeGlobalForwardingRuleServiceDirectoryRegistrationsServiceDirect
 }
 
 func expandComputeGlobalForwardingRuleSourceIpRanges(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	return v, nil
-}
-
-func expandComputeGlobalForwardingRuleAllowPscGlobalAccess(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

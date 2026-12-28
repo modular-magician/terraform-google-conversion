@@ -40,45 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func QuotaPreferredValueDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	o, n := d.GetChange(k)
-
-	oldEmpty := o == nil || o == ""
-	newEmpty := n == nil || n == ""
-
-	return (oldEmpty && n == "0") || (o == "0" && newEmpty)
-}
-
-// ignore_safety_checks is a comma-separated list sent as the repeated
-// ignoreSafetyChecks query parameter.
-func splitQuotaPreferenceIgnoreSafetyChecks(v string) []string {
-	var checks []string
-	for _, check := range strings.Split(v, ",") {
-		checks = append(checks, strings.TrimSpace(check))
-	}
-	return checks
-}
-
-func validateQuotaPreferenceIgnoreSafetyChecks(v interface{}, k string) (ws []string, errs []error) {
-	value := v.(string)
-	if value == "" {
-		return
-	}
-	checks := splitQuotaPreferenceIgnoreSafetyChecks(value)
-	for _, check := range checks {
-		switch check {
-		case "QUOTA_DECREASE_BELOW_USAGE", "QUOTA_DECREASE_PERCENTAGE_TOO_HIGH":
-		case "QUOTA_SAFETY_CHECK_UNSPECIFIED":
-			if len(checks) > 1 {
-				errs = append(errs, fmt.Errorf("%q: QUOTA_SAFETY_CHECK_UNSPECIFIED cannot be combined with other values", k))
-			}
-		default:
-			errs = append(errs, fmt.Errorf("%q contains an invalid value %q, expected a comma-separated list of QUOTA_SAFETY_CHECK_UNSPECIFIED, QUOTA_DECREASE_BELOW_USAGE, QUOTA_DECREASE_PERCENTAGE_TOO_HIGH", k, check))
-		}
-	}
-	return
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -124,10 +85,9 @@ func ResourceCloudQuotasQuotaPreference() *schema.Resource {
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"preferred_value": {
-							Type:             schema.TypeString,
-							Required:         true,
-							DiffSuppressFunc: QuotaPreferredValueDiffSuppress,
-							Description:      `The preferred value. Must be greater than or equal to -1. If set to -1, it means the value is "unlimited".`,
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: `The preferred value. Must be greater than or equal to -1. If set to -1, it means the value is "unlimited".`,
 						},
 						"annotations": {
 							Type:     schema.TypeMap,
@@ -159,9 +119,8 @@ Example: '{"provider": "Foo Inc"}' where "provider" is a service specific dimens
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"ignore_safety_checks": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: validateQuotaPreferenceIgnoreSafetyChecks,
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `A comma-separated list of quota safety checks to be ignored, for example
 'QUOTA_DECREASE_BELOW_USAGE,QUOTA_DECREASE_PERCENTAGE_TOO_HIGH'. Possible
 values are 'QUOTA_SAFETY_CHECK_UNSPECIFIED', 'QUOTA_DECREASE_BELOW_USAGE' and

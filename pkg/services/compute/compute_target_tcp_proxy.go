@@ -102,10 +102,9 @@ the loadBalancingScheme is set to INTERNAL_MANAGED.`,
 				Description: `An optional description of this resource.`,
 			},
 			"load_balancing_scheme": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"EXTERNAL", "EXTERNAL_MANAGED", "INTERNAL_MANAGED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Specifies the load balancer type. A target TCP proxy created for one type
 of load balancer cannot be used with another. For more information, refer
 to [Summary of types of Google Cloud load balancers](https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview#summary-gclb). Possible values: ["EXTERNAL", "EXTERNAL_MANAGED", "INTERNAL_MANAGED"]`,
@@ -120,9 +119,8 @@ to [Summary of types of Google Cloud load balancers](https://docs.cloud.google.c
 this target proxy has a loadBalancingScheme set to INTERNAL_SELF_MANAGED.`,
 			},
 			"proxy_header": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NONE", "PROXY_V1", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Specifies the type of proxy header to append before sending data to
 the backend. Default value: "NONE" Possible values: ["NONE", "PROXY_V1"]`,
 				Default: "NONE",

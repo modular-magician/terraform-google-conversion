@@ -50,12 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// Suppresses a diff on cases like 1:00 when it should be 01:00.
-// Because API will normalize this value
-func HourlyFormatSuppressDiff(_, old, new string, _ *schema.ResourceData) bool {
-	return old == "0"+new
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -276,6 +270,13 @@ func expandComputeResourcePolicySnapshotSchedulePolicyScheduleHourlySchedule(v i
 		transformed["startTime"] = transformedStartTime
 	}
 
+	transformedDuration, err := expandComputeResourcePolicySnapshotSchedulePolicyScheduleHourlyScheduleDuration(original["duration"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDuration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["duration"] = transformedDuration
+	}
+
 	return transformed, nil
 }
 
@@ -284,6 +285,10 @@ func expandComputeResourcePolicySnapshotSchedulePolicyScheduleHourlyScheduleHour
 }
 
 func expandComputeResourcePolicySnapshotSchedulePolicyScheduleHourlyScheduleStartTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeResourcePolicySnapshotSchedulePolicyScheduleHourlyScheduleDuration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -313,6 +318,13 @@ func expandComputeResourcePolicySnapshotSchedulePolicyScheduleDailySchedule(v in
 		transformed["startTime"] = transformedStartTime
 	}
 
+	transformedDuration, err := expandComputeResourcePolicySnapshotSchedulePolicyScheduleDailyScheduleDuration(original["duration"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDuration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["duration"] = transformedDuration
+	}
+
 	return transformed, nil
 }
 
@@ -321,6 +333,10 @@ func expandComputeResourcePolicySnapshotSchedulePolicyScheduleDailyScheduleDaysI
 }
 
 func expandComputeResourcePolicySnapshotSchedulePolicyScheduleDailyScheduleStartTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeResourcePolicySnapshotSchedulePolicyScheduleDailyScheduleDuration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -374,6 +390,13 @@ func expandComputeResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayO
 			transformed["day"] = transformedDay
 		}
 
+		transformedDuration, err := expandComputeResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeeksDuration(original["duration"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDuration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["duration"] = transformedDuration
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -384,6 +407,10 @@ func expandComputeResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayO
 }
 
 func expandComputeResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeeksDay(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeeksDuration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

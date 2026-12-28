@@ -102,7 +102,6 @@ address or omitted to allow GCP to choose a valid one for you.`,
 				Type:             schema.TypeString,
 				Optional:         true,
 				ForceNew:         true,
-				ValidateFunc:     verify.ValidateEnum([]string{"EXTERNAL", "INTERNAL", ""}),
 				DiffSuppressFunc: tpgresource.EmptyOrDefaultStringSuppress("EXTERNAL"),
 				Description: `The type of the address to reserve.
 
@@ -134,7 +133,6 @@ Partial URL, as in:
 				Type:             schema.TypeString,
 				Optional:         true,
 				ForceNew:         true,
-				ValidateFunc:     verify.ValidateEnum([]string{"IPV4", "IPV6", ""}),
 				DiffSuppressFunc: tpgresource.EmptyOrDefaultStringSuppress("IPV4"),
 				Description:      `The IP Version that will be used by this address. The default value is 'IPV4'. Possible values: ["IPV4", "IPV6"]`,
 			},
@@ -158,6 +156,14 @@ must be in RFC1918 space. The network cannot be deleted if there are
 any reserved IP ranges referring to it.
 
 This should only be set when using an Internal address.`,
+			},
+			"network_tier": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
+				Description: `The networking tier used for configuring this address. If this field is not
+specified, it is assumed to be PREMIUM. Possible values: ["PREMIUM"]`,
 			},
 			"prefix_length": {
 				Type:     schema.TypeInt,
@@ -201,12 +207,28 @@ when purpose=PRIVATE_SERVICE_CONNECT`,
 				Description: `The fingerprint used for optimistic locking of this resource.  Used
 internally during updates.`,
 			},
+			"status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of the address, which can be one of 'RESERVING', 'RESERVED', or 'IN_USE'.
+An address that is 'RESERVING' is currently in the process of being reserved.
+A 'RESERVED' address is currently reserved and available to use. An 'IN_USE' address is
+currently being used by another resource and is not available.`,
+			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
 				Computed: true,
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"users": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The URLs of the resources that are using this address.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
 			},
 			"project": {
 				Type:     schema.TypeString,

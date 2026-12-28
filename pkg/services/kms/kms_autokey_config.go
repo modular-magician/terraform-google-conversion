@@ -40,11 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func folderPrefixSuppress(_, old, new string, d *schema.ResourceData) bool {
-	prefix := "folders/"
-	return prefix+old == new || prefix+new == old
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -83,11 +78,10 @@ func ResourceKMSAutokeyConfig() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"folder": {
-				Type:             schema.TypeString,
-				Required:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: folderPrefixSuppress,
-				Description:      `The folder for which to retrieve config.`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `The folder for which to retrieve config.`,
 			},
 			"key_project": {
 				Type:     schema.TypeString,
@@ -97,10 +91,9 @@ CryptoKey for any new KeyHandle the Developer creates. Should have the form
 'projects/<project_id_or_number>'.`,
 			},
 			"key_project_resolution_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"DEDICATED_KEY_PROJECT", "RESOURCE_PROJECT", "DISABLED", ""}),
-				Description:  `How Autokey determines which project to use when provisioning CMEK keys. Possible values: ["DEDICATED_KEY_PROJECT", "RESOURCE_PROJECT", "DISABLED"]`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `How Autokey determines which project to use when provisioning CMEK keys. Possible values: ["DEDICATED_KEY_PROJECT", "RESOURCE_PROJECT", "DISABLED"]`,
 			},
 			"etag": {
 				Type:        schema.TypeString,

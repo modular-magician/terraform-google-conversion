@@ -50,14 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// For managed SSL certs, if new is an absolute FQDN (trailing '.') but old isn't, treat them as equals.
-func AbsoluteDomainSuppress(k, old, new string, _ *schema.ResourceData) bool {
-	if strings.HasPrefix(k, "managed.0.domains.") {
-		return old == strings.TrimRight(new, ".") || new == strings.TrimRight(old, ".")
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -175,11 +167,40 @@ func expandComputeManagedSslCertificateManaged(v interface{}, d tpgresource.Terr
 		transformed["domains"] = transformedDomains
 	}
 
+	transformedStatus, err := expandComputeManagedSslCertificateManagedStatus(original["status"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStatus); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["status"] = transformedStatus
+	}
+
+	transformedDomainStatus, err := expandComputeManagedSslCertificateManagedDomainStatus(original["domain_status"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDomainStatus); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["domainStatus"] = transformedDomainStatus
+	}
+
 	return transformed, nil
 }
 
 func expandComputeManagedSslCertificateManagedDomains(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandComputeManagedSslCertificateManagedStatus(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeManagedSslCertificateManagedDomainStatus(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandComputeManagedSslCertificateType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {

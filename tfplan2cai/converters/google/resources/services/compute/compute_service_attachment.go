@@ -50,50 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// Hash based on key, which is either project_id_or_num or network_url.
-func computeServiceAttachmentConsumerAcceptListsHash(v interface{}) int {
-	if v == nil {
-		return 0
-	}
-
-	var buf bytes.Buffer
-	m := v.(map[string]interface{})
-	log.Printf("[DEBUG] hashing %v", m)
-
-	if v, ok := m["project_id_or_num"]; ok {
-		if v == nil {
-			v = ""
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-
-	if v, ok := m["network_url"]; ok {
-		if v == nil {
-			v = ""
-		} else {
-			if networkUrl, err := tpgresource.GetRelativePath(v.(string)); err != nil {
-				log.Printf("[WARN] Error on retrieving relative path of network url: %s", err)
-			} else {
-				v = networkUrl
-			}
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-
-	if v, ok := m["connection_limit"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-
-	log.Printf("[DEBUG] computed hash value of %v from %v", tpgresource.Hashcode(buf.String()), buf.String())
-	return tpgresource.Hashcode(buf.String())
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -239,6 +195,12 @@ func GetComputeServiceAttachmentApiObject(d tpgresource.TerraformResourceData, c
 		return nil, err
 	} else if v, ok := d.GetOkExists("propagated_connection_limit"); !tpgresource.IsEmptyValue(reflect.ValueOf(propagatedConnectionLimitProp)) && (ok || !reflect.DeepEqual(v, propagatedConnectionLimitProp)) {
 		obj["propagatedConnectionLimit"] = propagatedConnectionLimitProp
+	}
+	metadataProp, err := expandComputeServiceAttachmentMetadata(d.Get("metadata"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("metadata"); ok || (v != nil && !reflect.DeepEqual(v, metadataProp)) {
+		obj["metadata"] = metadataProp
 	}
 	regionProp, err := expandComputeServiceAttachmentRegion(d.Get("region"), d, config)
 	if err != nil {
@@ -426,6 +388,17 @@ func expandComputeServiceAttachmentReconcileConnections(v interface{}, d tpgreso
 
 func expandComputeServiceAttachmentPropagatedConnectionLimit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandComputeServiceAttachmentMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandComputeServiceAttachmentRegion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {

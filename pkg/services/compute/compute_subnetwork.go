@@ -40,280 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-import (
-	"net"
-)
-
-// Whether the IP CIDR change shrinks the block.
-func IsShrinkageIpCidr(_ context.Context, old, new, _ interface{}) bool {
-	_, oldCidr, oldErr := net.ParseCIDR(old.(string))
-	_, newCidr, newErr := net.ParseCIDR(new.(string))
-
-	if oldErr != nil || newErr != nil {
-		// This should never happen. The ValidateFunc on the field ensures it.
-		return false
-	}
-
-	oldOnes, oldBits := oldCidr.Mask.Size()
-	newOnes, newBits := newCidr.Mask.Size()
-
-	if oldBits == newBits && newOnes <= oldOnes && newCidr.Contains(oldCidr.IP) {
-		// This is a CIDR range expansion, no need to ForceNew, we have an update method for it.
-		return false
-	}
-
-	return true
-}
-
-func sendSecondaryIpRangeIfEmptyDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	// on create, return immediately as we don't need to determine if the value is empty or not
-	if diff.Id() == "" {
-		return nil
-	}
-
-	configSecondaryIpRange := diff.GetRawConfig().GetAttr("secondary_ip_range")
-	if !configSecondaryIpRange.IsKnown() {
-		return nil
-	}
-	configValueIsEmpty := configSecondaryIpRange.IsNull() || configSecondaryIpRange.LengthInt() == 0
-
-	stateSecondaryIpRange := diff.GetRawState().GetAttr("secondary_ip_range")
-	if !stateSecondaryIpRange.IsKnown() {
-		return nil
-	}
-	stateValueIsEmpty := stateSecondaryIpRange.IsNull() || stateSecondaryIpRange.LengthInt() == 0
-
-	log.Printf("[DEBUG] sendSecondaryIpRangeIfEmptyDiff: configValueIsEmpty=%t, stateValueIsEmpty=%t", configValueIsEmpty, stateValueIsEmpty)
-
-	if configValueIsEmpty && !stateValueIsEmpty {
-		v := diff.Get("send_secondary_ip_range_if_empty")
-		log.Printf("[DEBUG] sendSecondaryIpRangeIfEmptyDiff: send_secondary_ip_range_if_empty=%v", v)
-		// Only force if explicitly requested via the flag
-		if v != nil && v.(bool) {
-			log.Printf("[DEBUG] sendSecondaryIpRangeIfEmptyDiff: forcing secondary_ip_range to newly empty")
-			err := diff.SetNew("secondary_ip_range", make([]interface{}, 0))
-			if err != nil {
-				log.Printf("[ERROR] sendSecondaryIpRangeIfEmptyDiff: failed to SetNew: %s", err)
-				return fmt.Errorf("failed to set secondary_ip_range to empty: %w", err)
-			}
-		}
-	}
-
-	return nil
-}
-
-func IpDiffSuppress(_, old, new string, d *schema.ResourceData) bool {
-	if d.Id() == "" {
-		return false
-	}
-	return ipEqual(old, new)
-}
-
-// CustomDiff function for secondary_ip_range.
-// Normalizes old state and new config sets before Set comparison to prevent false TypeSet diffs.
-// Specifically handles two Beta-only scenarios where state diverges from HCL config:
-// 1. Automatically inherits allocated ULA CIDRs from state when omitted in HCL config.
-// 2. Normalizes ip_collection self-links to relative paths to match user config short names.
-func resourceComputeSubnetworkSecondaryIpRangeCustomDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	return resourceComputeSubnetworkSecondaryIpRangeCustomDiffFunc(diff)
-}
-
-func resourceComputeSubnetworkSecondaryIpRangeCustomDiffFunc(diff tpgresource.TerraformResourceDiff) error {
-	return nil
-}
-
-// Fields that are immutable except during the in-place upgrade of a subnetwork's stack_type from
-// IPV4_ONLY to IPV4_IPV6 (dual stack). Changing them at any other time requires recreating the subnetwork.
-var subnetworkIpv6ConditionallyImmutableFields = []string{
-	"ipv6_access_type",
-	"ip_collection",
-	"external_ipv6_prefix",
-}
-
-// CustomDiff function that forces recreation of the subnetwork when ipv6_access_type, ip_collection,
-// or external_ipv6_prefix change, unless the change is part of upgrading stack_type from IPV4_ONLY to
-// IPV4_IPV6.
-func resourceComputeSubnetworkIpv6ConditionalForceNew(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	// Nothing to force on create.
-	if diff.Id() == "" {
-		return nil
-	}
-	return resourceComputeSubnetworkIpv6ConditionalForceNewFunc(diff)
-}
-
-func resourceComputeSubnetworkIpv6ConditionalForceNewFunc(diff tpgresource.TerraformResourceDiff) error {
-	return nil
-}
-
-func ipEqual(old, new string) bool {
-	if old == "" || new == "" {
-		return old == new
-	}
-	addr_netmask_old := strings.Split(old, "/")
-	addr_netmask_new := strings.Split(new, "/")
-
-	if !((len(addr_netmask_old)) == 2 && (len(addr_netmask_new) == 2)) {
-		return false
-	}
-
-	addr_old := net.ParseIP(addr_netmask_old[0])
-	if addr_old == nil {
-		return false
-	}
-	addr_new := net.ParseIP(addr_netmask_new[0])
-	if addr_new == nil {
-		return false
-	}
-
-	return net.IP.Equal(addr_old, addr_new) && addr_netmask_old[1] == addr_netmask_new[1]
-}
-
-func mergeSurvivor(oldEl, newEl interface{}, ipCidrExplicit bool) interface{} {
-	if oldEl == nil {
-		return newEl
-	}
-	if newEl == nil {
-		return oldEl
-	}
-
-	oldMap := oldEl.(map[string]interface{})
-	newMap := newEl.(map[string]interface{})
-
-	merged := make(map[string]interface{})
-	for k, v := range oldMap {
-		merged[k] = v
-	}
-
-	for k, v := range newMap {
-		if k == "ip_cidr_range" {
-			oldVal, _ := oldMap[k].(string)
-			newVal, _ := v.(string)
-			if ipEqual(oldVal, newVal) {
-				// If they are semantically equal, always prefer the old state value to avoid diffs
-				continue
-			}
-			if !ipCidrExplicit && oldVal != "" {
-				continue
-			}
-		}
-		if k == "ip_collection" || k == "reserved_internal_range" {
-			oldVal, _ := oldMap[k].(string)
-			newVal, _ := v.(string)
-			if tpgresource.CompareSelfLinkOrResourceName("", oldVal, newVal, nil) {
-				continue
-			}
-		}
-		merged[k] = v
-	}
-
-	return merged
-}
-
-func resourceComputeSubnetworkSecondaryIpRangeSetStyleDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	if diff.Id() == "" {
-		return nil
-	}
-
-	keys := diff.GetChangedKeysPrefix("secondary_ip_range")
-	if len(keys) == 0 {
-		log.Printf("[DEBUG] SetStyleDiff: no changed keys prefix, exiting early")
-		return nil
-	}
-
-	oldRaw, newRaw := diff.GetChange("secondary_ip_range")
-	old := oldRaw.([]interface{})
-	new := newRaw.([]interface{})
-
-	log.Printf("[DEBUG] SetStyleDiff: starting. old len=%d, new len=%d", len(old), len(new))
-	log.Printf("[DEBUG] SetStyleDiff: old=%v", old)
-	log.Printf("[DEBUG] SetStyleDiff: new=%v", new)
-
-	// Extract explicit CIDRs from HCL config to prevent wrong index-based computed inheritance
-	explicitCidrByName := make(map[string]bool)
-	rawConfig := diff.GetRawConfig().GetAttr("secondary_ip_range")
-	if rawConfig.IsKnown() && !rawConfig.IsNull() {
-		for _, item := range rawConfig.AsValueSlice() {
-			if item.IsKnown() && !item.IsNull() && item.GetAttr("range_name").IsKnown() && !item.GetAttr("range_name").IsNull() {
-				nameVal := item.GetAttr("range_name").AsString()
-				if nameVal != "" {
-					if cidrVal := item.GetAttr("ip_cidr_range"); cidrVal.IsKnown() && !cidrVal.IsNull() && cidrVal.AsString() != "" {
-						explicitCidrByName[nameVal] = true
-					}
-				}
-			}
-		}
-	}
-
-	// Map existing range names to their current indices in 'old'
-	oldMap := make(map[string]int)
-	for i, r := range old {
-		if r == nil {
-			continue
-		}
-		m := r.(map[string]interface{})
-		oldMap[m["range_name"].(string)] = i
-	}
-
-	stableNew := make([]interface{}, len(new))
-	placed := make(map[string]bool)
-
-	// 1: Place survivors that fit in their old slots
-	for _, r := range new {
-		if r == nil {
-			continue
-		}
-		m := r.(map[string]interface{})
-		name := m["range_name"].(string)
-		if oldIdx, ok := oldMap[name]; ok {
-			if oldIdx < len(stableNew) {
-				// Merge config and state for survivor to preserve computed fields like ip_cidr_range
-				stableNew[oldIdx] = mergeSurvivor(old[oldIdx], r, explicitCidrByName[name])
-				placed[name] = true
-			}
-		}
-	}
-
-	// 2: Collect unplaced survivors and additions in the order they appear in 'new'
-	var unplaced []interface{}
-	for _, r := range new {
-		if r == nil {
-			continue
-		}
-		m := r.(map[string]interface{})
-		name := m["range_name"].(string)
-		if !placed[name] {
-			unplaced = append(unplaced, r)
-		}
-	}
-
-	// 3: Fill the remaining gaps in 'stableNew' with unplaced items
-	unplacedIdx := 0
-	for i := range stableNew {
-		if stableNew[i] == nil && unplacedIdx < len(unplaced) {
-			r := unplaced[unplacedIdx]
-			m := r.(map[string]interface{})
-			name := m["range_name"].(string)
-
-			// If it is a survivor (but was out of bounds), merge it
-			if oldIdx, ok := oldMap[name]; ok {
-				stableNew[i] = mergeSurvivor(old[oldIdx], r, explicitCidrByName[name])
-			} else {
-				stableNew[i] = r
-			}
-			unplacedIdx++
-		}
-	}
-
-	log.Printf("[DEBUG] SetStyleDiff: stableNew len=%d", len(stableNew))
-	log.Printf("[DEBUG] SetStyleDiff: stableNew=%v", stableNew)
-	err := diff.SetNew("secondary_ip_range", stableNew)
-	if err != nil {
-		log.Printf("[ERROR] SetStyleDiff: failed to SetNew: %s", err)
-		return fmt.Errorf("failed to set stableNew: %w", err)
-	}
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -352,10 +78,9 @@ func ResourceComputeSubnetwork() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateGCEName,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `The name of the resource, provided by the client when initially
 creating the resource. The name must be 1-63 characters long, and
 comply with RFC1035. Specifically, the name must be 1-63 characters
@@ -390,29 +115,24 @@ you create the resource. This field can be set only at resource
 creation time.`,
 			},
 			"external_ipv6_prefix": {
-				Type:             schema.TypeString,
-				Computed:         true,
-				Optional:         true,
-				ValidateFunc:     verify.ValidateIpCidrRange,
-				DiffSuppressFunc: IpDiffSuppress,
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The range of external IPv6 addresses that are owned by this subnetwork. It's immutable and can only be
 specified during creation or the first time the subnet is updated into IPV4_IPV6 dual stack. Changing this
 field at any other time forces recreation of the subnetwork.`,
 			},
 			"internal_ipv6_prefix": {
-				Type:             schema.TypeString,
-				Computed:         true,
-				Optional:         true,
-				ForceNew:         true,
-				ValidateFunc:     verify.ValidateIpCidrRange,
-				DiffSuppressFunc: IpDiffSuppress,
-				Description:      `The internal IPv6 address range that is assigned to this subnetwork.`,
+				Type:        schema.TypeString,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The internal IPv6 address range that is assigned to this subnetwork.`,
 			},
 			"ip_cidr_range": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateIpCidrRange,
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The range of internal addresses that are owned by this subnetwork.
 Provide this property when you create the subnetwork. For example,
 10.0.0.0/8 or 192.168.0.0/16. Ranges must be unique and
@@ -437,9 +157,8 @@ Partial URL, as in:
   * 'regions/{{region}}/publicDelegatedPrefixes/{{sub-pdp-name}}'`,
 			},
 			"ipv6_access_type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"EXTERNAL", "INTERNAL", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The access type of IPv6 address this subnet holds. It's immutable and can only be specified during creation
 or the first time the subnet is updated into IPV4_IPV6 dual stack. If the ipv6_type is EXTERNAL then this subnet
 cannot enable direct path. Changing this field at any other time forces recreation of the subnetwork. Possible values: ["EXTERNAL", "INTERNAL"]`,
@@ -455,9 +174,8 @@ isn't supported if the subnet 'purpose' field is set to subnetwork is
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"aggregation_interval": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"INTERVAL_5_SEC", "INTERVAL_30_SEC", "INTERVAL_1_MIN", "INTERVAL_5_MIN", "INTERVAL_10_MIN", "INTERVAL_15_MIN", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Can only be specified if VPC flow logging for this subnetwork is enabled.
 Toggles the aggregation interval for collecting flow logs. Increasing the
 interval time will reduce the amount of generated flow logs for long
@@ -486,9 +204,8 @@ half of all collected logs are reported.`,
 							AtLeastOneOf: []string{"log_config.0.aggregation_interval", "log_config.0.filter_expr", "log_config.0.flow_sampling", "log_config.0.metadata"},
 						},
 						"metadata": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"EXCLUDE_ALL_METADATA", "INCLUDE_ALL_METADATA", "CUSTOM_METADATA", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Can only be specified if VPC flow logging for this subnetwork is enabled.
 Configures whether metadata fields should be added to the reported VPC
 flow logs. Default value: "INCLUDE_ALL_METADATA" Possible values: ["EXCLUDE_ALL_METADATA", "INCLUDE_ALL_METADATA", "CUSTOM_METADATA"]`,
@@ -575,16 +292,14 @@ If unspecified, the purpose defaults to 'PRIVATE'.`,
 E.g. 'networkconnectivity.googleapis.com/projects/{project}/locations/global/internalRanges/{rangeId}'`,
 			},
 			"resolve_subnet_mask": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ARP_ALL_RANGES", "ARP_PRIMARY_RANGE", "ARP_BROADCAST_PRIMARY_RANGE", "ARP_BROADCAST_PRIMARY_RANGE_WITH_LEARNING", ""}),
-				Description:  `'Configures subnet mask resolution for this subnetwork.' Possible values: ["ARP_ALL_RANGES", "ARP_PRIMARY_RANGE", "ARP_BROADCAST_PRIMARY_RANGE", "ARP_BROADCAST_PRIMARY_RANGE_WITH_LEARNING"]`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `'Configures subnet mask resolution for this subnetwork.' Possible values: ["ARP_ALL_RANGES", "ARP_PRIMARY_RANGE", "ARP_BROADCAST_PRIMARY_RANGE", "ARP_BROADCAST_PRIMARY_RANGE_WITH_LEARNING"]`,
 			},
 			"role": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ACTIVE", "BACKUP", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The role of subnetwork.
 Currently, this field is only used when 'purpose' is 'REGIONAL_MANAGED_PROXY' or 'GLOBAL_MANAGED_PROXY'.
 The value can be set to 'ACTIVE' or 'BACKUP'.
@@ -606,19 +321,17 @@ set 'send_secondary_ip_range_if_empty = true'`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"range_name": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateGCEName,
+							Type:     schema.TypeString,
+							Required: true,
 							Description: `The name associated with this subnetwork secondary range, used
 when adding an alias IP range to a VM instance. The name must
 be 1-63 characters long, and comply with RFC1035. The name
 must be unique within the subnetwork.`,
 						},
 						"ip_cidr_range": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateIpCidrRange,
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `The range of IP addresses belonging to this subnetwork secondary
 range. Provide this property when you create the subnetwork.
 Ranges must be unique and non-overlapping with all primary and
@@ -636,10 +349,9 @@ E.g. 'networkconnectivity.googleapis.com/projects/{project}/locations/global/int
 				},
 			},
 			"stack_type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"IPV4_ONLY", "IPV4_IPV6", "IPV6_ONLY", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The stack type for this subnet to identify whether the IPv6 feature is enabled or not.
 If not specified IPV4_ONLY will be used. Possible values: ["IPV4_ONLY", "IPV4_IPV6", "IPV6_ONLY"]`,
 			},

@@ -50,170 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// suppress changes on sample_rate if log_config is set to disabled.
-func suppressWhenDisabled(k, old, new string, d *schema.ResourceData) bool {
-	_, n := d.GetChange("log_config.0.enable")
-	if tpgresource.IsEmptyValue(reflect.ValueOf(n)) {
-		return true
-	}
-	return false
-}
-
-// Suppress API-returned IAP values when the iap block is omitted from configuration.
-func suppressIapDiffWhenUnset(_ string, _, _ string, d *schema.ResourceData) bool {
-	iap := d.GetRawConfig().GetAttr("iap")
-	if iap.IsNull() {
-		return true
-	}
-	return iap.IsKnown() && iap.LengthInt() == 0
-}
-
-// suppress changes on authentication_config if identity is set.
-func suppressAuthenticationConfigWhenIdentitySet(k, old, new string, d *schema.ResourceData) bool {
-	if v, ok := d.GetOk("tls_settings.0.identity"); ok && v.(string) != "" {
-		return true
-	}
-	return false
-}
-
-// Whether the backend is a global or regional NEG
-func isNegBackend(backend map[string]interface{}) bool {
-	backendGroup, ok := backend["group"]
-	if !ok {
-		return false
-	}
-
-	match, err := regexp.MatchString("(?:global|regions/[^/]+)/networkEndpointGroups", backendGroup.(string))
-	if err != nil {
-		// should not happen as long as the regexp pattern compiled correctly
-		return false
-	}
-	return match
-}
-
-func resourceGoogleComputeBackendServiceBackendHash(v interface{}) int {
-	if v == nil {
-		return 0
-	}
-
-	var buf bytes.Buffer
-	m := v.(map[string]interface{})
-	log.Printf("[DEBUG] hashing %v", m)
-
-	if group, err := tpgresource.GetRelativePath(m["group"].(string)); err != nil {
-		log.Printf("[WARN] Error on retrieving relative path of instance group: %s", err)
-		buf.WriteString(fmt.Sprintf("%s-", m["group"].(string)))
-	} else {
-		buf.WriteString(fmt.Sprintf("%s-", group))
-	}
-
-	if v, ok := m["balancing_mode"]; ok {
-		if v == nil {
-			v = ""
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["capacity_scaler"]; ok {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-	if v, ok := m["description"]; ok {
-		if v == nil {
-			v = ""
-		}
-
-		log.Printf("[DEBUG] writing description %s", v)
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_rate"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_rate_per_instance"]; ok {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-	if v, ok := m["max_connections"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_connections_per_instance"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_rate_per_instance"]; ok {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-	if v, ok := m["max_connections_per_endpoint"]; ok {
-		if v == nil {
-			v = 0
-		}
-
-		buf.WriteString(fmt.Sprintf("%v-", v))
-	}
-	if v, ok := m["max_rate_per_endpoint"]; ok {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-	if v, ok := m["max_utilization"]; ok && !isNegBackend(m) {
-		if v == nil {
-			v = 0.0
-		}
-
-		// floats can't be added to the hash with %v as the other values are because
-		// %v and %f are not equivalent strings so this must remain as a float so that
-		// the hash function doesn't return something else.
-		buf.WriteString(fmt.Sprintf("%f-", v.(float64)))
-	}
-
-	// This is in region backend service, but not in backend service.  Should be a no-op
-	// if it's not present.
-	if v, ok := m["failover"]; ok {
-		if v == nil {
-			v = false
-		}
-		buf.WriteString(fmt.Sprintf("%v-", v.(bool)))
-	}
-
-	log.Printf("[DEBUG] computed hash value of %v from %v", tpgresource.Hashcode(buf.String()), buf.String())
-	return tpgresource.Hashcode(buf.String())
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -317,6 +153,12 @@ func GetComputeBackendServiceApiObject(d tpgresource.TerraformResourceData, conf
 		return nil, err
 	} else if v, ok := d.GetOkExists("connection_draining"); !tpgresource.IsEmptyValue(reflect.ValueOf(connectionDrainingProp)) && (ok || !reflect.DeepEqual(v, connectionDrainingProp)) {
 		obj["connectionDraining"] = connectionDrainingProp
+	}
+	connectionTrackingPolicyProp, err := expandComputeBackendServiceConnectionTrackingPolicy(d.Get("connection_tracking_policy"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("connection_tracking_policy"); !tpgresource.IsEmptyValue(reflect.ValueOf(connectionTrackingPolicyProp)) && (ok || !reflect.DeepEqual(v, connectionTrackingPolicyProp)) {
+		obj["connectionTrackingPolicy"] = connectionTrackingPolicyProp
 	}
 	customRequestHeadersProp, err := expandComputeBackendServiceCustomRequestHeaders(d.Get("custom_request_headers"), d, config)
 	if err != nil {
@@ -473,6 +315,12 @@ func GetComputeBackendServiceApiObject(d tpgresource.TerraformResourceData, conf
 		return nil, err
 	} else if v, ok := d.GetOkExists("service_lb_policy"); !tpgresource.IsEmptyValue(reflect.ValueOf(serviceLbPolicyProp)) && (ok || !reflect.DeepEqual(v, serviceLbPolicyProp)) {
 		obj["serviceLbPolicy"] = serviceLbPolicyProp
+	}
+	metadatasProp, err := expandComputeBackendServiceMetadatas(d.Get("metadatas"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("metadatas"); !tpgresource.IsEmptyValue(reflect.ValueOf(metadatasProp)) && (ok || !reflect.DeepEqual(v, metadatasProp)) {
+		obj["metadatas"] = metadatasProp
 	}
 	tlsSettingsProp, err := expandComputeBackendServiceTlsSettings(d.Get("tls_settings"), d, config)
 	if err != nil {
@@ -1441,6 +1289,54 @@ func expandComputeBackendServiceConnectionDrainingConnectionDrainingTimeoutSec(v
 	return v, nil
 }
 
+func expandComputeBackendServiceConnectionTrackingPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedConnectionPersistenceOnUnhealthyBackends, err := expandComputeBackendServiceConnectionTrackingPolicyConnectionPersistenceOnUnhealthyBackends(original["connection_persistence_on_unhealthy_backends"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedConnectionPersistenceOnUnhealthyBackends); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["connectionPersistenceOnUnhealthyBackends"] = transformedConnectionPersistenceOnUnhealthyBackends
+	}
+
+	transformedTrackingMode, err := expandComputeBackendServiceConnectionTrackingPolicyTrackingMode(original["tracking_mode"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTrackingMode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["trackingMode"] = transformedTrackingMode
+	}
+
+	transformedIdleTimeoutSec, err := expandComputeBackendServiceConnectionTrackingPolicyIdleTimeoutSec(original["idle_timeout_sec"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIdleTimeoutSec); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["idleTimeoutSec"] = transformedIdleTimeoutSec
+	}
+
+	return transformed, nil
+}
+
+func expandComputeBackendServiceConnectionTrackingPolicyConnectionPersistenceOnUnhealthyBackends(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeBackendServiceConnectionTrackingPolicyTrackingMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeBackendServiceConnectionTrackingPolicyIdleTimeoutSec(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandComputeBackendServiceCustomRequestHeaders(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	v = v.(*schema.Set).List()
 	return v, nil
@@ -2229,6 +2125,17 @@ func expandComputeBackendServiceLogConfigResponseHeadersHeaderName(v interface{}
 
 func expandComputeBackendServiceServiceLbPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandComputeBackendServiceMetadatas(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandComputeBackendServiceTlsSettings(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {

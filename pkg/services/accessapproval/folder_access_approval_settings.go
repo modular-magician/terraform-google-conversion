@@ -40,30 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-var accessApprovalCloudProductMapping = map[string]string{
-	"appengine.googleapis.com": "App Engine",
-	"bigquery.googleapis.com":  "BigQuery",
-	"bigtable.googleapis.com":  "Cloud Bigtable",
-	"cloudkms.googleapis.com":  "Cloud Key Management Service",
-	"compute.googleapis.com":   "Compute Engine",
-	"dataflow.googleapis.com":  "Cloud Dataflow",
-	"iam.googleapis.com":       "Cloud Identity and Access Management",
-	"pubsub.googleapis.com":    "Cloud Pub/Sub",
-	"storage.googleapis.com":   "Cloud Storage",
-}
-
-func accessApprovalEnrolledServicesHash(v interface{}) int {
-	var buf bytes.Buffer
-	m := v.(map[string]interface{})
-	cp := m["cloud_product"].(string)
-	if n, ok := accessApprovalCloudProductMapping[cp]; ok {
-		cp = n
-	}
-	buf.WriteString(fmt.Sprintf("%s-", strings.ToLower(cp))) // ToLower just in case
-	buf.WriteString(fmt.Sprintf("%s-", strings.ToLower(m["enrollment_level"].(string))))
-	return tpgresource.Hashcode(buf.String())
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -110,7 +86,7 @@ to have explicit approval. Enrollment can only be done on an all or nothing basi
 
 A maximum of 10 enrolled services will be enforced, to be expanded as the set of supported services is expanded.`,
 				Elem: accessapprovalFolderSettingsEnrolledServicesSchema(),
-				Set:  accessApprovalEnrolledServicesHash,
+				// Default schema.HashSchema is used.
 			},
 			"folder_id": {
 				Type:        schema.TypeString,
@@ -198,11 +174,10 @@ Note: These values are supported as input, but considered a legacy format:
   * storage.googleapis.com`,
 			},
 			"enrollment_level": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"BLOCK_ALL", ""}),
-				Description:  `The enrollment level of the service. Default value: "BLOCK_ALL" Possible values: ["BLOCK_ALL"]`,
-				Default:      "BLOCK_ALL",
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `The enrollment level of the service. Default value: "BLOCK_ALL" Possible values: ["BLOCK_ALL"]`,
+				Default:     "BLOCK_ALL",
 			},
 		},
 	}

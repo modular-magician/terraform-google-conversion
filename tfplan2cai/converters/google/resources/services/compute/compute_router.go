@@ -50,24 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// customizeDiff func for additional checks on google_compute_router properties:
-func resourceComputeRouterCustomDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-
-	block := diff.Get("bgp.0").(map[string]interface{})
-	advertiseMode := block["advertise_mode"]
-	advertisedGroups := block["advertised_groups"].([]interface{})
-	advertisedIPRanges := block["advertised_ip_ranges"].(*schema.Set).List()
-
-	if advertiseMode == "DEFAULT" && len(advertisedGroups) != 0 {
-		return fmt.Errorf("Error in bgp: advertised_groups cannot be specified when using advertise_mode DEFAULT")
-	}
-	if advertiseMode == "DEFAULT" && len(advertisedIPRanges) != 0 {
-		return fmt.Errorf("Error in bgp: advertised_ip_ranges cannot be specified when using advertise_mode DEFAULT")
-	}
-
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

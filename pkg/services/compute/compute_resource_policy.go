@@ -40,12 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Suppresses a diff on cases like 1:00 when it should be 01:00.
-// Because API will normalize this value
-func HourlyFormatSuppressDiff(_, old, new string, _ *schema.ResourceData) bool {
-	return old == "0"+new
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -130,9 +124,8 @@ which cannot be a dash.`,
 availability domain, they will not be put in the same low latency network`,
 						},
 						"collocation": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"COLLOCATED", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Collocation specifies whether to place VMs inside the same availability domain on the same low-latency network.
 Specify 'COLLOCATED' to enable collocation. Can only be specified with 'vm_count'. If compute instances are created
 with a COLLOCATED policy, then exactly 'vm_count' instances must be created at the same time with the resource policy
@@ -249,10 +242,8 @@ from the tz database: http://en.wikipedia.org/wiki/Tz_database.`,
 													Description: `Defines a schedule with units measured in days. The value determines how many days pass between the start of each cycle. Days in cycle for snapshot schedule policy must be 1.`,
 												},
 												"start_time": {
-													Type:             schema.TypeString,
-													Required:         true,
-													ValidateFunc:     verify.ValidateHourlyOnly,
-													DiffSuppressFunc: HourlyFormatSuppressDiff,
+													Type:     schema.TypeString,
+													Required: true,
 													Description: `This must be in UTC format that resolves to one of
 00:00, 04:00, 08:00, 12:00, 16:00, or 20:00. For example,
 both 13:00-5 and 08:00 are valid.`,
@@ -274,10 +265,8 @@ both 13:00-5 and 08:00 are valid.`,
 													Description: `The number of hours between snapshots.`,
 												},
 												"start_time": {
-													Type:             schema.TypeString,
-													Required:         true,
-													ValidateFunc:     verify.ValidateHourlyOnly,
-													DiffSuppressFunc: HourlyFormatSuppressDiff,
+													Type:     schema.TypeString,
+													Required: true,
 													Description: `Time within the window to start the operations.
 It must be in an hourly format "HH:MM",
 where HH : [00-23] and MM : [00] GMT. eg: 21:00`,
@@ -322,9 +311,8 @@ where HH : [00-23] and MM : [00] GMT. eg: 21:00`,
 										Description: `Maximum age of the snapshot that is allowed to be kept.`,
 									},
 									"on_source_disk_delete": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"KEEP_AUTO_SNAPSHOTS", "APPLY_RETENTION_POLICY", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `Specifies the behavior to apply to scheduled snapshots when
 the source disk is deleted. Default value: "KEEP_AUTO_SNAPSHOTS" Possible values: ["KEEP_AUTO_SNAPSHOTS", "APPLY_RETENTION_POLICY"]`,
 										Default: "KEEP_AUTO_SNAPSHOTS",
@@ -386,11 +374,10 @@ with RFC1035.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"HIGH_AVAILABILITY", "HIGH_THROUGHPUT"}),
-							Description:  `The type of workload policy. Possible values: ["HIGH_AVAILABILITY", "HIGH_THROUGHPUT"]`,
+							Type:        schema.TypeString,
+							Required:    true,
+							ForceNew:    true,
+							Description: `The type of workload policy. Possible values: ["HIGH_AVAILABILITY", "HIGH_THROUGHPUT"]`,
 						},
 						"accelerator_topology": {
 							Type:     schema.TypeString,
@@ -401,10 +388,9 @@ and cannot be set if max topology distance is set.`,
 							ConflictsWith: []string{"workload_policy.0.max_topology_distance"},
 						},
 						"accelerator_topology_mode": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"AUTO_CONNECT", "PROVISION_ONLY", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
 							Description: `Specifies the connection mode for the accelerator topology.
 Supported values are:
   * 'AUTO_CONNECT': The interconnected chips are pre-configured at the time of VM creation.
@@ -415,16 +401,34 @@ This field can be set only when the workload policy type is HIGH_THROUGHPUT and 
 							ConflictsWith: []string{"workload_policy.0.max_topology_distance"},
 						},
 						"max_topology_distance": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"BLOCK", "CLUSTER", "SUBBLOCK", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
 							Description: `The maximum topology distance. This field can be set only when the workload policy type is HIGH_THROUGHPUT
 and cannot be set if accelerator topology or accelerator topology mode is set. Possible values: ["BLOCK", "CLUSTER", "SUBBLOCK"]`,
 							ConflictsWith: []string{"workload_policy.0.accelerator_topology", "workload_policy.0.accelerator_topology_mode"},
 						},
 					},
 				},
+			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
+			},
+			"resource_status": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The system status of the resource policy.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of resource policy creation. Possible values include 'INVALID', 'CREATING', 'READY', 'DELETING', and 'EXPIRED'.
+See the [API documentation](https://cloud.google.com/compute/docs/reference/rest/v1/resourcePolicies) for details.`,
 			},
 			"project": {
 				Type:     schema.TypeString,
@@ -445,10 +449,9 @@ func computeResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeeks
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"day": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"}),
-				Description:  `The day of the week to create the snapshot. e.g. MONDAY Possible values: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `The day of the week to create the snapshot. e.g. MONDAY Possible values: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]`,
 			},
 			"start_time": {
 				Type:     schema.TypeString,

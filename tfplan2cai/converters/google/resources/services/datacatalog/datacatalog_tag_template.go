@@ -50,66 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// Use it to delete TagTemplate Field
-func deleteTagTemplateField(d *schema.ResourceData, config *transport_tpg.Config, name, billingProject, userAgent string) error {
-
-	url_delete, err := tpgresource.ReplaceVars(d, config, transport_tpg.BaseUrl(Product, config)+"{{name}}/fields/"+name+"?force={{force_delete}}")
-	if err != nil {
-		return err
-	}
-	var obj map[string]interface{}
-	res, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    config,
-		Method:    "DELETE",
-		Project:   billingProject,
-		RawURL:    url_delete,
-		UserAgent: userAgent,
-		Body:      obj,
-		Timeout:   d.Timeout(schema.TimeoutDelete),
-	})
-	if err != nil {
-		return fmt.Errorf("Error deleting TagTemplate Field %v: %s", name, err)
-	}
-
-	log.Printf("[DEBUG] Finished deleting TagTemplate Field %q: %#v", name, res)
-	return nil
-}
-
-// Use it to create TagTemplate Field
-func createTagTemplateField(d *schema.ResourceData, config *transport_tpg.Config, body map[string]interface{}, name, billingProject, userAgent string) error {
-
-	url_create, err := tpgresource.ReplaceVars(d, config, transport_tpg.BaseUrl(Product, config)+"{{name}}/fields")
-	if err != nil {
-		return err
-	}
-
-	url_create, err = transport_tpg.AddQueryParams(url_create, map[string]string{"tagTemplateFieldId": name})
-	if err != nil {
-		return err
-	}
-
-	res_create, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    config,
-		Method:    "POST",
-		Project:   billingProject,
-		RawURL:    url_create,
-		UserAgent: userAgent,
-		Body:      body,
-		Timeout:   d.Timeout(schema.TimeoutCreate),
-	})
-	if err != nil {
-		return fmt.Errorf("Error creating TagTemplate Field: %s", err)
-	}
-
-	if err != nil {
-		return fmt.Errorf("Error creating TagTemplate Field %v: %s", name, err)
-	} else {
-		log.Printf("[DEBUG] Finished creating TagTemplate Field %v: %#v", name, res_create)
-	}
-
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

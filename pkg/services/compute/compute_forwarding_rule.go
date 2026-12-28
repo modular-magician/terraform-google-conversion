@@ -40,150 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-import "net"
-
-func forwardingRuleCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, v interface{}) error {
-	log.Println("[DEBUG] [PSC] Reached forwardingRuleCustomizeDiff function")
-
-	// if target is not a string it's not set so no PSC connection
-	if target, ok := diff.Get("target").(string); ok {
-		if strings.Contains(target, "/serviceAttachments/") {
-			recreateClosedPsc, _ := diff.Get("recreate_closed_psc").(bool)
-			if pscConnectionStatus, ok := diff.Get("psc_connection_status").(string); ok && recreateClosedPsc && pscConnectionStatus == "CLOSED" {
-				// https://discuss.hashicorp.com/t/force-new-resource-based-on-api-read-difference/29759/6
-				diff.SetNewComputed("psc_connection_status")
-				diff.ForceNew("psc_connection_status")
-			}
-		}
-	}
-
-	// Force recreation if PSC target is updated to a new PSC service attachment and
-	// the existing target was also a PSC service attachment.
-	if diff.Id() != "" && diff.HasChange("target") {
-		oldTarget, newTarget := diff.GetChange("target")
-		oldTargetStr, oldOk := oldTarget.(string)
-		newTargetStr, newOk := newTarget.(string)
-
-		// Check if there is an actual semantic change, ignoring v1 vs beta differences
-		if oldOk && newOk && !tpgresource.CompareSelfLinkRelativePathsIgnoreProjectId("target", oldTargetStr, newTargetStr, nil) {
-			if strings.Contains(newTargetStr, "/serviceAttachments/") && strings.Contains(oldTargetStr, "/serviceAttachments/") {
-				diff.ForceNew("target")
-			}
-		}
-	}
-
-	// Force recreation if allow_global_access changes for INTERNAL_MANAGED load balancing scheme
-	if diff.Id() != "" && diff.HasChange("allow_global_access") {
-		if loadBalancingScheme, ok := diff.Get("load_balancing_scheme").(string); ok && loadBalancingScheme == "INTERNAL_MANAGED" {
-			diff.ForceNew("allow_global_access")
-		}
-	}
-
-	// Suppress diff for ip_address if the change is equivalent (e.g. IPv6 formatting or IP to reference),
-	// but do NOT suppress if the new value is unknown (e.g. referencing an address being recreated),
-	// allowing ForceNew to recreate the forwarding rule.
-	if diff.Id() != "" && diff.HasChange("ip_address") {
-		if !diff.NewValueKnown("ip_address") {
-			// Address is unknown (known after apply). Let the diff stand so ForceNew triggers recreation.
-		} else {
-			oldIp, newIp := diff.GetChange("ip_address")
-			if oldIpStr, ok := oldIp.(string); ok {
-				if newIpStr, ok := newIp.(string); ok {
-					if internalIpDiffSuppressLogic(oldIpStr, newIpStr) {
-						if err := diff.Clear("ip_address"); err != nil {
-							return err
-						}
-					}
-				}
-			}
-		}
-	}
-
-	return nil
-}
-
-// Port range '80' and '80-80' is equivalent.
-// `old` is read from the server and always has the full range format (e.g. '80-80', '1024-2048').
-// `new` can be either a single port or a port range.
-func PortRangeDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	return old == new+"-"+new
-}
-
-// Compare only the relative path from 'regions' of two IP collection links
-func IpCollectionDiffSuppress(_, old, new string, d *schema.ResourceData) bool {
-	oldStripped, err := GetRelativePathFromRegions(old)
-	if err != nil {
-		return false
-	}
-
-	newStripped, err := GetRelativePathFromRegions(new)
-	if err != nil {
-		return false
-	}
-
-	if oldStripped == newStripped {
-		return true
-	}
-	return false
-}
-
-// Suppresses diff for IPv4 and IPv6 different formats.
-// It also suppresses diffs if an IP is changing to a reference.
-func InternalIpDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	return internalIpDiffSuppressLogic(old, new)
-}
-
-func internalIpDiffSuppressLogic(old, new string) bool {
-	addr_equality := false
-	netmask_equality := false
-
-	addr_netmask_old := strings.Split(old, "/")
-	addr_netmask_new := strings.Split(new, "/")
-
-	// Check if old or new are IPs (with or without netmask)
-	var addr_old net.IP
-	if net.ParseIP(addr_netmask_old[0]) == nil {
-		addr_old = net.ParseIP(old)
-	} else {
-		addr_old = net.ParseIP(addr_netmask_old[0])
-	}
-	var addr_new net.IP
-	if net.ParseIP(addr_netmask_new[0]) == nil {
-		addr_new = net.ParseIP(new)
-	} else {
-		addr_new = net.ParseIP(addr_netmask_new[0])
-	}
-
-	if addr_old != nil {
-		if addr_new == nil {
-			// old is an IP and new is a reference
-			addr_equality = true
-		} else {
-			// old and new are IP addresses
-			addr_equality = net.IP.Equal(addr_old, addr_new)
-		}
-	}
-
-	// If old and new both have a netmask compare them, otherwise suppress
-	// This is not technically correct but prevents the permadiff described in https://github.com/hashicorp/terraform-provider-google/issues/16400
-	if (len(addr_netmask_old)) == 2 && (len(addr_netmask_new) == 2) {
-		netmask_equality = addr_netmask_old[1] == addr_netmask_new[1]
-	} else {
-		netmask_equality = true
-	}
-
-	return addr_equality && netmask_equality
-}
-
-func GetRelativePathFromRegions(resourceLink string) (string, error) {
-	stringParts := strings.SplitAfterN(resourceLink, "regions/", 2)
-	if len(stringParts) != 2 {
-		return "", fmt.Errorf("String is not a valid link: %s", resourceLink)
-	}
-
-	return "regions/" + stringParts[1], nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -288,7 +144,6 @@ address number.`,
 				Computed:         true,
 				Optional:         true,
 				ForceNew:         true,
-				ValidateFunc:     verify.ValidateEnum([]string{"TCP", "UDP", "ESP", "AH", "SCTP", "ICMP", "L3_DEFAULT", ""}),
 				DiffSuppressFunc: tpgresource.CaseDiffSuppress,
 				Description: `The IP protocol to which this rule applies.
 
@@ -361,10 +216,9 @@ must be omitted for all other load balancer types.`,
 you create the resource.`,
 			},
 			"ip_collection": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: IpCollectionDiffSuppress,
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Resource reference of a PublicDelegatedPrefix. The PDP must be a sub-PDP
 in EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode.
 Use one of the following formats to specify a sub-PDP when creating an
@@ -376,11 +230,10 @@ Partial URL, as in:
   * 'regions/{{region}}/publicDelegatedPrefixes/{{sub-pdp-name}}'`,
 			},
 			"ip_version": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"IPV4", "IPV6", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `The IP address version that will be used by this forwarding rule.
 Valid options are IPV4 and IPV6.
 
@@ -409,10 +262,9 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"load_balancing_scheme": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"EXTERNAL", "EXTERNAL_MANAGED", "INTERNAL", "INTERNAL_MANAGED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Specifies the forwarding rule type.
 
 Note that an empty string value ('""') is also supported for some use
@@ -442,11 +294,10 @@ For Private Service Connect forwarding rules that forward traffic to Google
 APIs, a network must be provided.`,
 			},
 			"network_tier": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"PREMIUM", "STANDARD", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `This signifies the networking tier used for configuring
 this load balancer and can only take the following values:
 'PREMIUM', 'STANDARD'.
@@ -466,11 +317,10 @@ networkTier of the Address. Possible values: ["PREMIUM", "STANDARD"]`,
 				Description: `This is used in PSC consumer ForwardingRule to control whether it should try to auto-generate a DNS zone or not. Non-PSC forwarding rules do not use this field.`,
 			},
 			"port_range": {
-				Type:             schema.TypeString,
-				Computed:         true,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: PortRangeDiffSuppress,
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `The 'ports', 'portRange', and 'allPorts' fields are mutually exclusive.
 Only packets addressed to ports in the specified range will be forwarded
 to the backends configured with this forwarding rule.
@@ -567,10 +417,9 @@ Currently, only supports a single Service Directory resource.`,
 				},
 			},
 			"service_label": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateGCEName,
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `An optional prefix to the service name for this Forwarding Rule.
 If specified, will be the first label of the fully qualified service
 name.

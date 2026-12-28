@@ -40,112 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func resourceComputeFirewallRuleHash(v interface{}) int {
-	var buf bytes.Buffer
-	m := v.(map[string]interface{})
-	buf.WriteString(fmt.Sprintf("%s-", strings.ToLower(m["protocol"].(string))))
-
-	// We need to make sure to sort the strings below so that we always
-	// generate the same hash code no matter what is in the set.
-	if v, ok := m["ports"]; ok && v != nil {
-		s := tpgresource.ConvertStringArr(v.([]interface{}))
-		sort.Strings(s)
-
-		for _, v := range s {
-			buf.WriteString(fmt.Sprintf("%s-", v))
-		}
-	}
-
-	return tpgresource.Hashcode(buf.String())
-}
-
-func diffSuppressEnableLogging(k, old, new string, d *schema.ResourceData) bool {
-	if k == "log_config.#" {
-		if new == "0" && d.Get("enable_logging").(bool) {
-			return true
-		}
-	}
-
-	return false
-}
-
-func resourceComputeFirewallEnableLoggingCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, v interface{}) error {
-	enableLogging, enableExists := diff.GetOkExists("enable_logging")
-	if !enableExists {
-		return nil
-	}
-
-	logConfigExists := diff.Get("log_config.#").(int) != 0
-	if logConfigExists && enableLogging == false {
-		return fmt.Errorf("log_config cannot be defined when enable_logging is false")
-	}
-
-	return nil
-}
-
-// Per https://github.com/hashicorp/terraform-provider-google/issues/2924
-// Make one of the source_ parameters Required in ingress google_compute_firewall
-func resourceComputeFirewallSourceFieldsCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, v interface{}) error {
-	direction := diff.Get("direction").(string)
-
-	if direction != "EGRESS" {
-		_, tagsOk := diff.GetOk("source_tags")
-		_, rangesOk := diff.GetOk("source_ranges")
-		_, sasOk := diff.GetOk("source_service_accounts")
-
-		_, tagsExist := diff.GetOkExists("source_tags")
-		_, rangesExist := diff.GetOkExists("source_ranges")
-		_, sasExist := diff.GetOkExists("source_service_accounts")
-
-		if !tagsOk && !rangesOk && !sasOk && !tagsExist && !rangesExist && !sasExist {
-			return fmt.Errorf("one of source_tags, source_ranges, or source_service_accounts must be defined")
-		}
-	}
-
-	return nil
-}
-
-func diffSuppressSourceRanges(k, old, new string, d *schema.ResourceData) bool {
-	if k == "source_ranges.#" {
-		if old == "1" && new == "0" {
-			// Allow diffing on the individual element if we are going from 1 -> 0
-			// this allows for diff suppress on ["0.0.0.0/0"] -> []
-			return true
-		}
-		// For any other source_ranges.# diff, don't suppress
-		return false
-	}
-	kLength := "source_ranges.#"
-	oldLength, newLength := d.GetChange(kLength)
-	oldInt, ok := oldLength.(int)
-
-	if !ok {
-		return false
-	}
-
-	newInt, ok := newLength.(int)
-	if !ok {
-		return false
-	}
-
-	// Diff suppress only should suppress removing the default range
-	// This should probably be newInt == 0, but due to Terraform core internals
-	// (bug?) values found via GetChange may not have the correct new value
-	// in some circumstances. A count of 1 -> 1 also matches replacing the
-	// default range with a different single range. When source_ranges is
-	// unset, GetChange falls back to state, so the new set still contains
-	// the default range; when it is replaced, the new set does not.
-	if oldInt == 1 && newInt == 1 && old == "0.0.0.0/0" && new == "" {
-		_, newVal := d.GetChange("source_ranges")
-		if newSet, ok := newVal.(*schema.Set); ok && newSet != nil {
-			return newSet.Contains("0.0.0.0/0")
-		}
-	}
-
-	// For any other source_ranges value diff, don't suppress
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -184,10 +78,9 @@ func ResourceComputeFirewall() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateGCEName,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Name of the resource. Provided by the client when the resource is
 created. The name must be 1-63 characters long, and comply with
 RFC1035. Specifically, the name must be 1-63 characters long and match
@@ -208,8 +101,8 @@ character, which cannot be a dash.`,
 				Description: `The list of ALLOW rules specified by this firewall. Each rule
 specifies a protocol and port-range tuple that describes a permitted
 connection.`,
-				Elem:         computeFirewallAllowSchema(),
-				Set:          resourceComputeFirewallRuleHash,
+				Elem: computeFirewallAllowSchema(),
+				// Default schema.HashSchema is used.
 				ExactlyOneOf: []string{"allow", "deny"},
 			},
 			"deny": {
@@ -217,8 +110,8 @@ connection.`,
 				Optional: true,
 				Description: `The list of DENY rules specified by this firewall. Each rule specifies
 a protocol and port-range tuple that describes a denied connection.`,
-				Elem:         computeFirewallDenySchema(),
-				Set:          resourceComputeFirewallRuleHash,
+				Elem: computeFirewallDenySchema(),
+				// Default schema.HashSchema is used.
 				ExactlyOneOf: []string{"allow", "deny"},
 			},
 			"description": {
@@ -240,11 +133,10 @@ must be expressed in CIDR format. IPv4 or IPv6 ranges are supported.`,
 				Set: schema.HashString,
 			},
 			"direction": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"INGRESS", "EGRESS", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Direction of traffic to which this firewall applies; default is
 INGRESS. Note: For INGRESS traffic, one of 'source_ranges',
 'source_tags' or 'source_service_accounts' is required. Possible values: ["INGRESS", "EGRESS"]`,
@@ -258,19 +150,17 @@ not enforced and the network behaves as if it did not exist. If this
 is unspecified, the firewall rule will be enabled.`,
 			},
 			"log_config": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: diffSuppressEnableLogging,
+				Type:     schema.TypeList,
+				Optional: true,
 				Description: `This field denotes the logging options for a particular firewall rule.
 If defined, logging is enabled, and logs will be exported to Cloud Logging.`,
 				MaxItems: 1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"metadata": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"EXCLUDE_ALL_METADATA", "INCLUDE_ALL_METADATA"}),
-							Description:  `This field denotes whether to include or exclude metadata for firewall logs. Possible values: ["EXCLUDE_ALL_METADATA", "INCLUDE_ALL_METADATA"]`,
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: `This field denotes whether to include or exclude metadata for firewall logs. Possible values: ["EXCLUDE_ALL_METADATA", "INCLUDE_ALL_METADATA"]`,
 						},
 					},
 				},
@@ -298,9 +188,8 @@ To apply tags to an existing resource, see the google_tags_tag_binding resource.
 				},
 			},
 			"priority": {
-				Type:         schema.TypeInt,
-				Optional:     true,
-				ValidateFunc: validation.IntBetween(0, 65535),
+				Type:     schema.TypeInt,
+				Optional: true,
 				Description: `Priority for this rule. This is an integer between 0 and 65535, both
 inclusive. When not specified, the value assumed is 1000. Relative
 priorities determine precedence of conflicting rules. Lower value of
@@ -310,9 +199,8 @@ precedence over ALLOW rules having equal priority.`,
 				Default: 1000,
 			},
 			"source_ranges": {
-				Type:             schema.TypeSet,
-				Optional:         true,
-				DiffSuppressFunc: diffSuppressSourceRanges,
+				Type:     schema.TypeSet,
+				Optional: true,
 				Description: `If source ranges are specified, the firewall will apply only to
 traffic that has source IP address in these ranges. These ranges must
 be expressed in CIDR format. One or both of sourceRanges and

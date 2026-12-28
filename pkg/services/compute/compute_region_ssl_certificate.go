@@ -40,17 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-import (
-	"crypto/sha256"
-	"encoding/hex"
-)
-
-// sha256DiffSuppress
-// if old is the hex-encoded sha256 sum of new, treat them as equal
-func sha256DiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	return hex.EncodeToString(sha256.New().Sum([]byte(old))) == new
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -88,20 +77,14 @@ func ResourceComputeRegionSslCertificate() *schema.Resource {
 		Schema: map[string]*schema.Schema{
 			"certificate": {
 				Type:     schema.TypeString,
-				Required: true,
+				Computed: true,
+				Optional: true,
 				ForceNew: true,
 				Description: `The certificate in PEM format.
 The certificate chain must be no greater than 5 certs long.
 The chain must include at least one intermediate cert.`,
-				Sensitive: true,
-			},
-			"private_key": {
-				Type:             schema.TypeString,
-				Required:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: sha256DiffSuppress,
-				Description:      `The write-only private key in PEM format.`,
-				Sensitive:        true,
+				Sensitive:    true,
+				ExactlyOneOf: []string{"certificate", "self_managed"},
 			},
 			"description": {
 				Type:        schema.TypeString,
@@ -110,11 +93,10 @@ The chain must include at least one intermediate cert.`,
 				Description: `An optional description of this resource.`,
 			},
 			"name": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateGCEName,
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Name of the resource. Provided by the client when the resource is
 created. The name must be 1-63 characters long, and comply with
 RFC1035. Specifically, the name must be 1-63 characters long and match
@@ -125,6 +107,14 @@ character, which cannot be a dash.
 
 These are in the same namespace as the managed SSL certificates.`,
 			},
+			"private_key": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				ForceNew:     true,
+				Description:  `The write-only private key in PEM format.`,
+				Sensitive:    true,
+				ExactlyOneOf: []string{"private_key", "self_managed"},
+			},
 			"region": {
 				Type:             schema.TypeString,
 				Computed:         true,
@@ -133,6 +123,35 @@ These are in the same namespace as the managed SSL certificates.`,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description: `The Region in which the created regional ssl certificate should reside.
 If it is not provided, the provider region is used.`,
+			},
+			"self_managed": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Configuration and status of a self-managed SSL certificate.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"certificate": {
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
+							Description: `A local certificate file. The certificate must be in PEM format.
+The certificate chain must be no greater than 5 certs long.
+The chain must include at least one intermediate cert.`,
+							Sensitive: true,
+						},
+						"private_key": {
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
+							Description: `A write-only private key in PEM format. Only insert requests will
+include this field.`,
+							Sensitive: true,
+						},
+					},
+				},
+				ConflictsWith: []string{"certificate", "private_key"},
 			},
 			"certificate_id": {
 				Type:        schema.TypeInt,
@@ -148,6 +167,14 @@ If it is not provided, the provider region is used.`,
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `Expire time of the certificate in RFC3339 text format.`,
+			},
+			"subject_alternative_names": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Domains associated with the certificate via Subject Alternative Name.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
 			},
 			"name_prefix": {
 				Type:          schema.TypeString,

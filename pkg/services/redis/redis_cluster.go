@@ -88,11 +88,10 @@ func ResourceRedisCluster() *schema.Resource {
 				Description: `Optional. The name of the ACL policy to attach to the cluster.`,
 			},
 			"authorization_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"AUTH_MODE_UNSPECIFIED", "AUTH_MODE_IAM_AUTH", "AUTH_MODE_DISABLED", "AUTH_MODE_TOKEN_AUTH", ""}),
-				Description:  `Optional. The authorization mode of the Redis cluster. If not provided, auth feature is disabled for the cluster. Default value: "AUTH_MODE_DISABLED" Possible values: ["AUTH_MODE_UNSPECIFIED", "AUTH_MODE_IAM_AUTH", "AUTH_MODE_DISABLED", "AUTH_MODE_TOKEN_AUTH"]`,
-				Default:      "AUTH_MODE_DISABLED",
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `Optional. The authorization mode of the Redis cluster. If not provided, auth feature is disabled for the cluster. Default value: "AUTH_MODE_DISABLED" Possible values: ["AUTH_MODE_UNSPECIFIED", "AUTH_MODE_IAM_AUTH", "AUTH_MODE_DISABLED", "AUTH_MODE_TOKEN_AUTH"]`,
+				Default:     "AUTH_MODE_DISABLED",
 			},
 			"automated_backup_config": {
 				Type:        schema.TypeList,
@@ -101,9 +100,15 @@ func ResourceRedisCluster() *schema.Resource {
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
+						"automated_backup_mode": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `The automated backup mode. If the mode is disabled, the other fields will be ignored. Default value: "ENABLED" Possible values: ["DISABLED", "ENABLED"]`,
+							Default:     "ENABLED",
+						},
 						"fixed_frequency_schedule": {
 							Type:        schema.TypeList,
-							Required:    true,
+							Optional:    true,
 							Description: `Trigger automated backups at a fixed frequency.`,
 							MaxItems:    1,
 							Elem: &schema.Resource{
@@ -130,13 +135,66 @@ An API may choose to allow the value "24:00:00" for scenarios like business clos
 						},
 						"retention": {
 							Type:     schema.TypeString,
-							Required: true,
+							Computed: true,
+							Optional: true,
 							Description: `How long to keep automated backups before the backups are deleted.
 The value should be between 1 day and 365 days. If not specified, the default value is 35 days.
 A duration in seconds with up to nine fractional digits, ending with 's'. Example: "3.5s".`,
 						},
 					},
 				},
+			},
+			"cluster_endpoints": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
+				Description: `A list of cluster endpoints for configuring auto-created Private Service Connect (PSC)
+connections during cluster creation. Mutually exclusive with 'psc_configs'.
+For user-registered PSC connections, use the 'google_redis_cluster_user_created_connections' resource.
+This field is non-authoritative on read: only auto-created ('psc_auto_connection') endpoints are
+read (user-created 'psc_connection' entries are ignored), API-expanded duplicate connection pairs
+(discovery and port-mapping) are deduplicated per '(network, project_id)', and when configured,
+only the configured endpoints are tracked in state.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"connections": {
+							Type:        schema.TypeList,
+							Required:    true,
+							ForceNew:    true,
+							Description: `A group of PSC connections. They are created in the same VPC network, one for each service attachment in the cluster.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"psc_auto_connection": {
+										Type:        schema.TypeList,
+										Required:    true,
+										ForceNew:    true,
+										Description: `Detailed information of a PSC connection that is created through service connectivity automation.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"network": {
+													Type:     schema.TypeString,
+													Required: true,
+													ForceNew: true,
+													Description: `The consumer network where the IP address resides, in the form of
+projects/{project_id}/global/networks/{network_id}.`,
+												},
+												"project_id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													ForceNew:    true,
+													Description: `The consumer project_id where the forwarding rule is created from.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				ConflictsWith: []string{"psc_configs"},
 			},
 			"cross_cluster_replication_config": {
 				Type:        schema.TypeList,
@@ -147,9 +205,8 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"cluster_role": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"CLUSTER_ROLE_UNSPECIFIED", "NONE", "PRIMARY", "SECONDARY", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `The role of the cluster in cross cluster replication. Supported values are:
 
 1. 'CLUSTER_ROLE_UNSPECIFIED': This is an independent cluster that has never participated in cross cluster replication. It allows both reads and writes.
@@ -252,9 +309,8 @@ of weekly_window is expected to be one.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"day": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"DAY_OF_WEEK_UNSPECIFIED", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"}),
+										Type:     schema.TypeString,
+										Required: true,
 										Description: `Required. The day of week that maintenance updates occur.
 
 - DAY_OF_WEEK_UNSPECIFIED: The day of the week is unspecified.
@@ -274,28 +330,24 @@ of weekly_window is expected to be one.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"hours": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 23),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `Hours of day in 24 hour format. Should be from 0 to 23.
 An API may choose to allow the value "24:00:00" for scenarios like business closing time.`,
 												},
 												"minutes": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 59),
-													Description:  `Minutes of hour of day. Must be from 0 to 59.`,
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Description: `Minutes of hour of day. Must be from 0 to 59.`,
 												},
 												"nanos": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 999999999),
-													Description:  `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Description: `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
 												},
 												"seconds": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 60),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `Seconds of minutes of the time. Must normally be from 0 to 59.
 An API may allow the value 60 if it allows leap-seconds.`,
 												},
@@ -341,10 +393,9 @@ An API may allow the value 60 if it allows leap-seconds.`,
 projects/{projectId}/locations/{locationId}/clusters/{clusterId}`,
 			},
 			"node_type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"REDIS_SHARED_CORE_NANO", "REDIS_HIGHMEM_MEDIUM", "REDIS_HIGHCPU_MEDIUM", "REDIS_STANDARD_LARGE", "REDIS_HIGHMEM_XLARGE", "REDIS_HIGHMEM_2XLARGE", "REDIS_STANDARD_SMALL", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The nodeType for the Redis cluster.
 If not provided, REDIS_HIGHMEM_MEDIUM will be used as default Possible values: ["REDIS_SHARED_CORE_NANO", "REDIS_HIGHMEM_MEDIUM", "REDIS_HIGHCPU_MEDIUM", "REDIS_STANDARD_LARGE", "REDIS_HIGHMEM_XLARGE", "REDIS_HIGHMEM_2XLARGE", "REDIS_STANDARD_SMALL"]`,
 			},
@@ -365,10 +416,9 @@ If not provided, REDIS_HIGHMEM_MEDIUM will be used as default Possible values: [
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"append_fsync": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"APPEND_FSYNC_UNSPECIFIED", "NO", "EVERYSEC", "ALWAYS", ""}),
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
 										Description: `Optional. Available fsync modes.
 
 - NO - Do not explicitly call fsync(). Rely on OS defaults.
@@ -379,10 +429,9 @@ If not provided, REDIS_HIGHMEM_MEDIUM will be used as default Possible values: [
 							},
 						},
 						"mode": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"PERSISTENCE_MODE_UNSPECIFIED", "DISABLED", "RDB", "AOF", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `Optional. Controls whether Persistence features are enabled. If not provided, the existing value will be used.
 
 - DISABLED: 	Persistence (both backup and restore) is disabled for the cluster.
@@ -398,10 +447,9 @@ If not provided, REDIS_HIGHMEM_MEDIUM will be used as default Possible values: [
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"rdb_snapshot_period": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"SNAPSHOT_PERIOD_UNSPECIFIED", "ONE_HOUR", "SIX_HOURS", "TWELVE_HOURS", "TWENTY_FOUR_HOURS", ""}),
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
 										Description: `Optional. Available snapshot periods for scheduling.
 
 - ONE_HOUR:	Snapshot every 1 hour.
@@ -440,6 +488,7 @@ projects/{network_project_id_or_number}/global/networks/{network_id}.`,
 						},
 					},
 				},
+				ConflictsWith: []string{"cluster_endpoints"},
 			},
 			"redis_configs": {
 				Type:     schema.TypeMap,
@@ -462,10 +511,9 @@ https://cloud.google.com/memorystore/docs/cluster/supported-instance-configurati
 				Description: `Optional. The number of replica nodes per shard.`,
 			},
 			"server_ca_mode": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA", "SERVER_CA_MODE_GOOGLE_MANAGED_SHARED_CA", "SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA", "SERVER_CA_MODE_UNSPECIFIED", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The serverCaMode for the TLS enabled Redis cluster.
 If not provided, SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA will be used as default Possible values: ["SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA", "SERVER_CA_MODE_GOOGLE_MANAGED_SHARED_CA", "SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA", "SERVER_CA_MODE_UNSPECIFIED"]`,
 			},
@@ -477,10 +525,9 @@ as the server_ca_mode.
 Format: projects/{project}/locations/{region}/caPools/{caPoolId}`,
 			},
 			"transit_encryption_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"TRANSIT_ENCRYPTION_MODE_UNSPECIFIED", "TRANSIT_ENCRYPTION_MODE_DISABLED", "TRANSIT_ENCRYPTION_MODE_SERVER_AUTHENTICATION", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Optional. The in-transit encryption for the Redis cluster.
 If not provided, encryption is disabled for the cluster. Default value: "TRANSIT_ENCRYPTION_MODE_DISABLED" Possible values: ["TRANSIT_ENCRYPTION_MODE_UNSPECIFIED", "TRANSIT_ENCRYPTION_MODE_DISABLED", "TRANSIT_ENCRYPTION_MODE_SERVER_AUTHENTICATION"]`,
 				Default: "TRANSIT_ENCRYPTION_MODE_DISABLED",
@@ -495,10 +542,9 @@ If not provided, encryption is disabled for the cluster. Default value: "TRANSIT
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"mode": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"MULTI_ZONE", "SINGLE_ZONE", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `Immutable. The mode for zone distribution for Memorystore Redis cluster.
 If not provided, MULTI_ZONE will be used as default Possible values: ["MULTI_ZONE", "SINGLE_ZONE"]`,
 						},

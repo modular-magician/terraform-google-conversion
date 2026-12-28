@@ -105,10 +105,9 @@ BigQuery Dataset unique ID must contain only letters (a-z, A-Z), numbers (0-9), 
 				Description: `Indicates whether the notifications will be sent for deleted findings.`,
 			},
 			"description": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: validation.StringLenBetween(0, 1024),
-				Description:  `The description of the notification config (max of 1024 characters).`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `The description of the notification config (max of 1024 characters).`,
 			},
 			"filter": {
 				Type:     schema.TypeString,
@@ -152,6 +151,13 @@ for information on how to write a filter.`,
 				Description: `The time at which the BigQuery export was created. This field is set by the server and will be ignored if provided on export on creation.
 A timestamp in RFC3339 UTC "Zulu" format, with nanosecond resolution and up to nine fractional digits.
 Examples: "2014-10-02T15:01:23Z" and "2014-10-02T15:01:23.045123456Z".`,
+			},
+			"crypto_key_name": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The resource name of the Cloud KMS 'CryptoKey' used to protect this
+configuration's data, if configured during Security Command Center
+activation.`,
 			},
 			"most_recent_editor": {
 				Type:     schema.TypeString,

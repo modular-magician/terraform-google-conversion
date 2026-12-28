@@ -40,15 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func isInstanceShrinkage(_ context.Context, old, new, _ interface{}) bool {
-	// max and min instances can only increase in-place,
-	// so we must create a new resource if it is decreased.
-	if old == nil || new == nil {
-		return false
-	}
-	return new.(int) < old.(int)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -114,11 +105,10 @@ higher than the value specified by min_instances. Required alongside 'min_instan
 				ConflictsWith: []string{"max_throughput"},
 			},
 			"max_throughput": {
-				Type:         schema.TypeInt,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: validation.IntBetween(200, 1000),
+				Type:     schema.TypeInt,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Maximum throughput of the connector in Mbps, must be greater than 'min_throughput'. Default is 300. Refers to the expected throughput
 when using an e2-micro machine type. Value must be a multiple of 100 from 300 through 1000. Must be higher than the value specified by
 min_throughput. Only one of 'max_throughput' and 'max_instances' can be specified. The use of max_throughput is discouraged in favor of max_instances.`,
@@ -133,11 +123,10 @@ lower than the value specified by max_instances. Required alongside 'max_instanc
 				ConflictsWith: []string{"min_throughput"},
 			},
 			"min_throughput": {
-				Type:         schema.TypeInt,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: validation.IntBetween(200, 1000),
+				Type:     schema.TypeInt,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Minimum throughput of the connector in Mbps. Default and min is 200. Refers to the expected throughput when using an e2-micro machine type.
 Value must be a multiple of 100 from 200 through 900. Must be lower than the value specified by max_throughput.
 Only one of 'min_throughput' and 'min_instances' can be specified. The use of min_throughput is discouraged in favor of min_instances.`,

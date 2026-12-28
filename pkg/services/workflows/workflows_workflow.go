@@ -85,9 +85,8 @@ func ResourceWorkflowsWorkflow() *schema.Resource {
 ~> **Warning:** This field is currently optional but **will become REQUIRED** in version 8.0.0 of the provider to align with API constraints.`,
 			},
 			"call_log_level": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"CALL_LOG_LEVEL_UNSPECIFIED", "LOG_ALL_CALLS", "LOG_ERRORS_ONLY", "LOG_NONE", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Describes the level of platform logging to apply to calls and call responses during
 executions of this workflow. If both the workflow and the execution specify a logging level,
 the execution level takes precedence. Possible values: ["CALL_LOG_LEVEL_UNSPECIFIED", "LOG_ALL_CALLS", "LOG_ERRORS_ONLY", "LOG_NONE"]`,
@@ -106,9 +105,8 @@ Format: projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{c
 				Description: `Description of the workflow provided by the user. Must be at most 1000 unicode characters long.`,
 			},
 			"execution_history_level": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"EXECUTION_HISTORY_LEVEL_UNSPECIFIED", "EXECUTION_HISTORY_BASIC", "EXECUTION_HISTORY_DETAILED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Describes the level of execution history to be stored for this workflow. This configuration
 determines how much information about workflow executions is preserved. If not specified,
 defaults to EXECUTION_HISTORY_LEVEL_UNSPECIFIED. Possible values: ["EXECUTION_HISTORY_LEVEL_UNSPECIFIED", "EXECUTION_HISTORY_BASIC", "EXECUTION_HISTORY_DETAILED"]`,

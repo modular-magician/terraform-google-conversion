@@ -78,9 +78,8 @@ func ResourceNetworkSecurityAuthzPolicy() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"action": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ALLOW", "DENY", "CUSTOM"}),
+				Type:     schema.TypeString,
+				Required: true,
 				Description: `When the action is CUSTOM, customProvider must be specified.
 When the action is ALLOW, only requests matching the policy will be allowed.
 When the action is DENY, only requests matching the policy will be denied.
@@ -109,9 +108,8 @@ When a request arrives, the policies are evaluated in the following order:
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"load_balancing_scheme": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"INTERNAL_MANAGED", "EXTERNAL_MANAGED", "INTERNAL_SELF_MANAGED", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Required when targeting forwarding rules and secure web proxy. Must not be specified when targeting Agent
 Gateway. All resources referenced by this policy and extensions must share the same load balancing scheme.
 For more information, refer to [Backend services overview](https://cloud.google.com/load-balancing/docs/backend-service). Possible values: ["INTERNAL_MANAGED", "EXTERNAL_MANAGED", "INTERNAL_SELF_MANAGED"]`,
@@ -299,11 +297,10 @@ Examples:
 																},
 															},
 															"principal_selector": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME", ""}),
-																Description:  `An enum to decide what principal value the principal rule will match against. If not specified, the PrincipalSelector is CLIENT_CERT_URI_SAN. Default value: "CLIENT_CERT_URI_SAN" Possible values: ["PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME"]`,
-																Default:      "CLIENT_CERT_URI_SAN",
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `An enum to decide what principal value the principal rule will match against. If not specified, the PrincipalSelector is CLIENT_CERT_URI_SAN. Default value: "CLIENT_CERT_URI_SAN" Possible values: ["PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME"]`,
+																Default:     "CLIENT_CERT_URI_SAN",
 															},
 															"suffix": {
 																Type:       schema.TypeString,
@@ -498,11 +495,10 @@ Examples:
 																},
 															},
 															"principal_selector": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME", ""}),
-																Description:  `An enum to decide what principal value the principal rule will match against. If not specified, the PrincipalSelector is CLIENT_CERT_URI_SAN. Default value: "CLIENT_CERT_URI_SAN" Possible values: ["PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME"]`,
-																Default:      "CLIENT_CERT_URI_SAN",
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `An enum to decide what principal value the principal rule will match against. If not specified, the PrincipalSelector is CLIENT_CERT_URI_SAN. Default value: "CLIENT_CERT_URI_SAN" Possible values: ["PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME"]`,
+																Default:     "CLIENT_CERT_URI_SAN",
 															},
 															"suffix": {
 																Type:       schema.TypeString,
@@ -716,6 +712,74 @@ Examples:
 														},
 													},
 												},
+												"mcp": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `Defines the MCP protocol attributes to match on. MCP based match is allowed only when the AuthzPolicy points to an AgentGateway.`,
+													MaxItems:    1,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"base_protocol_methods_option": {
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `If specified, matches on the MCP protocol's non-access specific methods namely: 'initialize', 'completion/', 'logging/', 'notifications/', and 'ping'. Default value: "SKIP_BASE_PROTOCOL_METHODS" Possible values: ["SKIP_BASE_PROTOCOL_METHODS", "MATCH_BASE_PROTOCOL_METHODS"]`,
+																Default:     "SKIP_BASE_PROTOCOL_METHODS",
+															},
+															"methods": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `Defines a set of MCP methods and associated parameters to match on. It is recommended to use this field to match on tools, prompts and resource accesses while setting 'base_protocol_methods_option' to 'MATCH_BASE_PROTOCOL_METHODS' to match on all the other MCP protocol methods.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"name": {
+																			Type:     schema.TypeString,
+																			Required: true,
+																			Description: `The MCP method to match against. Allowed values are as follows:
+1) "tools", "prompts", "resources" - these will match against all sub methods under the respective methods.
+2) "prompts/list", "tools/list", "resources/list", "resources/templates/list"
+3) "prompts/get", "tools/call", "resources/subscribe", "resources/unsubscribe", "resources/read"
+Params cannot be specified for categories 1) and 2).`,
+																		},
+																		"params": {
+																			Type:        schema.TypeList,
+																			Optional:    true,
+																			Description: `MCP method parameters to match against.`,
+																			Elem: &schema.Resource{
+																				Schema: map[string]*schema.Schema{
+																					"contains": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `A substring match on the MCP method parameter name.`,
+																					},
+																					"exact": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `An exact match on the MCP method parameter name.`,
+																					},
+																					"ignore_case": {
+																						Type:        schema.TypeBool,
+																						Optional:    true,
+																						Description: `Specifies that the string match should be case insensitive.`,
+																					},
+																					"prefix": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `A prefix match on the MCP method parameter name.`,
+																					},
+																					"suffix": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `A suffix match on the MCP method parameter name.`,
+																					},
+																				},
+																			},
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
 												"methods": {
 													Type:        schema.TypeList,
 													Optional:    true,
@@ -762,6 +826,49 @@ Examples:
 																Type:     schema.TypeString,
 																Optional: true,
 																Description: `The input string must have the suffix specified here. Note: empty prefix is not allowed, please use regex instead.
+Examples:
+* abc matches the value xyz.abc`,
+															},
+														},
+													},
+												},
+												"snis": {
+													Type:     schema.TypeList,
+													Optional: true,
+													Description: `A list of SNIs to match against. The match can be one of exact, prefix, suffix, or contains (substring match). If there is no SNI (i.e. plaintext HTTP traffic), the request will be denied. Matches are always case sensitive unless 'ignore_case' is set.
+Limited to 10 SNIs per Authorization Policy.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"contains": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the substring specified here. Note: empty contains match is not allowed, please use regex instead.
+Examples:
+* abc matches the value xyz.abc.def`,
+															},
+															"exact": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must match exactly the string specified here.
+Examples:
+* abc only matches the value abc.`,
+															},
+															"ignore_case": {
+																Type:        schema.TypeBool,
+																Optional:    true,
+																Description: `If true, indicates the exact/prefix/suffix/contains matching should be case insensitive. For example, the matcher data will match both input string Data and data if set to true.`,
+															},
+															"prefix": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the prefix specified here. Note: empty prefix is not allowed, please use regex instead.
+Examples:
+* abc matches the value abc.xyz`,
+															},
+															"suffix": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the suffix specified here. Note: empty suffix is not allowed, please use regex instead.
 Examples:
 * abc matches the value xyz.abc`,
 															},
@@ -895,11 +1002,10 @@ Examples:
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"base_protocol_methods_option": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"SKIP_BASE_PROTOCOL_METHODS", "MATCH_BASE_PROTOCOL_METHODS", ""}),
-																Description:  `If specified, matches on the MCP protocol’s non-access specific methods namely: * initialize/ * completion/ * logging/ * notifications/ * ping Default value: "SKIP_BASE_PROTOCOL_METHODS" Possible values: ["SKIP_BASE_PROTOCOL_METHODS", "MATCH_BASE_PROTOCOL_METHODS"]`,
-																Default:      "SKIP_BASE_PROTOCOL_METHODS",
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `If specified, matches on the MCP protocol’s non-access specific methods namely: * initialize/ * completion/ * logging/ * notifications/ * ping Default value: "SKIP_BASE_PROTOCOL_METHODS" Possible values: ["SKIP_BASE_PROTOCOL_METHODS", "MATCH_BASE_PROTOCOL_METHODS"]`,
+																Default:     "SKIP_BASE_PROTOCOL_METHODS",
 															},
 															"methods": {
 																Type:        schema.TypeList,
@@ -1008,6 +1114,49 @@ Examples:
 														},
 													},
 												},
+												"snis": {
+													Type:     schema.TypeList,
+													Optional: true,
+													Description: `A list of SNIs to match against. The match can be one of exact, prefix, suffix, or contains (substring match). If there is no SNI (i.e. plaintext HTTP traffic), the request will be denied. Matches are always case sensitive unless 'ignore_case' is set.
+Limited to 10 SNIs per Authorization Policy.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"contains": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the substring specified here. Note: empty contains match is not allowed, please use regex instead.
+Examples:
+* abc matches the value xyz.abc.def`,
+															},
+															"exact": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must match exactly the string specified here.
+Examples:
+* abc only matches the value abc.`,
+															},
+															"ignore_case": {
+																Type:        schema.TypeBool,
+																Optional:    true,
+																Description: `If true, indicates the exact/prefix/suffix/contains matching should be case insensitive. For example, the matcher data will match both input string Data and data if set to true.`,
+															},
+															"prefix": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the prefix specified here. Note: empty prefix is not allowed, please use regex instead.
+Examples:
+* abc matches the value abc.xyz`,
+															},
+															"suffix": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `The input string must have the suffix specified here. Note: empty suffix is not allowed, please use regex instead.
+Examples:
+* abc matches the value xyz.abc`,
+															},
+														},
+													},
+												},
 											},
 										},
 									},
@@ -1102,11 +1251,10 @@ Examples:
 																},
 															},
 															"principal_selector": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME", ""}),
-																Description:  `An enum to decide what principal value the principal rule will match against. If not specified, the PrincipalSelector is CLIENT_CERT_URI_SAN. Default value: "CLIENT_CERT_URI_SAN" Possible values: ["PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME"]`,
-																Default:      "CLIENT_CERT_URI_SAN",
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `An enum to decide what principal value the principal rule will match against. If not specified, the PrincipalSelector is CLIENT_CERT_URI_SAN. Default value: "CLIENT_CERT_URI_SAN" Possible values: ["PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME"]`,
+																Default:     "CLIENT_CERT_URI_SAN",
 															},
 														},
 													},
@@ -1242,11 +1390,10 @@ Examples:
 																},
 															},
 															"principal_selector": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME", ""}),
-																Description:  `An enum to decide what principal value the principal rule will match against. If not specified, the PrincipalSelector is CLIENT_CERT_URI_SAN. Default value: "CLIENT_CERT_URI_SAN" Possible values: ["PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME"]`,
-																Default:      "CLIENT_CERT_URI_SAN",
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `An enum to decide what principal value the principal rule will match against. If not specified, the PrincipalSelector is CLIENT_CERT_URI_SAN. Default value: "CLIENT_CERT_URI_SAN" Possible values: ["PRINCIPAL_SELECTOR_UNSPECIFIED", "CLIENT_CERT_URI_SAN", "CLIENT_CERT_DNS_NAME_SAN", "CLIENT_CERT_COMMON_NAME"]`,
+																Default:     "CLIENT_CERT_URI_SAN",
 															},
 														},
 													},
@@ -1450,11 +1597,10 @@ Examples:
 				},
 			},
 			"policy_profile": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"REQUEST_AUTHZ", "CONTENT_AUTHZ", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Defines the type of authorization being performed. 'REQUEST_AUTHZ' applies to request authorization. CUSTOM
 authorization policies with Authz extensions will be allowed with ext_authz or ext_proc protocols. Extensions are
 invoked only once when the request headers arrive. 'CONTENT_AUTHZ' applies to content security, sanitization, etc.

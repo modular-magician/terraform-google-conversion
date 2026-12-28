@@ -40,22 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-/*
- * Dataproc Batch api apends subminor version to the provided
- * version. We are suppressing this server generated subminor.
- */
-func CloudDataprocBatchRuntimeConfigVersionDiffSuppressFunc(old, new string) bool {
-	if old != "" && strings.HasPrefix(new, old) || (new != "" && strings.HasPrefix(old, new)) {
-		return true
-	}
-
-	return old == new
-}
-
-func CloudDataprocBatchRuntimeConfigVersionDiffSuppress(_, old, new string, d *schema.ResourceData) bool {
-	return CloudDataprocBatchRuntimeConfigVersionDiffSuppressFunc(old, new)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -125,11 +109,10 @@ This value must be 4-63 characters. Valid characters are /[a-z][0-9]-/.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"user_workload_authentication_type": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ForceNew:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"SERVICE_ACCOUNT", "END_USER_CREDENTIALS", ""}),
-													Description:  `Authentication type for the user workload running in containers. Possible values: ["SERVICE_ACCOUNT", "END_USER_CREDENTIALS"]`,
+													Type:        schema.TypeString,
+													Optional:    true,
+													ForceNew:    true,
+													Description: `Authentication type for the user workload running in containers. Possible values: ["SERVICE_ACCOUNT", "END_USER_CREDENTIALS"]`,
 												},
 											},
 										},
@@ -339,8 +322,7 @@ Supported file types: .py, .egg, and .zip.`,
 										ForceNew:    true,
 										Description: `Optional. Scenarios for which tunings are applied. Possible values: ["AUTO", "SCALING", "BROADCAST_HASH_JOIN", "MEMORY"]`,
 										Elem: &schema.Schema{
-											Type:         schema.TypeString,
-											ValidateFunc: verify.ValidateEnum([]string{"AUTO", "SCALING", "BROADCAST_HASH_JOIN", "MEMORY"}),
+											Type: schema.TypeString,
 										},
 										RequiredWith: []string{"runtime_config.0.cohort"},
 									},
@@ -367,12 +349,11 @@ Supported file types: .py, .egg, and .zip.`,
 							Elem:        &schema.Schema{Type: schema.TypeString},
 						},
 						"version": {
-							Type:             schema.TypeString,
-							Computed:         true,
-							Optional:         true,
-							ForceNew:         true,
-							DiffSuppressFunc: CloudDataprocBatchRuntimeConfigVersionDiffSuppress,
-							Description:      `Version of the batch runtime.`,
+							Type:        schema.TypeString,
+							Computed:    true,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `Version of the batch runtime.`,
 						},
 					},
 				},

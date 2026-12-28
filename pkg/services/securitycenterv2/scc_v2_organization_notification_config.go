@@ -139,10 +139,9 @@ for information on how to write a filter.`,
 				Description: `Indicates whether the notifications will be sent for deleted findings.`,
 			},
 			"description": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: validation.StringLenBetween(0, 1024),
-				Description:  `The description of the notification config (max of 1024 characters).`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `The description of the notification config (max of 1024 characters).`,
 			},
 			"location": {
 				Type:        schema.TypeString,
@@ -150,6 +149,13 @@ for information on how to write a filter.`,
 				ForceNew:    true,
 				Description: `location Id is provided by organization. If not provided, Use global as default.`,
 				Default:     "global",
+			},
+			"crypto_key_name": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The resource name of the Cloud KMS 'CryptoKey' used to protect this
+configuration's data, if configured during Security Command Center
+activation.`,
 			},
 			"name": {
 				Type:     schema.TypeString,
@@ -162,6 +168,13 @@ for information on how to write a filter.`,
 				Computed: true,
 				Description: `The service account that needs "pubsub.topics.publish" permission to
 publish to the Pub/Sub topic.`,
+			},
+			"update_time": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The timestamp of when the notification config was last updated.
+A timestamp in RFC3339 UTC "Zulu" format, with nanosecond resolution and up to nine fractional digits.
+Examples: "2014-10-02T15:01:23Z" and "2014-10-02T15:01:23.045123456Z".`,
 			},
 		},
 		UseJSONNumber: true,

@@ -50,13 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func bigqueryReservationCapacityCommitmentPlanDiffSuppressFunc(_, old, new string, _ *schema.ResourceData) bool {
-	if (old == "FLEX" || old == "MONTHLY" || old == "ANNUAL") && new == old+"_FLAT_RATE" {
-		return true
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

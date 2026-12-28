@@ -40,23 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func regionSslPolicyCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, v interface{}) error {
-	profile := diff.Get("profile")
-	customFeaturesCount := diff.Get("custom_features.#")
-
-	// Validate that policy configs aren't incompatible during all phases
-	// CUSTOM profile demands non-zero custom_features, and other profiles (i.e., not CUSTOM) demand zero custom_features
-	if diff.HasChange("profile") || diff.HasChange("custom_features") {
-		if profile.(string) == "CUSTOM" && customFeaturesCount.(int) == 0 {
-			return fmt.Errorf("Error in SSL Policy %s: the profile is set to %s but no custom_features are set.", diff.Get("name"), profile.(string))
-		} else if profile.(string) != "CUSTOM" && customFeaturesCount.(int) != 0 {
-			return fmt.Errorf("Error in SSL Policy %s: the profile is set to %s but using custom_features requires the profile to be CUSTOM.", diff.Get("name"), profile.(string))
-		}
-		return nil
-	}
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -129,18 +112,16 @@ for which ciphers are available to use. **Note**: this argument
 				Description: `An optional description of this resource.`,
 			},
 			"min_tls_version": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"TLS_1_0", "TLS_1_1", "TLS_1_2", "TLS_1_3", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The minimum version of SSL protocol that can be used by the clients
 to establish a connection with the load balancer. When set to
 'TLS_1_3', the profile field must be set to 'RESTRICTED'. Default value: "TLS_1_0" Possible values: ["TLS_1_0", "TLS_1_1", "TLS_1_2", "TLS_1_3"]`,
 				Default: "TLS_1_0",
 			},
 			"post_quantum_key_exchange": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"DEFAULT", "ENABLED", "DEFERRED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `One of 'DEFAULT', 'ENABLED', or 'DEFERRED'. Controls whether the load balancer negotiates
 X25519MLKEM768 key exchange when clients advertise support for it.
 When set to 'DEFAULT', or if no SSL Policy is attached to
@@ -152,9 +133,8 @@ disallows X25519MLKEM768 key exchange until October 2027, and allows
 it afterward. Possible values: ["DEFAULT", "ENABLED", "DEFERRED"]`,
 			},
 			"profile": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"COMPATIBLE", "MODERN", "RESTRICTED", "CUSTOM", "FIPS_202205", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Profile specifies the set of SSL features that can be used by the
 load balancer when negotiating SSL with clients. If using 'CUSTOM',
 the set of SSL features to enable must be specified in the

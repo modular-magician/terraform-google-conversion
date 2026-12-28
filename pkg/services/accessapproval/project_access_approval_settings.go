@@ -84,7 +84,7 @@ to have explicit approval. Enrollment can only be done on an all or nothing basi
 
 A maximum of 10 enrolled services will be enforced, to be expanded as the set of supported services is expanded.`,
 				Elem: accessapprovalProjectSettingsEnrolledServicesSchema(),
-				Set:  accessApprovalEnrolledServicesHash,
+				// Default schema.HashSchema is used.
 			},
 			"project_id": {
 				Type:        schema.TypeString,
@@ -165,11 +165,10 @@ func accessapprovalProjectSettingsEnrolledServicesSchema() *schema.Resource {
   storage.googleapis.com`,
 			},
 			"enrollment_level": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"BLOCK_ALL", ""}),
-				Description:  `The enrollment level of the service. Default value: "BLOCK_ALL" Possible values: ["BLOCK_ALL"]`,
-				Default:      "BLOCK_ALL",
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `The enrollment level of the service. Default value: "BLOCK_ALL" Possible values: ["BLOCK_ALL"]`,
+				Default:     "BLOCK_ALL",
 			},
 		},
 	}

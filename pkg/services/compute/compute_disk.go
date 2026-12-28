@@ -40,345 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-import "errors"
-
-var _ = errors.New
-
-// diffsuppress for hyperdisk provisioned_iops
-func hyperDiskIopsUpdateDiffSuppress(_ context.Context, d *schema.ResourceDiff, meta interface{}) error {
-	if !strings.Contains(d.Get("type").(string), "hyperdisk") {
-		resourceSchema := ResourceComputeDisk().Schema
-		for field := range resourceSchema {
-			if field == "provisioned_iops" && d.HasChange(field) {
-				if err := d.ForceNew(field); err != nil {
-					return err
-				}
-			}
-		}
-	}
-
-	return nil
-}
-
-// diffsuppress for beta and to check change in source_disk attribute
-func sourceDiskDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	s1 := strings.TrimPrefix(old, "https://www.googleapis.com/compute/beta")
-	s2 := strings.TrimPrefix(new, "https://www.googleapis.com/compute/v1")
-	if strings.HasSuffix(s1, s2) {
-		return true
-	}
-	return false
-}
-
-// Is the new disk size smaller than the old one?
-func IsDiskShrinkage(_ context.Context, old, new, _ interface{}) bool {
-	// It's okay to remove size entirely.
-	if old == nil || new == nil {
-		return false
-	}
-	return new.(int) < old.(int)
-}
-
-func matchImageLink(old string) (string, string, bool) {
-	// 'old' is read from the API.
-	// In GCP It has the format 'https://www.googleapis.com/compute/v1/projects/(%s)/global/images/(%s)'
-	matches := resolveImageLink.FindStringSubmatch(old)
-	if matches == nil {
-		// In alternate universes, it has the format https://compute.%s/compute/[a-z0-9]+/projects/(%s)/global/images/(%s)
-		matches = resolveImageUniverseLink.FindStringSubmatch(old)
-		if matches == nil {
-			return "", "", false
-		}
-	}
-	return matches[1], matches[2], true
-}
-
-// We cannot suppress the diff for the case when family name is not part of the image name since we can't
-// make a network call in a DiffSuppressFunc.
-func DiskImageDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	// Understand that this function solves a messy problem ("how do we tell if the diff between two images
-	// is 'ForceNew-worthy', without making a network call?") in the best way we can: through a series of special
-	// cases and regexes.  If you find yourself here because you are trying to add a new special case,
-	// you are probably looking for the diskImageFamilyEquals function and its subfunctions.
-	// In order to keep this maintainable, we need to ensure that the positive and negative examples
-	// in resource_compute_disk_test.go are as complete as possible.
-
-	oldProject, oldName, matched := matchImageLink(old)
-	if matched == false {
-		return false
-	}
-
-	// Partial or full self link family
-	if resolveImageProjectFamily.MatchString(new) {
-		// Value matches pattern "projects/{project}/global/images/family/{family-name}$"
-		matches := resolveImageProjectFamily.FindStringSubmatch(new)
-		newProject := matches[1]
-		newFamilyName := matches[2]
-
-		return diskImageProjectNameEquals(oldProject, newProject) && diskImageFamilyEquals(oldName, newFamilyName)
-	}
-
-	// Partial or full self link image
-	if resolveImageProjectImage.MatchString(new) {
-		// Value matches pattern "projects/{project}/global/images/{image-name}$"
-		matches := resolveImageProjectImage.FindStringSubmatch(new)
-		newProject := matches[1]
-		newImageName := matches[2]
-
-		return diskImageProjectNameEquals(oldProject, newProject) && diskImageEquals(oldName, newImageName)
-	}
-
-	// Partial link without project family
-	if resolveImageGlobalFamily.MatchString(new) {
-		// Value is "global/images/family/{family-name}"
-		matches := resolveImageGlobalFamily.FindStringSubmatch(new)
-		familyName := matches[1]
-
-		return diskImageFamilyEquals(oldName, familyName)
-	}
-
-	// Partial link without project image
-	if resolveImageGlobalImage.MatchString(new) {
-		// Value is "global/images/{image-name}"
-		matches := resolveImageGlobalImage.FindStringSubmatch(new)
-		imageName := matches[1]
-
-		return diskImageEquals(oldName, imageName)
-	}
-
-	// Family shorthand
-	if resolveImageFamilyFamily.MatchString(new) {
-		// Value is "family/{family-name}"
-		matches := resolveImageFamilyFamily.FindStringSubmatch(new)
-		familyName := matches[1]
-
-		return diskImageFamilyEquals(oldName, familyName)
-	}
-
-	// Shorthand for image or family
-	if resolveImageProjectImageShorthand.MatchString(new) {
-		// Value is "{project}/{image-name}" or "{project}/{family-name}"
-		matches := resolveImageProjectImageShorthand.FindStringSubmatch(new)
-		newProject := matches[1]
-		newName := matches[2]
-
-		return diskImageProjectNameEquals(oldProject, newProject) &&
-			(diskImageEquals(oldName, newName) || diskImageFamilyEquals(oldName, newName))
-	}
-
-	// Image or family only
-	if diskImageEquals(oldName, new) || diskImageFamilyEquals(oldName, new) {
-		// Value is "{image-name}" or "{family-name}"
-		return true
-	}
-
-	return false
-}
-
-func diskImageProjectNameEquals(project1, project2 string) bool {
-	// Convert short project name to full name
-	// For instance, centos => centos-cloud
-	fullProjectName, ok := ImageMap[project2]
-	if ok {
-		project2 = fullProjectName
-	}
-
-	return project1 == project2
-}
-
-func diskImageEquals(oldImageName, newImageName string) bool {
-	return oldImageName == newImageName
-}
-
-func diskImageFamilyEquals(imageName, familyName string) bool {
-	// Handles the case when the image name includes the family name
-	// e.g. image name: debian-13-trixie-v20260827, family name: debian-13
-
-	// First condition is to check if image contains arm64 because of case like:
-	// image name: opensuse-leap-15-4-v20220713-arm64, family name: opensuse-leap (should not be evaluated during handling of amd64 cases)
-	// In second condition, we have to check for amd64 because of cases like:
-	// image name: ubuntu-2210-kinetic-amd64-v20221022, family name: ubuntu-2210 (should not suppress)
-	if !strings.Contains(imageName, "-arm64") && strings.Contains(imageName, strings.TrimSuffix(familyName, "-amd64")) {
-		if strings.Contains(imageName, "-amd64") {
-			return strings.HasSuffix(familyName, "-amd64")
-		} else {
-			return !strings.HasSuffix(familyName, "-amd64")
-		}
-	}
-
-	// We have to check for arm64 because of cases like:
-	// image name: opensuse-leap-15-4-v20220713-arm64, family name: opensuse-leap (should not suppress)
-	if strings.Contains(imageName, strings.TrimSuffix(familyName, "-arm64")) {
-		if strings.Contains(imageName, "-arm64") {
-			return strings.HasSuffix(familyName, "-arm64")
-		} else {
-			return !strings.HasSuffix(familyName, "-arm64")
-		}
-	}
-
-	if suppressCanonicalFamilyDiff(imageName, familyName) {
-		return true
-	}
-
-	if suppressFedoraFamilyDiff(imageName, familyName) {
-		return true
-	}
-
-	if suppressSuseFamilyDiff(imageName, familyName) {
-		return true
-	}
-
-	if suppressCosFamilyDiff(imageName, familyName) {
-		return true
-	}
-
-	if suppressWindowsSqlFamilyDiff(imageName, familyName) {
-		return true
-	}
-
-	if suppressWindowsFamilyDiff(imageName, familyName) {
-		return true
-	}
-
-	return false
-}
-
-// e.g. image: ubuntu-1404-trusty-v20180122, family: ubuntu-1404-lts
-func suppressCanonicalFamilyDiff(imageName, familyName string) bool {
-	parts := canonicalUbuntuLtsImage.FindStringSubmatch(imageName)
-	if len(parts) == 4 {
-		var f string
-		if parts[3] == "" {
-			f = fmt.Sprintf("ubuntu-%s%s-lts", parts[1], parts[2])
-		} else {
-			f = fmt.Sprintf("ubuntu-%s%s-lts-%s", parts[1], parts[2], parts[3])
-		}
-		if f == familyName {
-			return true
-		}
-	}
-
-	return false
-}
-
-func suppressFedoraFamilyDiff(imageName, familyName string) bool {
-	parts := fedoraImage.FindStringSubmatch(imageName)
-	if len(parts) == 6 {
-		if strings.HasPrefix(familyName, "fedora-") {
-			return true
-		}
-	}
-	return false
-}
-
-func suppressSuseFamilyDiff(imageName, familyName string) bool {
-	parts := suseImage.FindStringSubmatch(imageName)
-	if len(parts) == 4 {
-		if strings.HasPrefix(familyName, "sles-") {
-			return true
-		}
-	}
-	return false
-}
-
-// e.g. image: cos-NN-*, family: cos-NN-lts
-func suppressCosFamilyDiff(imageName, familyName string) bool {
-	parts := cosLtsImage.FindStringSubmatch(imageName)
-	if len(parts) == 2 {
-		f := fmt.Sprintf("cos-%s-lts", parts[1])
-		if f == familyName {
-			return true
-		}
-	}
-
-	return false
-}
-
-// e.g. image: sql-2017-standard-windows-2016-dc-v20180109, family: sql-std-2017-win-2016
-// e.g. image: sql-2017-express-windows-2012-r2-dc-v20180109, family: sql-exp-2017-win-2012-r2
-func suppressWindowsSqlFamilyDiff(imageName, familyName string) bool {
-	parts := windowsSqlImage.FindStringSubmatch(imageName)
-	if len(parts) == 5 {
-		edition := parts[2] // enterprise, standard or web.
-		sqlVersion := parts[1]
-		windowsVersion := parts[3]
-
-		// Translate edition
-		switch edition {
-		case "enterprise":
-			edition = "ent"
-		case "standard":
-			edition = "std"
-		case "express":
-			edition = "exp"
-		}
-
-		var f string
-		if revision := parts[4]; revision != "" {
-			// With revision
-			f = fmt.Sprintf("sql-%s-%s-win-%s-r%s", edition, sqlVersion, windowsVersion, revision)
-		} else {
-			// No revision
-			f = fmt.Sprintf("sql-%s-%s-win-%s", edition, sqlVersion, windowsVersion)
-		}
-
-		if f == familyName {
-			return true
-		}
-	}
-
-	return false
-}
-
-// e.g. image: windows-server-1709-dc-core-v20180109, family: windows-1709-core
-// e.g. image: windows-server-1709-dc-core-for-containers-v20180109, family: "windows-1709-core-for-containers
-func suppressWindowsFamilyDiff(imageName, familyName string) bool {
-	updatedFamilyString := strings.Replace(familyName, "windows-", "windows-server-", 1)
-	updatedImageName := strings.Replace(imageName, "-dc-", "-", 1)
-
-	return strings.Contains(updatedImageName, updatedFamilyString)
-}
-
-// ExpandStoragePoolUrl returns a full self link from a partial self link.
-func ExpandStoragePoolUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (string, error) {
-	// It does not try to construct anything from empty.
-	if v == nil || v.(string) == "" {
-		return "", nil
-	}
-
-	project, err := tpgresource.GetProject(d, config)
-	if err != nil {
-		return "", err
-	}
-
-	formattedStr := v.(string)
-	if strings.HasPrefix(v.(string), "/") {
-		formattedStr = formattedStr[1:]
-	}
-	replacedStr := ""
-
-	if strings.HasPrefix(formattedStr, "https://") {
-		// Anything that starts with a URL scheme is assumed to be a self link worth using.
-		return formattedStr, nil
-	} else if strings.HasPrefix(formattedStr, "projects/") {
-		// If the self link references a project, we'll just stuck the compute prefix on it
-		replacedStr = transport_tpg.BaseUrl(Product, config) + formattedStr
-	} else if strings.HasPrefix(formattedStr, "zones/") {
-		// For regional or zonal resources which include their region or zone, just put the project in front.
-		replacedStr = transport_tpg.BaseUrl(Product, config) + "projects/" + project + "/" + formattedStr
-	} else {
-		// Resources like instance template do not have a zone argument.
-		// In this case, run GetZone when it is strictly necessary.
-		zone, err := tpgresource.GetZone(d, config)
-		if err != nil {
-			return "", err
-		}
-		// Anything else is assumed to be a zonal resource, with a partial link that begins with the resource name.
-		replacedStr = transport_tpg.BaseUrl(Product, config) + "projects/" + project + "/zones/" + zone + "/storagePools/" + formattedStr
-	}
-	return replacedStr, nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -417,10 +78,9 @@ func ResourceComputeDisk() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateGCEName,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Name of the resource. Provided by the client when the resource is
 created. The name must be 1-63 characters long, and comply with
 RFC1035. Specifically, the name must be 1-63 characters long and match
@@ -496,7 +156,6 @@ fails at plan time. Other changes to this block recreate the disk.`,
 						"kms_key_self_link": {
 							Type:             schema.TypeString,
 							Optional:         true,
-							ValidateFunc:     verify.ValidateKmsKeyWithoutVersion,
 							DiffSuppressFunc: tpgresource.CompareSelfLinkRelativePaths,
 							Description: `The self link of the encryption key used to encrypt the disk. Also called KmsKeyName
 in the cloud console. Your project's Compute Engine System service account
@@ -552,10 +211,9 @@ Applicable only for bootable disks.`,
 				// Default schema.HashSchema is used.
 			},
 			"image": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: DiskImageDiffSuppress,
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The image from which to initialize this disk. This can be
 one of: the image's 'self_link', 'projects/{project}/global/images/{image}',
 'projects/{project}/global/images/family/{family}', 'global/images/{image}',
@@ -575,6 +233,16 @@ These images can be referred by family name here.`,
 **Note**: This field is non-authoritative, and will only manage the labels present in your configuration.
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"license_codes": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Integer license codes indicating which licenses are attached to this disk.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
 			},
 			"licenses": {
 				Type:        schema.TypeList,
@@ -685,10 +353,9 @@ following are valid values:
 * 'snapshot'`,
 			},
 			"source_disk": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: sourceDiskDiffSuppress,
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The source disk used to create this disk. You can provide this as a partial or full URL to the resource.
 For example, the following are valid values:
 
@@ -748,6 +415,55 @@ For example, the following are valid values:
 * 'https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshots/instantSnapshot'
 * 'projects/project/zones/zone/instantSnapshots/instantSnapshot'
 * 'zones/zone/instantSnapshots/instantSnapshot'`,
+			},
+			"source_machine_image": {
+				Type:             schema.TypeString,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
+				Description: `The source machine image used to create this disk. If the source machine image is
+encrypted with a customer-managed encryption key, you must also specify the
+'source_machine_image_encryption_key' block. When creating a disk from a machine image,
+you must also specify the 'source_machine_image_disk_device_name' field.
+You can provide this as a partial or full URL to the resource. For example, the following
+are valid values:
+
+* 'https://www.googleapis.com/compute/v1/projects/{project}/global/machineImages/{machineImage}'
+* 'projects/{project}/global/machineImages/{machineImage}'
+* 'global/machineImages/{machineImage}'`,
+			},
+			"source_machine_image_disk_device_name": {
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
+				Description: `The device name of the disk in the source machine image to restore from. If
+'source_machine_image' is set, this field is required. Otherwise, setting this
+field is not allowed.`,
+			},
+			"source_machine_image_encryption_key": {
+				Type:     schema.TypeList,
+				Optional: true,
+				ForceNew: true,
+				Description: `The customer-managed encryption key (CMEK) of the source machine image. Required if
+the source machine image is protected by a customer-managed encryption key.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"kms_key_name": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `The name of the encryption key that is stored in Google Cloud KMS.`,
+						},
+						"kms_key_service_account": {
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
+							Description: `The service account used for the encryption request for the given KMS key.
+If absent, the Compute Engine Service Agent service account is used.`,
+						},
+					},
+				},
 			},
 			"source_snapshot_encryption_key": {
 				Type:     schema.TypeList,
@@ -883,6 +599,16 @@ the exact instant snapshot that was used to create this persistent disk.
 For example, if you created the persistent disk from an instant snapshot that was later
 deleted and recreated under the same name, the source instant snapshot ID would identify
 the exact version of the instant snapshot that was used.`,
+			},
+			"source_machine_image_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The ID value of the machine image used to create this disk. This value
+identifies the exact machine image that was used to create this persistent
+disk. For example, if you created the persistent disk from a machine image
+that was later deleted and recreated under the same name, the source
+machine image ID would identify the exact version of the machine image that was
+used.`,
 			},
 			"source_snapshot_id": {
 				Type:     schema.TypeString,

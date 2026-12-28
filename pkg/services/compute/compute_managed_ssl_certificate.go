@@ -40,14 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// For managed SSL certs, if new is an absolute FQDN (trailing '.') but old isn't, treat them as equals.
-func AbsoluteDomainSuppress(k, old, new string, _ *schema.ResourceData) bool {
-	if strings.HasPrefix(k, "managed.0.domains.") {
-		return old == strings.TrimRight(new, ".") || new == strings.TrimRight(old, ".")
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -101,10 +93,9 @@ certificate is managed (as indicated by a value of 'MANAGED' in 'type').`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"domains": {
-							Type:             schema.TypeList,
-							Required:         true,
-							ForceNew:         true,
-							DiffSuppressFunc: AbsoluteDomainSuppress,
+							Type:     schema.TypeList,
+							Required: true,
+							ForceNew: true,
 							Description: `Domains for which a managed SSL certificate will be valid.  Currently,
 there can be up to 100 domains in this list.`,
 							MaxItems: 100,
@@ -130,10 +121,9 @@ character, which cannot be a dash.
 These are in the same namespace as the managed SSL certificates.`,
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"MANAGED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Enum field whose value is always 'MANAGED' - used to signal to the API
 which type this is. Default value: "MANAGED" Possible values: ["MANAGED"]`,
 				Default: "MANAGED",

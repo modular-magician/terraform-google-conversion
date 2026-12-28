@@ -50,23 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// lustreInstanceTargetVersionDiffSuppress suppresses target_version when the
-// requested upgrade is a no-op. The API clears the field once the upgrade
-// finishes, so the prior state value carries no information; compare the
-// request against effective_version/available_version instead.
-func lustreInstanceTargetVersionDiffSuppress(_, _, new string, d *schema.ResourceData) bool {
-	// "latest" resolves server-side to available_version; nothing available
-	// means there is nothing to upgrade to.
-	if strings.EqualFold(new, "latest") {
-		availableVersion, _ := d.Get("available_version").(string)
-		return availableVersion == ""
-	}
-	// Same-or-older than what is running is a no-op or a downgrade, both of
-	// which the API rejects. Lexicographic, matching the service's ordering.
-	effectiveVersion, _ := d.Get("effective_version").(string)
-	return effectiveVersion != "" && new <= effectiveVersion
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

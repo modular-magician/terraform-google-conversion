@@ -50,10 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func InterconnectTypeDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	return old == "IT_PRIVATE" && new == "DEDICATED"
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

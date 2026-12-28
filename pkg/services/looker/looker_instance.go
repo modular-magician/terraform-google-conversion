@@ -78,11 +78,10 @@ func ResourceLookerInstance() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^[a-z][a-z0-9-]{0,61}[a-z0-9]$`),
-				Description:  `The ID of the instance or a fully qualified identifier for the instance.`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `The ID of the instance or a fully qualified identifier for the instance.`,
 			},
 			"oauth_config": {
 				Type:        schema.TypeList,
@@ -196,23 +195,20 @@ between any two deny maintenance periods.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"day": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 32),
+										Type:     schema.TypeInt,
+										Optional: true,
 										Description: `Day of a month. Must be from 1 to 31 and valid for the year and month, or 0
 to specify a year by itself or a year and month where the day isn't significant.`,
 									},
 									"month": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 13),
+										Type:     schema.TypeInt,
+										Optional: true,
 										Description: `Month of a year. Must be from 1 to 12, or 0 to specify a year without a
 month and day.`,
 									},
 									"year": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 10000),
+										Type:     schema.TypeInt,
+										Optional: true,
 										Description: `Year of the date. Must be from 1 to 9999, or 0 to specify a date without
 a year.`,
 									},
@@ -227,23 +223,20 @@ a year.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"day": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 32),
+										Type:     schema.TypeInt,
+										Optional: true,
 										Description: `Day of a month. Must be from 1 to 31 and valid for the year and month, or 0
 to specify a year by itself or a year and month where the day isn't significant.`,
 									},
 									"month": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 13),
+										Type:     schema.TypeInt,
+										Optional: true,
 										Description: `Month of a year. Must be from 1 to 12, or 0 to specify a year without a
 month and day.`,
 									},
 									"year": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 10000),
+										Type:     schema.TypeInt,
+										Optional: true,
 										Description: `Year of the date. Must be from 1 to 9999, or 0 to specify a date without
 a year.`,
 									},
@@ -258,28 +251,24 @@ a year.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"hours": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 23),
-										Description:  `Hours of day in 24 hour format. Should be from 0 to 23.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Hours of day in 24 hour format. Should be from 0 to 23.`,
 									},
 									"minutes": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 60),
-										Description:  `Minutes of hour of day. Must be from 0 to 59.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Minutes of hour of day. Must be from 0 to 59.`,
 									},
 									"nanos": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 999999999),
-										Description:  `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
 									},
 									"seconds": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 60),
-										Description:  `Seconds of minutes of the time. Must normally be from 0 to 59.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Seconds of minutes of the time. Must normally be from 0 to 59.`,
 									},
 								},
 							},
@@ -325,9 +314,8 @@ disrupt service.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"day_of_week": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"}),
+							Type:     schema.TypeString,
+							Required: true,
 							Description: `Required. Day of the week for this MaintenanceWindow (in UTC).
 
 - MONDAY: Monday
@@ -346,28 +334,24 @@ disrupt service.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"hours": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 23),
-										Description:  `Hours of day in 24 hour format. Should be from 0 to 23.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Hours of day in 24 hour format. Should be from 0 to 23.`,
 									},
 									"minutes": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 60),
-										Description:  `Minutes of hour of day. Must be from 0 to 59.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Minutes of hour of day. Must be from 0 to 59.`,
 									},
 									"nanos": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 999999999),
-										Description:  `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
 									},
 									"seconds": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 60),
-										Description:  `Seconds of minutes of the time. Must normally be from 0 to 59.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Seconds of minutes of the time. Must normally be from 0 to 59.`,
 									},
 								},
 							},
@@ -403,28 +387,24 @@ projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_k
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"hours": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 23),
-										Description:  `Hours of day in 24 hour format. Should be from 0 to 23.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Hours of day in 24 hour format. Should be from 0 to 23.`,
 									},
 									"minutes": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 60),
-										Description:  `Minutes of hour of day. Must be from 0 to 59.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Minutes of hour of day. Must be from 0 to 59.`,
 									},
 									"nanos": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 999999999),
-										Description:  `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
 									},
 									"seconds": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 60),
-										Description:  `Seconds of minutes of the time. Must normally be from 0 to 59.`,
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Description: `Seconds of minutes of the time. Must normally be from 0 to 59.`,
 									},
 								},
 							},
@@ -433,10 +413,9 @@ projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_k
 				},
 			},
 			"platform_edition": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"LOOKER_CORE_TRIAL", "LOOKER_CORE_STANDARD", "LOOKER_CORE_STANDARD_ANNUAL", "LOOKER_CORE_ENTERPRISE_ANNUAL", "LOOKER_CORE_EMBED_ANNUAL", "LOOKER_CORE_NONPROD_STANDARD_ANNUAL", "LOOKER_CORE_NONPROD_ENTERPRISE_ANNUAL", "LOOKER_CORE_NONPROD_EMBED_ANNUAL", "LOOKER_CORE_TRIAL_STANDARD", "LOOKER_CORE_TRIAL_ENTERPRISE", "LOOKER_CORE_TRIAL_EMBED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Platform editions for a Looker instance. Each edition maps to a set of instance features, like its size. Must be one of these values:
 - LOOKER_CORE_TRIAL: trial instance (Currently Unavailable)
 - LOOKER_CORE_STANDARD: pay as you go standard instance (Currently Unavailable)

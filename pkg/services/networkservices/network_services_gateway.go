@@ -40,69 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Checks if there is another gateway under the same location.
-func gatewaysSameLocation(d *schema.ResourceData, config *transport_tpg.Config, billingProject, userAgent string) ([]interface{}, error) {
-	log.Print("[DEBUG] Looking for gateways under the same location.")
-	var gateways []interface{}
-
-	gatewaysUrl, err := tpgresource.ReplaceVars(d, config, transport_tpg.BaseUrl(Product, config)+"projects/{{project}}/locations/{{location}}/gateways")
-	if err != nil {
-		return gateways, err
-	}
-
-	resp, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    config,
-		Method:    "GET",
-		Project:   billingProject,
-		RawURL:    gatewaysUrl,
-		UserAgent: userAgent,
-	})
-	if err != nil {
-		return gateways, err
-	}
-
-	data, ok := resp["gateways"]
-	if !ok || data == nil {
-		log.Print("[DEBUG] No gateways under the same location found.")
-		return gateways, nil
-	}
-
-	gateways = data.([]interface{})
-
-	log.Printf("[DEBUG] There are still gateways under the same location: %#v", gateways)
-
-	return gateways, nil
-}
-
-// Checks if the given list of gateways contains a gateway of type SECURE_WEB_GATEWAY.
-func isLastSWGGateway(gateways []interface{}, network string) bool {
-	log.Print("[DEBUG] Checking if this is the last gateway of type SECURE_WEB_GATEWAY.")
-	for _, itemRaw := range gateways {
-		if itemRaw == nil {
-			continue
-		}
-		item := itemRaw.(map[string]interface{})
-
-		gType, ok := item["type"]
-		if !ok || gType == nil {
-			continue
-		}
-
-		gNetwork, ok := item["network"]
-		if !ok || gNetwork == nil {
-			continue
-		}
-
-		if gType.(string) == "SECURE_WEB_GATEWAY" && gNetwork.(string) == network {
-			return false
-		}
-	}
-
-	log.Print("[DEBUG] There is no other gateway of type SECURE_WEB_GATEWAY.")
-	// no gateways of type SWG found.
-	return true
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -147,11 +84,10 @@ func ResourceNetworkServicesGateway() *schema.Resource {
 				Description: `Name of the Gateway resource.`,
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"OPEN_MESH", "SECURE_WEB_GATEWAY"}),
-				Description:  `Immutable. The type of the customer managed gateway. Possible values: ["OPEN_MESH", "SECURE_WEB_GATEWAY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `Immutable. The type of the customer managed gateway. Possible values: ["OPEN_MESH", "SECURE_WEB_GATEWAY"]`,
 			},
 			"addresses": {
 				Type:     schema.TypeList,
@@ -200,9 +136,8 @@ This feature only applies to gateways of type 'SECURE_WEB_GATEWAY'.`,
 				Description: `A free-text description of the resource. Max length 1024 characters.`,
 			},
 			"envoy_headers": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NONE", "DEBUG_HEADERS", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Determines if envoy will insert internal debug headers into upstream requests.
 Other Envoy headers may still be injected.
 By default, envoy will not insert any debug headers. Possible values: ["NONE", "DEBUG_HEADERS"]`,
@@ -215,10 +150,9 @@ For example: 'projects/*/locations/*/gatewaySecurityPolicies/swg-policy'.
 This policy is specific to gateways of type 'SECURE_WEB_GATEWAY'.`,
 			},
 			"ip_version": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"IPV4", "IPV6", ""}),
-				Description:  `The IP Version that will be used by this gateway. Possible values: ["IPV4", "IPV6"]`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `The IP Version that will be used by this gateway. Possible values: ["IPV4", "IPV6"]`,
 			},
 			"labels": {
 				Type:     schema.TypeMap,
@@ -261,7 +195,6 @@ The proxy binds to the specified ports.
 			"routing_mode": {
 				Type:             schema.TypeString,
 				Optional:         true,
-				ValidateFunc:     verify.ValidateEnum([]string{"NEXT_HOP_ROUTING_MODE", "EXPLICIT_ROUTING_MODE", ""}),
 				DiffSuppressFunc: tpgresource.SuppressRoutingModeDefault,
 				Description:      `The routing mode of the Gateway. This field is configurable only for gateways of type SECURE_WEB_GATEWAY. This field is required for gateways of type SECURE_WEB_GATEWAY. Possible values: ["NEXT_HOP_ROUTING_MODE", "EXPLICIT_ROUTING_MODE"]`,
 			},

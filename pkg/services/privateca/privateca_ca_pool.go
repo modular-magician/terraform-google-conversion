@@ -91,11 +91,10 @@ running 'gcloud privateca locations list'.`,
 				Description: `The name for this CaPool.`,
 			},
 			"tier": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ENTERPRISE", "DEVOPS"}),
-				Description:  `The Tier of this CaPool. Possible values: ["ENTERPRISE", "DEVOPS"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `The Tier of this CaPool. Possible values: ["ENTERPRISE", "DEVOPS"]`,
 			},
 			"encryption_spec": {
 				Type:     schema.TypeList,
@@ -166,10 +165,9 @@ Otherwise, any key may be used. You can specify only one key type of those liste
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"signature_algorithm": {
-													Type:         schema.TypeString,
-													Required:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"ECDSA_P256", "ECDSA_P384", "EDDSA_25519"}),
-													Description:  `The algorithm used. Possible values: ["ECDSA_P256", "ECDSA_P384", "EDDSA_25519"]`,
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The algorithm used. Possible values: ["ECDSA_P256", "ECDSA_P384", "EDDSA_25519"]`,
 												},
 											},
 										},
@@ -688,9 +686,8 @@ be written in issued certificates. CRLs will expire 7 days from their creation. 
 also rebuilt shortly after a certificate is revoked.`,
 						},
 						"encoding_format": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"PEM", "DER", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies the encoding format of each CertificateAuthority's CA
 certificate and CRLs. If this is omitted, CA certificates and CRLs
 will be published in PEM. Possible values: ["PEM", "DER"]`,

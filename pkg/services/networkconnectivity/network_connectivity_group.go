@@ -88,7 +88,6 @@ func ResourceNetworkConnectivityGroup() *schema.Resource {
 				Type:             schema.TypeString,
 				Required:         true,
 				ForceNew:         true,
-				ValidateFunc:     verify.ValidateEnum([]string{"default", "center", "edge"}),
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description:      `The name of the group. Group names must be unique. Possible values: ["default", "center", "edge"]`,
 			},

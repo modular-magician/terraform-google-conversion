@@ -90,11 +90,10 @@ func ResourceVmwareengineNetwork() *schema.Resource {
 				Description: `The ID of the VMwareEngineNetwork.`,
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"LEGACY", "STANDARD"}),
-				Description:  `VMware Engine network type. Possible values: ["LEGACY", "STANDARD"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `VMware Engine network type. Possible values: ["LEGACY", "STANDARD"]`,
 			},
 			"description": {
 				Type:        schema.TypeString,

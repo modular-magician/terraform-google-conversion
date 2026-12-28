@@ -40,44 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Is the new redis version less than the old one?
-func isRedisVersionDecreasing(_ context.Context, old, new, _ interface{}) bool {
-	return isRedisVersionDecreasingFunc(old, new)
-}
-
-// separate function for unit testing
-func isRedisVersionDecreasingFunc(old, new interface{}) bool {
-	if old == nil || new == nil {
-		return false
-	}
-	re := regexp.MustCompile(`REDIS_(\d+)_(\d+)`)
-	oldParsed := re.FindSubmatch([]byte(old.(string)))
-	newParsed := re.FindSubmatch([]byte(new.(string)))
-
-	if oldParsed == nil || newParsed == nil {
-		return false
-	}
-
-	oldVersion, err := strconv.ParseFloat(fmt.Sprintf("%s.%s", oldParsed[1], oldParsed[2]), 32)
-	if err != nil {
-		return false
-	}
-	newVersion, err := strconv.ParseFloat(fmt.Sprintf("%s.%s", newParsed[1], newParsed[2]), 32)
-	if err != nil {
-		return false
-	}
-
-	return newVersion < oldVersion
-}
-
-// returns true if old=new or old='auto'
-func secondaryIpDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	if (strings.ToLower(new) == "auto" && old != "") || old == new {
-		return true
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -121,11 +83,10 @@ func ResourceRedisInstance() *schema.Resource {
 				Description: `Redis memory size in GiB.`,
 			},
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^[a-z][a-z0-9-]{0,39}[a-z0-9]$`),
-				Description:  `The ID of the instance or a fully qualified identifier for the instance.`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `The ID of the instance or a fully qualified identifier for the instance.`,
 			},
 			"alternative_location_id": {
 				Type:     schema.TypeString,
@@ -156,12 +117,11 @@ instance is connected. If left unspecified, the default network
 will be used.`,
 			},
 			"connect_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"DIRECT_PEERING", "PRIVATE_SERVICE_ACCESS", ""}),
-				Description:  `The connection mode of the Redis instance. Default value: "DIRECT_PEERING" Possible values: ["DIRECT_PEERING", "PRIVATE_SERVICE_ACCESS"]`,
-				Default:      "DIRECT_PEERING",
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The connection mode of the Redis instance. Default value: "DIRECT_PEERING" Possible values: ["DIRECT_PEERING", "PRIVATE_SERVICE_ACCESS"]`,
+				Default:     "DIRECT_PEERING",
 			},
 			"customer_managed_key": {
 				Type:     schema.TypeString,
@@ -218,9 +178,8 @@ of weekly_window is expected to be one.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"day": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"DAY_OF_WEEK_UNSPECIFIED", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"}),
+										Type:     schema.TypeString,
+										Required: true,
 										Description: `Required. The day of week that maintenance updates occur.
 
 - DAY_OF_WEEK_UNSPECIFIED: The day of the week is unspecified.
@@ -240,28 +199,24 @@ of weekly_window is expected to be one.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"hours": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 23),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `Hours of day in 24 hour format. Should be from 0 to 23.
 An API may choose to allow the value "24:00:00" for scenarios like business closing time.`,
 												},
 												"minutes": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 59),
-													Description:  `Minutes of hour of day. Must be from 0 to 59.`,
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Description: `Minutes of hour of day. Must be from 0 to 59.`,
 												},
 												"nanos": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 999999999),
-													Description:  `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Description: `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
 												},
 												"seconds": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 60),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `Seconds of minutes of the time. Must normally be from 0 to 59.
 An API may allow the value 60 if it allows leap-seconds.`,
 												},
@@ -289,19 +244,17 @@ An API may allow the value 60 if it allows leap-seconds.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"persistence_mode": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DISABLED", "RDB", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `Optional. Controls whether Persistence features are enabled. If not provided, the existing value will be used.
 
 - DISABLED: 	Persistence is disabled for the instance, and any existing snapshots are deleted.
 - RDB: RDB based Persistence is enabled. Possible values: ["DISABLED", "RDB"]`,
 						},
 						"rdb_snapshot_period": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ONE_HOUR", "SIX_HOURS", "TWELVE_HOURS", "TWENTY_FOUR_HOURS", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Optional. Available snapshot periods for scheduling.
 
 - ONE_HOUR:	Snapshot every 1 hour.
@@ -324,10 +277,9 @@ Examples: "2014-10-02T15:01:23Z" and "2014-10-02T15:01:23.045123456Z".`,
 				},
 			},
 			"read_replicas_mode": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"READ_REPLICAS_DISABLED", "READ_REPLICAS_ENABLED", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `Optional. Read replica mode. Can only be specified when trying to create the instance.
 If not set, Memorystore Redis backend will default to READ_REPLICAS_DISABLED.
 - READ_REPLICAS_DISABLED: If disabled, read endpoint will not be provided and the
@@ -382,20 +334,18 @@ example, 10.0.0.0/29 or 192.168.0.0/29. For READ_REPLICAS_ENABLED,
 the default block size is /28.`,
 			},
 			"secondary_ip_range": {
-				Type:             schema.TypeString,
-				Computed:         true,
-				Optional:         true,
-				DiffSuppressFunc: secondaryIpDiffSuppress,
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `Optional. Additional IP range for node placement. Required when enabling read replicas on
 an existing instance. For DIRECT_PEERING mode value must be a CIDR range of size /28, or
 "auto". For PRIVATE_SERVICE_ACCESS mode value must be the name of an allocated address
 range associated with the private service access connection, or "auto".`,
 			},
 			"tier": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"BASIC", "STANDARD_HA", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The service tier of the instance. Must be one of these values:
 
 - BASIC: standalone instance
@@ -403,10 +353,9 @@ range associated with the private service access connection, or "auto".`,
 				Default: "BASIC",
 			},
 			"transit_encryption_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"SERVER_AUTHENTICATION", "DISABLED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The TLS mode of the Redis instance, If not provided, TLS is disabled for the instance.
 
 - SERVER_AUTHENTICATION: Client to Server traffic encryption enabled with server authentication Default value: "DISABLED" Possible values: ["SERVER_AUTHENTICATION", "DISABLED"]`,

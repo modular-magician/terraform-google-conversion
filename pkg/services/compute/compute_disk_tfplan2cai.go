@@ -141,6 +141,24 @@ func GetComputeDiskCaiObject(d tpgresource.TerraformResourceData, config *transp
 	} else if v, ok := d.GetOkExists("source_snapshot_encryption_key"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceSnapshotEncryptionKeyProp)) && (ok || !reflect.DeepEqual(v, sourceSnapshotEncryptionKeyProp)) {
 		obj["sourceSnapshotEncryptionKey"] = sourceSnapshotEncryptionKeyProp
 	}
+	sourceMachineImageProp, err := expandComputeDiskSourceMachineImage(d.Get("source_machine_image"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("source_machine_image"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceMachineImageProp)) && (ok || !reflect.DeepEqual(v, sourceMachineImageProp)) {
+		obj["sourceMachineImage"] = sourceMachineImageProp
+	}
+	sourceMachineImageDiskDeviceNameProp, err := expandComputeDiskSourceMachineImageDiskDeviceName(d.Get("source_machine_image_disk_device_name"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("source_machine_image_disk_device_name"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceMachineImageDiskDeviceNameProp)) && (ok || !reflect.DeepEqual(v, sourceMachineImageDiskDeviceNameProp)) {
+		obj["sourceMachineImageDiskDeviceName"] = sourceMachineImageDiskDeviceNameProp
+	}
+	sourceMachineImageEncryptionKeyProp, err := expandComputeDiskSourceMachineImageEncryptionKey(d.Get("source_machine_image_encryption_key"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("source_machine_image_encryption_key"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceMachineImageEncryptionKeyProp)) && (ok || !reflect.DeepEqual(v, sourceMachineImageEncryptionKeyProp)) {
+		obj["sourceMachineImageEncryptionKey"] = sourceMachineImageEncryptionKeyProp
+	}
 	sourceStorageObjectProp, err := expandComputeDiskSourceStorageObject(d.Get("source_storage_object"), d, config)
 	if err != nil {
 		return nil, err
@@ -248,6 +266,12 @@ func GetComputeDiskCaiObject(d tpgresource.TerraformResourceData, config *transp
 		return nil, err
 	} else if v, ok := d.GetOkExists("licenses"); !tpgresource.IsEmptyValue(reflect.ValueOf(licensesProp)) && (ok || !reflect.DeepEqual(v, licensesProp)) {
 		obj["licenses"] = licensesProp
+	}
+	licenseCodesProp, err := expandComputeDiskLicenseCodes(d.Get("license_codes"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("license_codes"); !tpgresource.IsEmptyValue(reflect.ValueOf(licenseCodesProp)) && (ok || !reflect.DeepEqual(v, licenseCodesProp)) {
+		obj["licenseCodes"] = licenseCodesProp
 	}
 	storagePoolProp, err := expandComputeDiskStoragePool(d.Get("storage_pool"), d, config)
 	if err != nil {
@@ -498,6 +522,51 @@ func expandComputeDiskSourceSnapshotEncryptionKeyKmsKeyServiceAccount(v interfac
 	return v, nil
 }
 
+func expandComputeDiskSourceMachineImage(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeDiskSourceMachineImageDiskDeviceName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeDiskSourceMachineImageEncryptionKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKmsKeyName, err := expandComputeDiskSourceMachineImageEncryptionKeyKmsKeyName(original["kms_key_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyName"] = transformedKmsKeyName
+	}
+
+	transformedKmsKeyServiceAccount, err := expandComputeDiskSourceMachineImageEncryptionKeyKmsKeyServiceAccount(original["kms_key_service_account"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyServiceAccount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyServiceAccount"] = transformedKmsKeyServiceAccount
+	}
+
+	return transformed, nil
+}
+
+func expandComputeDiskSourceMachineImageEncryptionKeyKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeDiskSourceMachineImageEncryptionKeyKmsKeyServiceAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandComputeDiskSourceStorageObject(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -678,8 +747,52 @@ func expandComputeDiskLicenses(v interface{}, d tpgresource.TerraformResourceDat
 	return req, nil
 }
 
+func expandComputeDiskLicenseCodes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandComputeDiskStoragePool(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return ExpandStoragePoolUrl(v, d, config)
+}
+
+// ExpandStoragePoolUrl returns a full self link from a partial self link.
+func ExpandStoragePoolUrl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (string, error) {
+	// It does not try to construct anything from empty.
+	if v == nil || v.(string) == "" {
+		return "", nil
+	}
+
+	project, err := tpgresource.GetProject(d, config)
+	if err != nil {
+		return "", err
+	}
+
+	formattedStr := v.(string)
+	if strings.HasPrefix(v.(string), "/") {
+		formattedStr = formattedStr[1:]
+	}
+	replacedStr := ""
+
+	if strings.HasPrefix(formattedStr, "https://") {
+		// Anything that starts with a URL scheme is assumed to be a self link worth using.
+		return formattedStr, nil
+	} else if strings.HasPrefix(formattedStr, "projects/") {
+		// If the self link references a project, we'll just stuck the compute prefix on it
+		replacedStr = transport_tpg.BaseUrl(Product, config) + formattedStr
+	} else if strings.HasPrefix(formattedStr, "zones/") {
+		// For regional or zonal resources which include their region or zone, just put the project in front.
+		replacedStr = transport_tpg.BaseUrl(Product, config) + "projects/" + project + "/" + formattedStr
+	} else {
+		// Resources like instance template do not have a zone argument.
+		// In this case, run GetZone when it is strictly necessary.
+		zone, err := tpgresource.GetZone(d, config)
+		if err != nil {
+			return "", err
+		}
+		// Anything else is assumed to be a zonal resource, with a partial link that begins with the resource name.
+		replacedStr = transport_tpg.BaseUrl(Product, config) + "projects/" + project + "/zones/" + zone + "/storagePools/" + formattedStr
+	}
+	return replacedStr, nil
 }
 
 func expandComputeDiskAccessMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {

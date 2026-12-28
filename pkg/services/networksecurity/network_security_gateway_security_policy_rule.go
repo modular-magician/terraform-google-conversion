@@ -78,10 +78,9 @@ func ResourceNetworkSecurityGatewaySecurityPolicyRule() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"basic_profile": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"BASIC_PROFILE_UNSPECIFIED", "ALLOW", "DENY"}),
-				Description:  `Profile which tells what the primitive action should be. Possible values are: * ALLOW * DENY. Possible values: ["BASIC_PROFILE_UNSPECIFIED", "ALLOW", "DENY"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `Profile which tells what the primitive action should be. Possible values are: * ALLOW * DENY. Possible values: ["BASIC_PROFILE_UNSPECIFIED", "ALLOW", "DENY"]`,
 			},
 			"enabled": {
 				Type:        schema.TypeBool,

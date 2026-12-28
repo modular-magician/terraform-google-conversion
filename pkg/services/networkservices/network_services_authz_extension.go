@@ -155,9 +155,8 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"load_balancing_scheme": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"INTERNAL_MANAGED", "EXTERNAL_MANAGED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Required when the service points to a backend service. All backend services and forwarding rules referenced by
 this extension must share the same load balancing scheme. For more information, refer to
 [Backend services overview](https://cloud.google.com/load-balancing/docs/backend-service). Possible values: ["INTERNAL_MANAGED", "EXTERNAL_MANAGED"]`,
@@ -171,10 +170,9 @@ this extension must share the same load balancing scheme. For more information, 
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"wire_format": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"WIRE_FORMAT_UNSPECIFIED", "EXT_PROC_GRPC", "EXT_AUTHZ_GRPC", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The format of communication supported by the callout extension. Applicable only when the policyProfile is REQUEST_AUTHZ.
 This field is supported only for regional AuthzExtension resources. If not specified, the default value
 EXT_PROC_GRPC is used. Global AuthzExtension resources use the EXT_PROC_GRPC wire format.

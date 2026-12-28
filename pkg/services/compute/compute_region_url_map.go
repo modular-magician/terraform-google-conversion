@@ -200,17 +200,15 @@ Fault injection is not supported with the global external HTTP(S) load balancer 
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"http_status": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(200, 599),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `The HTTP status code used to abort the request.
 The value must be between 200 and 599 inclusive.`,
 													AtLeastOneOf: []string{"default_route_action.0.fault_injection_policy.0.abort.0.http_status", "default_route_action.0.fault_injection_policy.0.abort.0.percentage"},
 												},
 												"percentage": {
-													Type:         schema.TypeFloat,
-													Optional:     true,
-													ValidateFunc: validation.FloatBetween(0, 100),
+													Type:     schema.TypeFloat,
+													Optional: true,
 													Description: `The percentage of traffic (connections/operations/requests) which will be aborted as part of fault injection.
 The value must be between 0.0 and 100.0 inclusive.`,
 													AtLeastOneOf: []string{"default_route_action.0.fault_injection_policy.0.abort.0.http_status", "default_route_action.0.fault_injection_policy.0.abort.0.percentage"},
@@ -234,9 +232,8 @@ The value must be between 0.0 and 100.0 inclusive.`,
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"nanos": {
-																Type:         schema.TypeInt,
-																Optional:     true,
-																ValidateFunc: validation.IntBetween(0, 999999999),
+																Type:     schema.TypeInt,
+																Optional: true,
 																Description: `Span of time that's a fraction of a second at nanosecond resolution. Durations less than one second are
 represented with a 0 seconds field and a positive nanos field. Must be from 0 to 999,999,999 inclusive.`,
 																AtLeastOneOf: []string{"default_route_action.0.fault_injection_policy.0.delay.0.fixed_delay.0.nanos", "default_route_action.0.fault_injection_policy.0.delay.0.fixed_delay.0.seconds"},
@@ -253,9 +250,8 @@ Note: these bounds are computed from: 60 sec/min * 60 min/hr * 24 hr/day * 365.2
 													AtLeastOneOf: []string{"default_route_action.0.fault_injection_policy.0.delay.0.fixed_delay", "default_route_action.0.fault_injection_policy.0.delay.0.percentage"},
 												},
 												"percentage": {
-													Type:         schema.TypeFloat,
-													Optional:     true,
-													ValidateFunc: validation.FloatBetween(0, 100),
+													Type:     schema.TypeFloat,
+													Optional: true,
 													Description: `The percentage of traffic (connections/operations/requests) on which delay will be introduced as part of fault injection.
 The value must be between 0.0 and 100.0 inclusive.`,
 													AtLeastOneOf: []string{"default_route_action.0.fault_injection_policy.0.delay.0.fixed_delay", "default_route_action.0.fault_injection_policy.0.delay.0.percentage"},
@@ -286,9 +282,8 @@ The backend service configured for a mirroring policy must reference backends th
 Serverless NEG backends are not currently supported as a mirrored backend service.`,
 									},
 									"mirror_percent": {
-										Type:         schema.TypeFloat,
-										Optional:     true,
-										ValidateFunc: validation.FloatBetween(0, 100),
+										Type:     schema.TypeFloat,
+										Optional: true,
 										Description: `The percentage of requests to be mirrored to backendService.
 The value must be between 0.0 and 100.0 inclusive.`,
 									},
@@ -306,7 +301,6 @@ The value must be between 0.0 and 100.0 inclusive.`,
 									"num_retries": {
 										Type:         schema.TypeInt,
 										Optional:     true,
-										ValidateFunc: validation.IntAtLeast(1),
 										Description:  `Specifies the allowed number retries. This number must be > 0. If not specified, defaults to 1.`,
 										Default:      1,
 										AtLeastOneOf: []string{"default_route_action.0.retry_policy.0.num_retries", "default_route_action.0.retry_policy.0.per_try_timeout", "default_route_action.0.retry_policy.0.retry_conditions"},
@@ -322,9 +316,8 @@ will use the largest timeout among all backend services associated with the rout
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"nanos": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 999999999),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `Span of time that's a fraction of a second at nanosecond resolution. Durations less than one second are
 represented with a 0 seconds field and a positive nanos field. Must be from 0 to 999,999,999 inclusive.`,
 													AtLeastOneOf: []string{"default_route_action.0.retry_policy.0.per_try_timeout.0.nanos", "default_route_action.0.retry_policy.0.per_try_timeout.0.seconds"},
@@ -376,7 +369,6 @@ Not supported when the URL map is bound to a target gRPC proxy that has validate
 									"nanos": {
 										Type:         schema.TypeInt,
 										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 999999999),
 										Description:  `Span of time that's a fraction of a second at nanosecond resolution. Durations less than one second are represented with a 0 seconds field and a positive nanos field. Must be from 0 to 999,999,999 inclusive.`,
 										AtLeastOneOf: []string{"default_route_action.0.timeout.0.nanos", "default_route_action.0.timeout.0.seconds"},
 									},
@@ -400,17 +392,15 @@ Not supported when the URL map is bound to a target gRPC proxy that has the vali
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"host_rewrite": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: validation.StringLenBetween(1, 255),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `Before forwarding the request to the selected service, the request's host header is replaced with contents of hostRewrite.
 The value must be from 1 to 255 characters.`,
 										AtLeastOneOf: []string{"default_route_action.0.url_rewrite.0.host_rewrite", "default_route_action.0.url_rewrite.0.path_prefix_rewrite"},
 									},
 									"path_prefix_rewrite": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: validation.StringLenBetween(1, 1024),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `Before forwarding the request to the selected backend service, the matching portion of the request's path is replaced by pathPrefixRewrite.
 The value must be from 1 to 1024 characters.`,
 										AtLeastOneOf: []string{"default_route_action.0.url_rewrite.0.host_rewrite", "default_route_action.0.url_rewrite.0.path_prefix_rewrite"},
@@ -514,9 +504,8 @@ The default value is false.`,
 										},
 									},
 									"weight": {
-										Type:         schema.TypeInt,
-										Optional:     true,
-										ValidateFunc: validation.IntBetween(0, 1000),
+										Type:     schema.TypeInt,
+										Optional: true,
 										Description: `Specifies the fraction of traffic sent to a backend service, computed as weight / (sum of all weightedBackendService weights in routeAction) .
 The selection of a backend service is determined only for new traffic. Once a user's request has been directed to a backend service, subsequent requests are sent to the same backend service as determined by the backend service's session affinity policy.
 The value must be from 0 to 1000.`,
@@ -595,9 +584,8 @@ neither. If neither is supplied, the path of the original request will be used f
 the redirect. The value must be between 1 and 1024 characters.`,
 						},
 						"redirect_response_code": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"FOUND", "MOVED_PERMANENTLY_DEFAULT", "PERMANENT_REDIRECT", "SEE_OTHER", "TEMPORARY_REDIRECT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `The HTTP Status code to use for this RedirectAction. Supported values are:
 
 * MOVED_PERMANENTLY_DEFAULT, which is the default value and corresponds to 301.
@@ -827,16 +815,14 @@ timeout and retryPolicy will be ignored by clients that are configured with a fa
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"http_status": {
-																Type:         schema.TypeInt,
-																Optional:     true,
-																ValidateFunc: validation.IntBetween(200, 599),
+																Type:     schema.TypeInt,
+																Optional: true,
 																Description: `The HTTP status code used to abort the request.
 The value must be between 200 and 599 inclusive.`,
 															},
 															"percentage": {
-																Type:         schema.TypeFloat,
-																Optional:     true,
-																ValidateFunc: validation.FloatBetween(0, 100),
+																Type:     schema.TypeFloat,
+																Optional: true,
 																Description: `The percentage of traffic (connections/operations/requests) which will be aborted as part of fault injection.
 The value must be between 0.0 and 100.0 inclusive.`,
 															},
@@ -873,9 +859,8 @@ Note: these bounds are computed from: 60 sec/min * 60 min/hr * 24 hr/day * 365.2
 																},
 															},
 															"percentage": {
-																Type:         schema.TypeFloat,
-																Optional:     true,
-																ValidateFunc: validation.FloatBetween(0, 100),
+																Type:     schema.TypeFloat,
+																Optional: true,
 																Description: `The percentage of traffic (connections/operations/requests) on which delay will be introduced as part of fault injection.
 The value must be between 0.0 and 100.0 inclusive.`,
 															},
@@ -928,9 +913,8 @@ the host / authority header is suffixed with -shadow.`,
 													Description:      `The full or partial URL to the RegionBackendService resource being mirrored to.`,
 												},
 												"mirror_percent": {
-													Type:         schema.TypeFloat,
-													Optional:     true,
-													ValidateFunc: validation.FloatBetween(0, 100),
+													Type:     schema.TypeFloat,
+													Optional: true,
 													Description: `The percentage of requests to be mirrored to backendService.
 The value must be between 0.0 and 100.0 inclusive.`,
 												},
@@ -945,11 +929,10 @@ The value must be between 0.0 and 100.0 inclusive.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"num_retries": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntAtLeast(1),
-													Description:  `Specifies the allowed number retries. This number must be > 0. If not specified, defaults to 1.`,
-													Default:      1,
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Description: `Specifies the allowed number retries. This number must be > 0. If not specified, defaults to 1.`,
+													Default:     1,
 												},
 												"per_try_timeout": {
 													Type:     schema.TypeList,
@@ -1179,9 +1162,8 @@ response back to the client.`,
 													},
 												},
 												"weight": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 1000),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `Specifies the fraction of traffic sent to backendService, computed as
 weight / (sum of all weightedBackendService weights in routeAction) .
 
@@ -1256,9 +1238,8 @@ neither. If neither is supplied, the path of the original request will be used f
 the redirect. The value must be between 1 and 1024 characters.`,
 									},
 									"redirect_response_code": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"FOUND", "MOVED_PERMANENTLY_DEFAULT", "PERMANENT_REDIRECT", "SEE_OTHER", "TEMPORARY_REDIRECT", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `The HTTP Status code to use for this RedirectAction. Supported values are:
 
 * MOVED_PERMANENTLY_DEFAULT, which is the default value and corresponds to 301.
@@ -1568,9 +1549,8 @@ service, the host / authority header is suffixed with -shadow.`,
 																Description:      `The RegionBackendService resource being mirrored to.`,
 															},
 															"mirror_percent": {
-																Type:         schema.TypeFloat,
-																Optional:     true,
-																ValidateFunc: validation.FloatBetween(0, 100),
+																Type:     schema.TypeFloat,
+																Optional: true,
 																Description: `The percentage of requests to be mirrored to backendService.
 The value must be between 0.0 and 100.0 inclusive.`,
 															},
@@ -1881,9 +1861,8 @@ path of the original request will be used for the redirect. The value
 must be between 1 and 1024 characters.`,
 												},
 												"redirect_response_code": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"FOUND", "MOVED_PERMANENTLY_DEFAULT", "PERMANENT_REDIRECT", "SEE_OTHER", "TEMPORARY_REDIRECT", ""}),
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The HTTP Status code to use for this RedirectAction. Supported values are:
 
 * MOVED_PERMANENTLY_DEFAULT, which is the default value and corresponds to 301.
@@ -2175,9 +2154,8 @@ length of 1024 characters.`,
 																},
 															},
 															"filter_match_criteria": {
-																Type:         schema.TypeString,
-																Required:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"MATCH_ALL", "MATCH_ANY"}),
+																Type:     schema.TypeString,
+																Required: true,
 																Description: `Specifies how individual filterLabel matches within the list of filterLabels
 contribute towards the overall metadataFilter match. Supported values are:
 
@@ -2445,9 +2423,8 @@ service, the host / authority header is suffixed with -shadow.`,
 																Description:      `The RegionBackendService resource being mirrored to.`,
 															},
 															"mirror_percent": {
-																Type:         schema.TypeFloat,
-																Optional:     true,
-																ValidateFunc: validation.FloatBetween(0, 100),
+																Type:     schema.TypeFloat,
+																Optional: true,
 																Description: `The percentage of requests to be mirrored to backendService.
 The value must be between 0.0 and 100.0 inclusive.`,
 															},
@@ -2805,9 +2782,8 @@ path of the original request will be used for the redirect. The value
 must be between 1 and 1024 characters.`,
 												},
 												"redirect_response_code": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"FOUND", "MOVED_PERMANENTLY_DEFAULT", "PERMANENT_REDIRECT", "SEE_OTHER", "TEMPORARY_REDIRECT", ""}),
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The HTTP Status code to use for this RedirectAction. Supported values are:
 
 * MOVED_PERMANENTLY_DEFAULT, which is the default value and corresponds to 301.
@@ -2864,16 +2840,53 @@ succeed only if all of the test cases pass.`,
 							Required:    true,
 							Description: `Path portion of the URL.`,
 						},
-						"service": {
-							Type:             schema.TypeString,
-							Required:         true,
-							DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
-							Description:      `A reference to expected RegionBackendService or RegionBackendBucket resource the given URL should be mapped to.`,
-						},
 						"description": {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: `Description of this test case.`,
+						},
+						"expected_output_url": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `The expected output URL evaluated by the load balancer containing the scheme, host, path and query parameters.
+
+For rules that forward requests to backends, the test passes only when expectedOutputUrl matches the request forwarded by the load balancer to backends. For rules with urlRewrite, the test verifies that the forwarded request matches hostRewrite and pathPrefixRewrite in the urlRewrite action. When service is specified, expectedOutputUrl's scheme is ignored.
+
+For rules with urlRedirect, the test passes only if expectedOutputUrl matches the URL in the load balancer's redirect response. If urlRedirect specifies httpsRedirect, the test passes only if the scheme in expectedOutputUrl is also set to HTTPS. If urlRedirect specifies stripQuery, the test passes only if expectedOutputUrl does not contain any query parameters.
+
+expectedOutputUrl is optional when service is specified.`,
+						},
+						"expected_redirect_response_code": {
+							Type:     schema.TypeInt,
+							Optional: true,
+							Description: `For rules with urlRedirect, the test passes only if expectedRedirectResponseCode matches the HTTP status code in load balancer's redirect response.
+
+expectedRedirectResponseCode cannot be set when service is set.`,
+						},
+						"headers": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `HTTP headers for this request.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"name": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Header name.`,
+									},
+									"value": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Header value.`,
+									},
+								},
+							},
+						},
+						"service": {
+							Type:             schema.TypeString,
+							Optional:         true,
+							DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
+							Description:      `A reference to expected RegionBackendService or RegionBackendBucket resource the given URL should be mapped to.`,
 						},
 					},
 				},

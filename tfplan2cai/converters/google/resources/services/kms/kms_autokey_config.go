@@ -50,11 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func folderPrefixSuppress(_, old, new string, d *schema.ResourceData) bool {
-	prefix := "folders/"
-	return prefix+old == new || prefix+new == old
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

@@ -228,6 +228,22 @@ full access to the cluster.`,
 					},
 				},
 			},
+			"binary_authorization": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Binary Authorization related configurations.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"evaluation_mode": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Mode of operation for binauthz policy evaluation. Default value: "DISABLED" Possible values: ["DISABLED", "PROJECT_SINGLETON_POLICY_ENFORCE"]`,
+							Default:     "DISABLED",
+						},
+					},
+				},
+			},
 			"dataplane_v2": {
 				Type:        schema.TypeList,
 				Computed:    true,
@@ -245,6 +261,13 @@ full access to the cluster.`,
 							Type:        schema.TypeBool,
 							Optional:    true,
 							Description: `Enables Dataplane V2.`,
+						},
+						"forward_mode": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `Configure ForwardMode for Dataplane v2. Allowed values are 'dsr' and 'snat'.
+Requires 'dataplane_v2_enabled' to be set to 'true'.
+See [API documentation](https://cloud.google.com/kubernetes-engine/distributed-cloud/reference/on-prem-api/rest/v1/projects.locations.vmwareClusters#vmwaredataplanev2config) for details.`,
 						},
 						"windows_dataplane_v2_enabled": {
 							Type:        schema.TypeBool,
@@ -617,8 +640,7 @@ used for VMware user clusters.`,
 				Optional:    true,
 				Description: `A list of validations to skip during preflight checks. Possible values: ["VALIDATION_SKIP_UNSPECIFIED", "ALL", "WORKSTATION", "CONFIG", "DOCKER", "INFRA", "LOAD_BALANCER", "VIPS", "NODE_IPS", "DNS", "TOD", "NET_CONFIG", "STORAGE_DRIVER", "PROXY", "INTERNET", "GCP", "GKEHUB", "RESERVED_IPS", "STACKDRIVER", "NODEPOOL_AUTOSCALING", "OS_IMAGES", "CLUSTER_VERSION", "CLUSTER_HEALTH", "WINDOWS", "HSM_SECRET_ENCRYPTION", "BACKUP_ADMIN", "CONNECTIVITY", "CLUSTER_SECRETS_CONFIG", "CSI_WORKLOAD", "VSPHERE_VERSION", "MIGRATION"]`,
 				Elem: &schema.Schema{
-					Type:         schema.TypeString,
-					ValidateFunc: verify.ValidateEnum([]string{"VALIDATION_SKIP_UNSPECIFIED", "ALL", "WORKSTATION", "CONFIG", "DOCKER", "INFRA", "LOAD_BALANCER", "VIPS", "NODE_IPS", "DNS", "TOD", "NET_CONFIG", "STORAGE_DRIVER", "PROXY", "INTERNET", "GCP", "GKEHUB", "RESERVED_IPS", "STACKDRIVER", "NODEPOOL_AUTOSCALING", "OS_IMAGES", "CLUSTER_VERSION", "CLUSTER_HEALTH", "WINDOWS", "HSM_SECRET_ENCRYPTION", "BACKUP_ADMIN", "CONNECTIVITY", "CLUSTER_SECRETS_CONFIG", "CSI_WORKLOAD", "VSPHERE_VERSION", "MIGRATION"}),
+					Type: schema.TypeString,
 				},
 			},
 			"storage": {

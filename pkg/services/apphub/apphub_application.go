@@ -40,24 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func apphubApplicationCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	if diff.HasChange("location") || diff.HasChange("scope.0.type") {
-		location := diff.Get("location")
-		scope_type := diff.Get("scope.0.type")
-
-		if scope_type == "GLOBAL" {
-			if location != "global" {
-				return fmt.Errorf("Error validating location %s with %s scope type", location, scope_type)
-			}
-		} else {
-			if location == "global" {
-				return fmt.Errorf("Error validating location %s with %s scope type", location, scope_type)
-			}
-		}
-	}
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -115,10 +97,9 @@ func ResourceApphubApplication() *schema.Resource {
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"REGIONAL", "GLOBAL"}),
-							Description:  `Required. Scope Type. Possible values: ["REGIONAL", "GLOBAL"]`,
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: `Required. Scope Type. Possible values: ["REGIONAL", "GLOBAL"]`,
 						},
 					},
 				},
@@ -157,10 +138,9 @@ func ResourceApphubApplication() *schema.Resource {
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"type": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"MISSION_CRITICAL", "HIGH", "MEDIUM", "LOW"}),
-										Description:  `Criticality type. Possible values: ["MISSION_CRITICAL", "HIGH", "MEDIUM", "LOW"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Criticality type. Possible values: ["MISSION_CRITICAL", "HIGH", "MEDIUM", "LOW"]`,
 									},
 								},
 							},
@@ -192,10 +172,9 @@ func ResourceApphubApplication() *schema.Resource {
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"type": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"PRODUCTION", "STAGING", "TEST", "DEVELOPMENT"}),
-										Description:  `Environment type. Possible values: ["PRODUCTION", "STAGING", "TEST", "DEVELOPMENT"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Environment type. Possible values: ["PRODUCTION", "STAGING", "TEST", "DEVELOPMENT"]`,
 									},
 								},
 							},

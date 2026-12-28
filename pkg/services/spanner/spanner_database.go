@@ -40,81 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// customizeDiff func for additional checks on google_spanner_database properties:
-func resourceSpannerDBDdlCustomDiffFunc(diff tpgresource.TerraformResourceDiff) error {
-	old, new := diff.GetChange("ddl")
-	oldDdls := old.([]interface{})
-	newDdls := new.([]interface{})
-	var err error
-
-	if len(newDdls) < len(oldDdls) {
-		err = diff.ForceNew("ddl")
-		if err != nil {
-			return fmt.Errorf("ForceNew failed for ddl, old - %v and new - %v", oldDdls, newDdls)
-		}
-		return nil
-	}
-
-	for i := range oldDdls {
-		if newDdls[i].(string) != oldDdls[i].(string) {
-			err = diff.ForceNew("ddl")
-			if err != nil {
-				return fmt.Errorf("ForceNew failed for ddl, old - %v and new - %v", oldDdls, newDdls)
-			}
-			return nil
-		}
-	}
-	return nil
-}
-
-func resourceSpannerDBDdlCustomDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	// separate func to allow unit testing
-	return resourceSpannerDBDdlCustomDiffFunc(diff)
-}
-
-func resourceSpannerDBVirtualUpdate(d *schema.ResourceData, resourceSchema map[string]*schema.Schema) bool {
-	// deletion_protection is the only virtual field
-	if d.HasChange("deletion_protection") {
-		for field := range resourceSchema {
-			if field == "deletion_protection" {
-				continue
-			}
-			if d.HasChange(field) {
-				return false
-			}
-		}
-		return true
-	}
-	return false
-}
-
-func resourceSpannerEncryptionConfigCustomDiffFunc(diff tpgresource.TerraformResourceDiff) error {
-	if diff.HasChange("encryption_config.0.kms_key_names") {
-		kmsKeyName := diff.Get("encryption_config.0.kms_key_name")
-		if kmsKeyName == "" {
-			return nil
-		}
-		old, new := diff.GetChange("encryption_config.0.kms_key_names")
-		if old == nil {
-			old = []interface{}{}
-		}
-		if new == nil {
-			new = []interface{}{}
-		}
-		oldKeys := old.([]interface{})
-		newKeys := new.([]interface{})
-		if len(newKeys) == 0 && len(oldKeys) == 1 && oldKeys[0] == kmsKeyName {
-			return diff.Clear("encryption_config.0.kms_key_names")
-		}
-		return diff.ForceNew("encryption_config.0.kms_key_names")
-	}
-	return nil
-}
-
-func resourceSpannerEncryptionConfigCustomDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	return resourceSpannerEncryptionConfigCustomDiffFunc(diff)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -160,19 +85,17 @@ func ResourceSpannerDatabase() *schema.Resource {
 				Description:      `The instance to create the database on.`,
 			},
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^[a-z][a-z0-9_\-]*[a-z0-9]$`),
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `A unique identifier for the database, which cannot be changed after the
 instance is created. Values are of the form '[a-z][-_a-z0-9]*[a-z0-9]'.`,
 			},
 			"database_dialect": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"GOOGLE_STANDARD_SQL", "POSTGRESQL", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `The dialect of the Cloud Spanner Database.
 If it is not provided, "GOOGLE_STANDARD_SQL" will be used. Possible values: ["GOOGLE_STANDARD_SQL", "POSTGRESQL"]`,
 			},

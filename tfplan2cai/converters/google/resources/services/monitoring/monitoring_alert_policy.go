@@ -50,11 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// API does not return a value for REDUCE_NONE
-func crossSeriesReducerDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	return (new == "" && old == "REDUCE_NONE") || (new == "REDUCE_NONE" && old == "")
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

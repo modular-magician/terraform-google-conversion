@@ -77,20 +77,14 @@ func ResourceComputeSslCertificate() *schema.Resource {
 		Schema: map[string]*schema.Schema{
 			"certificate": {
 				Type:     schema.TypeString,
-				Required: true,
+				Computed: true,
+				Optional: true,
 				ForceNew: true,
 				Description: `The certificate in PEM format.
 The certificate chain must be no greater than 5 certs long.
 The chain must include at least one intermediate cert.`,
-				Sensitive: true,
-			},
-			"private_key": {
-				Type:             schema.TypeString,
-				Required:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: sha256DiffSuppress,
-				Description:      `The write-only private key in PEM format.`,
-				Sensitive:        true,
+				Sensitive:    true,
+				ExactlyOneOf: []string{"certificate", "self_managed"},
 			},
 			"description": {
 				Type:        schema.TypeString,
@@ -99,11 +93,10 @@ The chain must include at least one intermediate cert.`,
 				Description: `An optional description of this resource.`,
 			},
 			"name": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateGCEName,
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Name of the resource. Provided by the client when the resource is
 created. The name must be 1-63 characters long, and comply with
 RFC1035. Specifically, the name must be 1-63 characters long and match
@@ -113,6 +106,43 @@ characters must be a dash, lowercase letter, or digit, except the last
 character, which cannot be a dash.
 
 These are in the same namespace as the managed SSL certificates.`,
+			},
+			"private_key": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				ForceNew:     true,
+				Description:  `The write-only private key in PEM format.`,
+				Sensitive:    true,
+				ExactlyOneOf: []string{"private_key", "self_managed"},
+			},
+			"self_managed": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Configuration and status of a self-managed SSL certificate.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"certificate": {
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
+							Description: `A local certificate file. The certificate must be in PEM format.
+The certificate chain must be no greater than 5 certs long.
+The chain must include at least one intermediate cert.`,
+							Sensitive: true,
+						},
+						"private_key": {
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
+							Description: `A write-only private key in PEM format. Only insert requests will
+include this field.`,
+							Sensitive: true,
+						},
+					},
+				},
+				ConflictsWith: []string{"certificate", "private_key"},
 			},
 			"certificate_id": {
 				Type:        schema.TypeInt,

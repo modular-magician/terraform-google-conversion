@@ -109,9 +109,8 @@ Accepted format is '//certificatemanager.googleapis.com/projects/{project}/locat
 				Description: `An optional description of this resource.`,
 			},
 			"proxy_header": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NONE", "PROXY_V1", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Specifies the type of proxy header to append before sending data to
 the backend. Default value: "NONE" Possible values: ["NONE", "PROXY_V1"]`,
 				Default: "NONE",

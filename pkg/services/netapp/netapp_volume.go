@@ -40,49 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Suppress diffs when the value read from api
-// has the project ID instead of the project number
-func ProjectIDDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-
-	const marker = "/locations"
-
-	// Find the starting index of "/locations" in both strings.
-	index1 := strings.Index(old, marker)
-	index2 := strings.Index(new, marker)
-
-	// If "/locations" is not found in either string, they can't be compared as requested.
-	if index1 == -1 || index2 == -1 {
-		return false
-	}
-
-	// Extract the substrings from the marker to the end.
-	suffix1 := old[index1:]
-	suffix2 := new[index2:]
-
-	// Compare the extracted suffixes.
-	return suffix1 == suffix2
-}
-
-func SuppressSquashModeDiff(k, old, new string, d *schema.ResourceData) bool {
-	if new == "" {
-		return true
-	}
-	if old != new {
-		return false
-	}
-	return false
-}
-
-func SuppressHasRootAccessDiff(k, old, new string, d *schema.ResourceData) bool {
-	if new == "" {
-		return true
-	}
-	if old != new {
-		return false
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -143,8 +100,7 @@ func ResourceNetappVolume() *schema.Resource {
 				ForceNew:    true,
 				Description: `The protocol of the volume. Allowed combinations are '['NFSV3']', '['NFSV4']', '['SMB']', '['NFSV3', 'NFSV4']', '['SMB', 'NFSV3']' and '['SMB', 'NFSV4']'. Possible values: ["NFSV3", "NFSV4", "SMB", "ISCSI"]`,
 				Elem: &schema.Schema{
-					Type:         schema.TypeString,
-					ValidateFunc: verify.ValidateEnum([]string{"NFSV3", "NFSV4", "SMB", "ISCSI"}),
+					Type: schema.TypeString,
 				},
 			},
 			"storage_pool": {
@@ -189,18 +145,16 @@ Currently, only one block device is permitted per Volume.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"os_type": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"LINUX", "WINDOWS", "ESXI"}),
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
 							Description: `The OS type of the volume.
 This field can't be changed after the block device is created. Possible values: ["LINUX", "WINDOWS", "ESXI"]`,
 						},
 						"host_groups": {
-							Type:             schema.TypeList,
-							Computed:         true,
-							Optional:         true,
-							DiffSuppressFunc: ProjectIDDiffSuppress,
+							Type:     schema.TypeList,
+							Computed: true,
+							Optional: true,
 							Description: `A list of host groups that identify hosts that can mount the block volume.
 Format:
 'projects/{project_id}/locations/{location}/hostGroups/{host_group_id}'
@@ -341,10 +295,9 @@ This field is not supported during volume creation and can only be set on update
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"access_type": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"READ_ONLY", "READ_WRITE", "READ_NONE", ""}),
-										Description:  `Defines the access type for clients matching the 'allowedClients' specification. Possible values: ["READ_ONLY", "READ_WRITE", "READ_NONE"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Defines the access type for clients matching the 'allowedClients' specification. Possible values: ["READ_ONLY", "READ_WRITE", "READ_NONE"]`,
 									},
 									"allowed_clients": {
 										Type:        schema.TypeString,
@@ -357,10 +310,9 @@ This field is not supported during volume creation and can only be set on update
 										Description: `An integer representing the anonymous user ID. Range is 0 to 4294967295. Required when 'squash_mode' is 'ALL_SQUASH'.`,
 									},
 									"has_root_access": {
-										Type:             schema.TypeString,
-										Computed:         true,
-										Optional:         true,
-										DiffSuppressFunc: SuppressHasRootAccessDiff,
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
 										Description: `If enabled, the root user (UID = 0) of the specified clients doesn't get mapped to nobody (UID = 65534). This is also known as no_root_squash.
 Use either squash_mode or has_root_access, but never both at the same time. These parameters are mutually exclusive.`,
 									},
@@ -405,10 +357,8 @@ Use either squash_mode or has_root_access, but never both at the same time. Thes
 										Description: `Enable to apply the export rule to NFSV4.1 clients.`,
 									},
 									"squash_mode": {
-										Type:             schema.TypeString,
-										Optional:         true,
-										ValidateFunc:     verify.ValidateEnum([]string{"SQUASH_MODE_UNSPECIFIED", "NO_ROOT_SQUASH", "ROOT_SQUASH", "ALL_SQUASH", ""}),
-										DiffSuppressFunc: SuppressSquashModeDiff,
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `SquashMode defines how remote user privileges are restricted when accessing an NFS export. It controls how the user identities (like root) are mapped to anonymous users to limit access and enforce security.
 Use either squash_mode or has_root_access, but never both at the same time. These parameters are mutually exclusive. Possible values: ["SQUASH_MODE_UNSPECIFIED", "NO_ROOT_SQUASH", "ROOT_SQUASH", "ALL_SQUASH"]`,
 									},
@@ -439,9 +389,8 @@ for display purposes only.`,
 							Description: `Optional. Description of the replication.`,
 						},
 						"hybrid_replication_type": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"MIGRATION", "CONTINUOUS_REPLICATION", "ONPREM_REPLICATION", "REVERSE_ONPREM_REPLICATION", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Optional. Type of the hybrid replication. Use 'MIGRATION' to create a volume migration
 and 'ONPREM_REPLICATION' to create an external replication.
 Other values are read-only. 'REVERSE_ONPREM_REPLICATION' is used to represent an external
@@ -488,10 +437,9 @@ An object containing a list of "key": value pairs. Example: { "name": "wrench", 
 							Description: `Required. Desired name for the replication of this volume.`,
 						},
 						"replication_schedule": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"EVERY_10_MINUTES", "HOURLY", "DAILY", ""}),
-							Description:  `Optional. Replication Schedule for the replication created. Possible values: ["EVERY_10_MINUTES", "HOURLY", "DAILY"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Optional. Replication Schedule for the replication created. Possible values: ["EVERY_10_MINUTES", "HOURLY", "DAILY"]`,
 						},
 					},
 				},
@@ -577,16 +525,14 @@ Format: 'projects/{{project}}/locations/{{location}}/volumes/{{volume}}/snapshot
 				Optional:    true,
 				Description: `List of actions that are restricted on this volume. Possible values: ["DELETE"]`,
 				Elem: &schema.Schema{
-					Type:         schema.TypeString,
-					ValidateFunc: verify.ValidateEnum([]string{"DELETE"}),
+					Type: schema.TypeString,
 				},
 			},
 			"security_style": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NTFS", "UNIX", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Security Style of the Volume. Use UNIX to use UNIX or NFSV4 ACLs for file permissions.
 Use NTFS to use NTFS ACLs for file permissions. Can only be set for volumes which use SMB together with NFS as protocol. Possible values: ["NTFS", "UNIX"]`,
 			},
@@ -602,8 +548,7 @@ Use NTFS to use NTFS ACLs for file permissions. Can only be set for volumes whic
 				Optional:    true,
 				Description: `Settings for volumes with SMB access. Possible values: ["ENCRYPT_DATA", "BROWSABLE", "CHANGE_NOTIFY", "NON_BROWSABLE", "OPLOCKS", "SHOW_SNAPSHOT", "SHOW_PREVIOUS_VERSIONS", "ACCESS_BASED_ENUMERATION", "CONTINUOUSLY_AVAILABLE"]`,
 				Elem: &schema.Schema{
-					Type:         schema.TypeString,
-					ValidateFunc: verify.ValidateEnum([]string{"ENCRYPT_DATA", "BROWSABLE", "CHANGE_NOTIFY", "NON_BROWSABLE", "OPLOCKS", "SHOW_SNAPSHOT", "SHOW_PREVIOUS_VERSIONS", "ACCESS_BASED_ENUMERATION", "CONTINUOUSLY_AVAILABLE"}),
+					Type: schema.TypeString,
 				},
 			},
 			"snap_reserve": {
@@ -775,11 +720,10 @@ Default is 31.`,
 Only applicable to Flex service level.`,
 						},
 						"tier_action": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ENABLED", "PAUSED", ""}),
-							Description:  `Optional. Flag indicating if the volume has tiering policy enable/pause. Default is PAUSED. Default value: "PAUSED" Possible values: ["ENABLED", "PAUSED"]`,
-							Default:      "PAUSED",
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Optional. Flag indicating if the volume has tiering policy enable/pause. Default is PAUSED. Default value: "PAUSED" Possible values: ["ENABLED", "PAUSED"]`,
+							Default:     "PAUSED",
 						},
 					},
 				},

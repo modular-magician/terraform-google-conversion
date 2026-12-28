@@ -40,35 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func resourceComputeRegionSecurityPolicySpecRulesDiffSuppress(k, o, n string, d *schema.ResourceData) bool {
-	oldCount, newCount := d.GetChange("rules.#")
-	var count int
-	// There could be duplicates - worth continuing even if the counts are unequal.
-	if oldCount.(int) < newCount.(int) {
-		count = newCount.(int)
-	} else {
-		count = oldCount.(int)
-	}
-
-	old := make([]interface{}, 0, count)
-	new := make([]interface{}, 0, count)
-	for i := 0; i < count; i++ {
-		o, n := d.GetChange(fmt.Sprintf("rules.%d", i))
-
-		if o != nil {
-			old = append(old, o)
-		}
-		if n != nil {
-			new = append(new, n)
-		}
-	}
-
-	oldSet := schema.NewSet(schema.HashResource(ResourceComputeRegionSecurityPolicy().Schema["rules"].Elem.(*schema.Resource)), old)
-	newSet := schema.NewSet(schema.HashResource(ResourceComputeRegionSecurityPolicy().Schema["rules"].Elem.(*schema.Resource)), new)
-
-	return oldSet.Equal(newSet)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -140,21 +111,18 @@ Specifically, the name must be 1-63 characters long and match the regular expres
 							},
 						},
 						"json_parsing": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DISABLED", "STANDARD", "STANDARD_WITH_GRAPHQL", ""}),
-							Description:  `JSON body parsing. Supported values include: "DISABLED", "STANDARD", "STANDARD_WITH_GRAPHQL". Possible values: ["DISABLED", "STANDARD", "STANDARD_WITH_GRAPHQL"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `JSON body parsing. Supported values include: "DISABLED", "STANDARD", "STANDARD_WITH_GRAPHQL". Possible values: ["DISABLED", "STANDARD", "STANDARD_WITH_GRAPHQL"]`,
 						},
 						"log_level": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"NORMAL", "VERBOSE", ""}),
-							Description:  `Logging level. Supported values include: "NORMAL", "VERBOSE". Possible values: ["NORMAL", "VERBOSE"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Logging level. Supported values include: "NORMAL", "VERBOSE". Possible values: ["NORMAL", "VERBOSE"]`,
 						},
 						"request_body_inspection_size": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"8KB", "16KB", "32KB", "48KB", "64KB", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `The maximum request size chosen by the customer with Waf enabled. Values supported are "8KB", "16KB, "32KB", "48KB" and "64KB".
 Values are case insensitive. Possible values: ["8KB", "16KB", "32KB", "48KB", "64KB"]`,
 						},
@@ -178,9 +146,8 @@ Values are case insensitive. Possible values: ["8KB", "16KB", "32KB", "48KB", "6
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"ddos_protection": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ADVANCED", "ADVANCED_PREVIEW", "STANDARD"}),
+							Type:     schema.TypeString,
+							Required: true,
 							Description: `Google Cloud Armor offers the following options to help protect systems against DDoS attacks:
 - STANDARD: basic always-on protection for network load balancers, protocol forwarding, or VMs with public IP addresses.
 - ADVANCED: additional protections for Managed Protection Plus subscribers who use network load balancers, protocol forwarding, or VMs with public IP addresses.
@@ -194,6 +161,17 @@ Values are case insensitive. Possible values: ["8KB", "16KB", "32KB", "48KB", "6
 				Optional:    true,
 				Description: `An optional description of this resource. Provide this property when you create the resource.`,
 			},
+			"labels": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				Description: `Labels for this resource. These can only be added or modified by the setLabels
+method. Each label key/value pair must comply with RFC1035. Label values may be empty.
+
+
+**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.
+Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
 			"region": {
 				Type:             schema.TypeString,
 				Computed:         true,
@@ -204,11 +182,10 @@ Values are case insensitive. Possible values: ["8KB", "16KB", "32KB", "48KB", "6
 If it is not provided, the provider region is used.`,
 			},
 			"rules": {
-				Type:             schema.TypeList,
-				Computed:         true,
-				Optional:         true,
-				DiffSuppressFunc: resourceComputeRegionSecurityPolicySpecRulesDiffSuppress,
-				Description:      `The set of rules that belong to this policy. There must always be a default rule (rule with priority 2147483647 and match "*"). If no rules are provided when creating a security policy, a default rule with action "allow" will be added.`,
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				Description: `The set of rules that belong to this policy. There must always be a default rule (rule with priority 2147483647 and match "*"). If no rules are provided when creating a security policy, a default rule with action "allow" will be added.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"action": {
@@ -281,10 +258,45 @@ This field must be specified if versionedExpr is specified and cannot be specifi
 											},
 										},
 									},
+									"expr_options": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Description: `The configuration options available when specifying a user defined CEVAL expression (i.e., 'expr').`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"recaptcha_options": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `reCAPTCHA configuration options to be applied for the rule. If the rule does not evaluate reCAPTCHA tokens, this field has no effect.`,
+													MaxItems:    1,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"action_token_site_keys": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `A list of site keys to be used during the validation of reCAPTCHA action-tokens. The provided site keys need to be created from reCAPTCHA API under the same project where the security policy is created.`,
+																Elem: &schema.Schema{
+																	Type: schema.TypeString,
+																},
+															},
+															"session_token_site_keys": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `A list of site keys to be used during the validation of reCAPTCHA session-tokens. The provided site keys need to be created from reCAPTCHA API under the same project where the security policy is created.`,
+																Elem: &schema.Schema{
+																	Type: schema.TypeString,
+																},
+															},
+														},
+													},
+												},
+											},
+										},
+									},
 									"versioned_expr": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"SRC_IPS_V1", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `Preconfigured versioned expression. If this field is specified, config must also be specified.
 Available preconfigured expressions along with their requirements are: SRC_IPS_V1 - must specify the corresponding srcIpRange field in config. Possible values: ["SRC_IPS_V1"]`,
 									},
@@ -412,9 +424,8 @@ If the rule does not evaluate preconfigured WAF rules, i.e., if evaluatePreconfi
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"operator": {
-																Type:         schema.TypeString,
-																Required:     true,
-																ValidateFunc: validation.StringInSlice([]string{"EQUALS", "STARTS_WITH", "ENDS_WITH", "CONTAINS", "EQUALS_ANY"}, false),
+																Type:     schema.TypeString,
+																Required: true,
 																Description: `You can specify an exact match or a partial match by using a field operator and a field value.
 Available options:
 EQUALS: The operator matches if the field value equals the specified value.
@@ -439,9 +450,8 @@ The field value must be given if the field operator is not EQUALS_ANY, and canno
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"operator": {
-																Type:         schema.TypeString,
-																Required:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"CONTAINS", "ENDS_WITH", "EQUALS", "EQUALS_ANY", "STARTS_WITH"}),
+																Type:     schema.TypeString,
+																Required: true,
 																Description: `You can specify an exact match or a partial match by using a field operator and a field value.
 Available options:
 EQUALS: The operator matches if the field value equals the specified value.
@@ -466,9 +476,8 @@ The field value must be given if the field operator is not EQUALS_ANY, and canno
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"operator": {
-																Type:         schema.TypeString,
-																Required:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"CONTAINS", "ENDS_WITH", "EQUALS", "EQUALS_ANY", "STARTS_WITH"}),
+																Type:     schema.TypeString,
+																Required: true,
 																Description: `You can specify an exact match or a partial match by using a field operator and a field value.
 Available options:
 EQUALS: The operator matches if the field value equals the specified value.
@@ -494,9 +503,8 @@ Note that the parameter can be in the query string or in the POST body.`,
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"operator": {
-																Type:         schema.TypeString,
-																Required:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"CONTAINS", "ENDS_WITH", "EQUALS", "EQUALS_ANY", "STARTS_WITH"}),
+																Type:     schema.TypeString,
+																Required: true,
 																Description: `You can specify an exact match or a partial match by using a field operator and a field value.
 Available options:
 EQUALS: The operator matches if the field value equals the specified value.
@@ -522,9 +530,8 @@ When specifying this field, the query or fragment part should be excluded.`,
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"operator": {
-																Type:         schema.TypeString,
-																Required:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"CONTAINS", "ENDS_WITH", "EQUALS", "EQUALS_ANY", "STARTS_WITH"}),
+																Type:     schema.TypeString,
+																Required: true,
 																Description: `You can specify an exact match or a partial match by using a field operator and a field value.
 Available options:
 EQUALS: The operator matches if the field value equals the specified value.
@@ -603,9 +610,8 @@ If specified, the key will be banned for the configured 'banDurationSec' when th
 Valid option is "allow" only.`,
 									},
 									"enforce_on_key": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"ALL", "IP", "HTTP_HEADER", "XFF_IP", "HTTP_COOKIE", "HTTP_PATH", "SNI", "REGION_CODE", "TLS_JA3_FINGERPRINT", "TLS_JA4_FINGERPRINT", "USER_IP", "ASN", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `Determines the key to enforce the rateLimitThreshold on. Possible values are:
 * ALL: A single rate limit threshold is applied to all the requests matching this rule. This is the default value if "enforceOnKey" is not configured.
 * IP: The source IP address of the request is the key. Each IP has this limit enforced separately.
@@ -636,9 +642,8 @@ HTTP_HEADER -- Name of the HTTP header whose value is taken as the key value.
 HTTP_COOKIE -- Name of the HTTP cookie whose value is taken as the key value.`,
 												},
 												"enforce_on_key_type": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"ALL", "IP", "HTTP_HEADER", "XFF_IP", "HTTP_COOKIE", "HTTP_PATH", "SNI", "REGION_CODE", "TLS_JA3_FINGERPRINT", "TLS_JA4_FINGERPRINT", "USER_IP", "ASN", ""}),
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `Determines the key to enforce the rateLimitThreshold on. Possible values are:
 * ALL: A single rate limit threshold is applied to all the requests matching this rule. This is the default value if "enforceOnKeyConfigs" is not configured.
 * IP: The source IP address of the request is the key. Each IP has this limit enforced separately.
@@ -696,10 +701,9 @@ Valid options are deny(STATUS), where valid values for STATUS are 403, 404, 429,
 				},
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"CLOUD_ARMOR", "CLOUD_ARMOR_EDGE", "CLOUD_ARMOR_NETWORK", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The type indicates the intended use of the security policy.
 - CLOUD_ARMOR: Cloud Armor backend security policies can be configured to filter incoming HTTP requests targeting backend services. They filter requests before they hit the origin servers.
 - CLOUD_ARMOR_EDGE: Cloud Armor edge security policies can be configured to filter incoming HTTP requests targeting backend services (including Cloud CDN-enabled) as well as backend buckets (Cloud Storage). They filter requests before the request is served from Google's cache.
@@ -715,9 +719,8 @@ Rules may then specify matching values for these fields.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"base": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"IPV4", "IPV6", "TCP", "UDP"}),
+							Type:     schema.TypeString,
+							Required: true,
 							Description: `The base relative to which 'offset' is measured. Possible values are:
 - IPV4: Points to the beginning of the IPv4 header.
 - IPV6: Points to the beginning of the IPv6 header.
@@ -749,11 +752,26 @@ The last byte of the field (in network byte order) corresponds to the least sign
 					},
 				},
 			},
+			"effective_labels": {
+				Type:        schema.TypeMap,
+				Computed:    true,
+				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
 			"fingerprint": {
 				Type:     schema.TypeString,
 				Computed: true,
 				Description: `Fingerprint of this resource. This field is used internally during
 updates of this resource.`,
+			},
+			"label_fingerprint": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `A fingerprint for the labels being applied to this security policy, which is essentially
+a hash of the labels set used for optimistic locking. The fingerprint is initially generated
+by Compute Engine and changes after every request to modify or update labels.
+You must always provide an up-to-date fingerprint hash in order to update or change labels,
+otherwise the request will fail with error 412 conditionNotMet.`,
 			},
 			"policy_id": {
 				Type:        schema.TypeString,
@@ -769,6 +787,13 @@ updates of this resource.`,
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `Server-defined URL for this resource with the resource id.`,
+			},
+			"terraform_labels": {
+				Type:     schema.TypeMap,
+				Computed: true,
+				Description: `The combination of labels configured directly on the resource
+ and default labels configured on the provider.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"project": {
 				Type:     schema.TypeString,

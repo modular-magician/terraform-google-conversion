@@ -40,23 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// lustreInstanceTargetVersionDiffSuppress suppresses target_version when the
-// requested upgrade is a no-op. The API clears the field once the upgrade
-// finishes, so the prior state value carries no information; compare the
-// request against effective_version/available_version instead.
-func lustreInstanceTargetVersionDiffSuppress(_, _, new string, d *schema.ResourceData) bool {
-	// "latest" resolves server-side to available_version; nothing available
-	// means there is nothing to upgrade to.
-	if strings.EqualFold(new, "latest") {
-		availableVersion, _ := d.Get("available_version").(string)
-		return availableVersion == ""
-	}
-	// Same-or-older than what is running is a no-op or a downgrade, both of
-	// which the API rejects. Lexicographic, matching the service's ordering.
-	effectiveVersion, _ := d.Get("effective_version").(string)
-	return effectiveVersion != "" && new <= effectiveVersion
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -497,9 +480,8 @@ must be set to zero.`,
 projects/{project}/locations/{location}/resourcePolicies/{resource_policy}`,
 			},
 			"target_version": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				DiffSuppressFunc: lustreInstanceTargetVersionDiffSuppress,
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The version to upgrade this instance to. Set this to the value reported in
 'availableVersion', or to 'latest' to move to the newest version available
 at the time of the upgrade.

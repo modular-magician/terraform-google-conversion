@@ -50,28 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func resourceStorageFtpUserStorageDirectoryMappingsHash(v interface{}) int {
-	if v == nil {
-		return 0
-	}
-
-	m, ok := v.(map[string]interface{})
-	if !ok {
-		return 0
-	}
-
-	return tpgresource.Hashcode(fmt.Sprintf("%v", m["directory"]))
-}
-
-func resourceStorageFtpUserSshPublicKeyDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	oldFields := strings.Fields(old)
-	newFields := strings.Fields(new)
-	if len(oldFields) >= 2 && len(newFields) >= 2 {
-		return oldFields[0] == newFields[0] && oldFields[1] == newFields[1]
-	}
-	return strings.TrimSpace(old) == strings.TrimSpace(new)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

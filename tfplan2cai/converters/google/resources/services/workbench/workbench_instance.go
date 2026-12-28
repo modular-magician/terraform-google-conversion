@@ -50,242 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-var metadataDefaults = map[string]string{
-	"enable-jupyterlab4":      "true",
-	"new-proxy-agent-enabled": "true",
-	"enable-opencode":         "true",
-	"enable-opencode-web":     "true",
-	"enable-antigravity":      "true",
-}
-
-var WorkbenchInstanceSettableUnmodifiableDefaultMetadata = []string{
-	"install-monitoring-agent",
-	"install-nvidia-driver",
-	"serial-port-logging-enable",
-	"report-notebook-metrics",
-}
-
-var WorkbenchInstanceEUCSettableUnmodifiableDefaultMetadata = []string{
-	"post-startup-script",
-	"post-startup-script-behavior",
-}
-
-var WorkbenchInstanceEUCProvidedAdditionalMetadata = []string{
-	"enable-oslogin",
-	"disable-ssh",
-	"ssh-keys",
-	"block-project-ssh-keys",
-	"startup-script",
-	"startup-script-url",
-	"gce-container-declaration",
-	"gce-software-declaration",
-	"serial-port-enable",
-	"euc-enabled",
-}
-
-var WorkbenchInstanceProvidedMetadata = []string{
-	"agent-health-check-interval-seconds",
-	"agent-health-check-path",
-	"container",
-	"cos-update-strategy",
-	"custom-container-image",
-	"custom-container-payload",
-	"data-disk-uri",
-	"dataproc-allow-custom-clusters",
-	"dataproc-cluster-name",
-	"dataproc-configs",
-	"dataproc-default-subnet",
-	"dataproc-locations-list",
-	"dataproc-machine-types-list",
-	"dataproc-notebooks-url",
-	"dataproc-region",
-	"dataproc-service-account",
-	"disable-check-xsrf",
-	"enable-euc",
-	"framework",
-	"generate-diagnostics-bucket",
-	"generate-diagnostics-file",
-	"generate-diagnostics-options",
-	"google-logging-enabled",
-	"image-url",
-	"installed-extensions",
-	"instance-region",
-	"last_updated_diagnostics",
-	"notebooks-api",
-	"notebooks-api-version",
-	"notebooks-examples-location",
-	"notebooks-location",
-	"proxy-backend-id",
-	"proxy-byoid-url",
-	"proxy-mode",
-	"proxy-status",
-	"proxy-url",
-	"proxy-user-mail",
-	"report-container-health",
-	"report-event-url",
-	"report-system-health",
-	"report-system-status",
-	"resource-url",
-	"restriction",
-	"service-account-mode",
-	"shutdown-script",
-	"title",
-	"use-collaborative",
-	"user-data",
-	"version",
-	"workbench-jurisdiction",
-
-	"disable-swap-binaries",
-	"enable-guest-attributes",
-	"enable-oslogin",
-	"proxy-registration-url",
-}
-
-func WorkbenchInstanceMetadataDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	// Extract the actual metadata key from the full key path
-	parts := strings.Split(k, ".")
-	key := parts[len(parts)-1]
-
-	for _, metadata := range WorkbenchInstanceProvidedMetadata {
-		if key == metadata {
-			return true
-		}
-	}
-
-	if d.Get("enable_managed_euc").(bool) {
-		for _, metadata := range WorkbenchInstanceEUCProvidedAdditionalMetadata {
-			if key == metadata {
-				return true
-			}
-		}
-
-		for _, metadata := range WorkbenchInstanceEUCSettableUnmodifiableDefaultMetadata {
-			if key == metadata && new == "" {
-				return true
-			}
-		}
-	}
-
-	for _, metadata := range WorkbenchInstanceSettableUnmodifiableDefaultMetadata {
-		if strings.Contains(k, metadata) && new == "" {
-			return true
-		}
-	}
-
-	if defaultValue, exists := metadataDefaults[key]; exists {
-		if new == "" && old == defaultValue {
-			return true
-		}
-	}
-
-	// Let diff be determined by metadata
-	if strings.Contains(k, "gce_setup.0.metadata.%") {
-		return true
-	}
-
-	// For other keys, don't suppress diff.
-	return false
-}
-
-var WorkbenchInstanceProvidedTags = []string{
-	"deeplearning-vm",
-	"notebook-instance",
-}
-
-func WorkbenchInstanceTagsDiffSuppress(_, _, _ string, d *schema.ResourceData) bool {
-	old, new := d.GetChange("gce_setup.0.tags")
-	oldValue := old.([]interface{})
-	newValue := new.([]interface{})
-	oldValueList := []string{}
-	newValueList := []string{}
-
-	for _, item := range oldValue {
-		oldValueList = append(oldValueList, item.(string))
-	}
-
-	for _, item := range newValue {
-		newValueList = append(newValueList, item.(string))
-	}
-	newValueList = append(newValueList, WorkbenchInstanceProvidedTags...)
-
-	sort.Strings(oldValueList)
-	sort.Strings(newValueList)
-	if reflect.DeepEqual(oldValueList, newValueList) {
-		return true
-	}
-	return false
-}
-
-func WorkbenchInstanceAcceleratorDiffSuppress(_, _, _ string, d *schema.ResourceData) bool {
-	old, new := d.GetChange("gce_setup.0.accelerator_configs")
-	oldInterface := old.([]interface{})
-	newInterface := new.([]interface{})
-	if len(oldInterface) == 0 && len(newInterface) == 1 && newInterface[0] == nil {
-		return true
-	}
-	return false
-}
-
-func modifyWorkbenchInstanceState(config *transport_tpg.Config, d *schema.ResourceData, project string, billingProject string, userAgent string, state string) (map[string]interface{}, error) {
-	url, err := tpgresource.ReplaceVars(d, config, transport_tpg.BaseUrl(Product, config)+"projects/{{project}}/locations/{{location}}/instances/{{name}}:"+state)
-	if err != nil {
-		return nil, err
-	}
-
-	res, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:               config,
-		Method:               "POST",
-		Project:              billingProject,
-		RawURL:               url,
-		UserAgent:            userAgent,
-		ErrorRetryPredicates: []transport_tpg.RetryErrorPredicateFunc{transport_tpg.IsWorkbenchQueueError},
-	})
-	if err != nil {
-		return nil, fmt.Errorf("Unable to %q google_workbench_instance %q: %s", state, d.Id(), err)
-	}
-	return res, nil
-}
-
-func WorkbenchInstanceKmsDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	if strings.HasPrefix(old, new) {
-		return true
-	}
-	return false
-}
-
-func workbenchMetadataCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	if diff.HasChange("gce_setup.0.metadata") {
-		o, n := diff.GetChange("gce_setup.0.metadata")
-		oldMetadata := o.(map[string]interface{})
-		newMetadata := n.(map[string]interface{})
-
-		unmodifiableKeys := append([]string{}, WorkbenchInstanceSettableUnmodifiableDefaultMetadata...)
-		if v, ok := diff.GetOk("enable_managed_euc"); ok && v.(bool) {
-			unmodifiableKeys = append(unmodifiableKeys, WorkbenchInstanceEUCSettableUnmodifiableDefaultMetadata...)
-		}
-
-		for _, key := range unmodifiableKeys {
-			oldValue, oldOk := oldMetadata[key]
-			newValue, newOk := newMetadata[key]
-
-			// Condition to force new:
-			// 1. The key exists in both old and new metadata AND their values differ.
-			// 2. The key exists in new but not in old (meaning it was added).
-			//
-			// The key exists in old but not in new (meaning it was removed) is ignored.
-			if (oldOk && newOk && oldValue != newValue) ||
-				(!oldOk && newOk) {
-				// If a change is detected for this specific key, force a new resource and stop checking.
-				if err := diff.ForceNew("gce_setup.0.metadata"); err != nil {
-					return err
-				}
-				return nil // Return nil immediately after forcing new
-			}
-		}
-	}
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -497,11 +261,25 @@ func expandWorkbenchInstanceGceSetup(v interface{}, d tpgresource.TerraformResou
 		transformed["metadata"] = transformedMetadata
 	}
 
+	transformedSystemMetadata, err := expandWorkbenchInstanceGceSetupSystemMetadata(original["system_metadata"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSystemMetadata); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["systemMetadata"] = transformedSystemMetadata
+	}
+
 	transformedEnableIpForwarding, err := expandWorkbenchInstanceGceSetupEnableIpForwarding(original["enable_ip_forwarding"], d, config)
 	if err != nil {
 		return nil, err
 	} else if val := reflect.ValueOf(transformedEnableIpForwarding); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["enableIpForwarding"] = transformedEnableIpForwarding
+	}
+
+	transformedGpuDriverConfig, err := expandWorkbenchInstanceGceSetupGpuDriverConfig(original["gpu_driver_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGpuDriverConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gpuDriverConfig"] = transformedGpuDriverConfig
 	}
 
 	transformedConfidentialInstanceConfig, err := expandWorkbenchInstanceGceSetupConfidentialInstanceConfig(original["confidential_instance_config"], d, config)
@@ -702,6 +480,20 @@ func expandWorkbenchInstanceGceSetupVmImage(v interface{}, d tpgresource.Terrafo
 		transformed["family"] = transformedFamily
 	}
 
+	transformedImageDescription, err := expandWorkbenchInstanceGceSetupVmImageImageDescription(original["image_description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedImageDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["imageDescription"] = transformedImageDescription
+	}
+
+	transformedImageId, err := expandWorkbenchInstanceGceSetupVmImageImageId(original["image_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedImageId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["imageId"] = transformedImageId
+	}
+
 	return transformed, nil
 }
 
@@ -714,6 +506,14 @@ func expandWorkbenchInstanceGceSetupVmImageName(v interface{}, d tpgresource.Ter
 }
 
 func expandWorkbenchInstanceGceSetupVmImageFamily(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkbenchInstanceGceSetupVmImageImageDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkbenchInstanceGceSetupVmImageImageId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -927,6 +727,13 @@ func expandWorkbenchInstanceGceSetupNetworkInterfaces(v interface{}, d tpgresour
 			transformed["accessConfigs"] = transformedAccessConfigs
 		}
 
+		transformedInternalIp, err := expandWorkbenchInstanceGceSetupNetworkInterfacesInternalIp(original["internal_ip"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedInternalIp); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["internalIp"] = transformedInternalIp
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -973,6 +780,10 @@ func expandWorkbenchInstanceGceSetupNetworkInterfacesAccessConfigsExternalIp(v i
 	return v, nil
 }
 
+func expandWorkbenchInstanceGceSetupNetworkInterfacesInternalIp(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandWorkbenchInstanceGceSetupDisablePublicIp(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -992,7 +803,60 @@ func expandWorkbenchInstanceGceSetupMetadata(v interface{}, d tpgresource.Terraf
 	return m, nil
 }
 
+func expandWorkbenchInstanceGceSetupSystemMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
+}
+
 func expandWorkbenchInstanceGceSetupEnableIpForwarding(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkbenchInstanceGceSetupGpuDriverConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEnableGpuDriver, err := expandWorkbenchInstanceGceSetupGpuDriverConfigEnableGpuDriver(original["enable_gpu_driver"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnableGpuDriver); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enableGpuDriver"] = transformedEnableGpuDriver
+	}
+
+	transformedCustomGpuDriverPath, err := expandWorkbenchInstanceGceSetupGpuDriverConfigCustomGpuDriverPath(original["custom_gpu_driver_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCustomGpuDriverPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["customGpuDriverPath"] = transformedCustomGpuDriverPath
+	}
+
+	return transformed, nil
+}
+
+func expandWorkbenchInstanceGceSetupGpuDriverConfigEnableGpuDriver(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkbenchInstanceGceSetupGpuDriverConfigCustomGpuDriverPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

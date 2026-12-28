@@ -40,33 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Compare only the relative path from 'regions' of two IP collection links
-func AddressIpCollectionDiffSuppress(_, old, new string, d *schema.ResourceData) bool {
-	oldStripped, err := GetRelativePath(old)
-	if err != nil {
-		return false
-	}
-
-	newStripped, err := GetRelativePath(new)
-	if err != nil {
-		return false
-	}
-
-	if oldStripped == newStripped {
-		return true
-	}
-	return false
-}
-
-func GetRelativePath(resourceLink string) (string, error) {
-	stringParts := strings.SplitAfterN(resourceLink, "regions/", 2)
-	if len(stringParts) != 2 {
-		return "", fmt.Errorf("String is not a valid link: %s", resourceLink)
-	}
-
-	return "regions/" + stringParts[1], nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -105,10 +78,9 @@ func ResourceComputeAddress() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?)$`),
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Name of the resource. The name must be 1-63 characters long, and
 comply with RFC1035. Specifically, the name must be 1-63 characters
 long and match the regular expression '[a-z]([-a-z0-9]*[a-z0-9])?'
@@ -126,10 +98,9 @@ The IP address must be inside the specified subnetwork,
 if any. Set by the API if undefined.`,
 			},
 			"address_type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"INTERNAL", "EXTERNAL", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The type of address to reserve.
 Note: if you set this argument's value as 'INTERNAL' you need to leave the 'network_tier' argument unset in that resource block. Default value: "EXTERNAL" Possible values: ["INTERNAL", "EXTERNAL"]`,
 				Default: "EXTERNAL",
@@ -141,10 +112,9 @@ Note: if you set this argument's value as 'INTERNAL' you need to leave the 'netw
 				Description: `An optional description of this resource.`,
 			},
 			"ip_collection": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: AddressIpCollectionDiffSuppress,
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Reference to the source of external IPv4/IPv6 addresses, like a PublicDelegatedPrefix(PDP) for BYOIP.
 If an IPv4 PDP is used, the PDP must support enhanced IPv4 allocations.
 If an IPv6 PDP is used, the PDP must be in EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode.
@@ -159,15 +129,13 @@ Partial URL, as in:
 				Type:             schema.TypeString,
 				Optional:         true,
 				ForceNew:         true,
-				ValidateFunc:     verify.ValidateEnum([]string{"IPV4", "IPV6", ""}),
 				DiffSuppressFunc: tpgresource.EmptyOrDefaultStringSuppress("IPV4"),
 				Description:      `The IP Version that will be used by this address. The default value is 'IPV4'. Possible values: ["IPV4", "IPV6"]`,
 			},
 			"ipv6_endpoint_type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"VM", "NETLB", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The endpoint type of this address, which should be VM or NETLB. This is
 used for deciding which type of endpoint this address can be used after
 the external IPv6 address reservation. Possible values: ["VM", "NETLB"]`,
@@ -192,11 +160,10 @@ can only be used with INTERNAL type with the VPC_PEERING and
 IPSEC_INTERCONNECT purposes.`,
 			},
 			"network_tier": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"PREMIUM", "STANDARD", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `The networking tier used for configuring this address. If this field is not
 specified, it is assumed to be PREMIUM.
 This argument should not be used when configuring Internal addresses, because [network tier cannot be set for internal traffic; it's always Premium](https://cloud.google.com/network-tiers/docs/overview). Possible values: ["PREMIUM", "STANDARD"]`,

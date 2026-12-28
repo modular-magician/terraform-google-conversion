@@ -109,11 +109,10 @@ The CA pool string has a relative resource path following the form
 				},
 			},
 			"key_algorithm": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"RSA_2048", "ECDSA_P256"}),
-				Description:  `Key algorithm to use when generating the private key. Possible values: ["RSA_2048", "ECDSA_P256"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `Key algorithm to use when generating the private key. Possible values: ["RSA_2048", "ECDSA_P256"]`,
 			},
 			"lifetime": {
 				Type:     schema.TypeString,

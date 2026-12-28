@@ -145,9 +145,8 @@ balancer (classic), this option is not available publicly.`,
 this target proxy has a loadBalancingScheme set to INTERNAL_SELF_MANAGED.`,
 			},
 			"quic_override": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NONE", "ENABLE", "DISABLE", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Specifies the QUIC override policy for this resource. This determines
 whether the load balancer will attempt to negotiate QUIC with clients
 or not. Can specify one of NONE, ENABLE, or DISABLE. If NONE is
@@ -194,11 +193,10 @@ the TargetHttpsProxy resource. If not set, the TargetHttpsProxy
 resource will not have any SSL policy configured.`,
 			},
 			"tls_early_data": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"STRICT", "PERMISSIVE", "UNRESTRICTED", "DISABLED", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `Specifies whether TLS 1.3 0-RTT Data (“Early Data”) should be accepted for this service.
 Early Data allows a TLS resumption handshake to include the initial application payload
 (a HTTP request) alongside the handshake, reducing the effective round trips to “zero”.

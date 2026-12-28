@@ -40,13 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func certManagerDefaultScopeDiffSuppress(_, old, new string, diff *schema.ResourceData) bool {
-	if old == "" && new == "DEFAULT" || old == "DEFAULT" && new == "" {
-		return true
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -157,10 +150,9 @@ Either issuanceConfig or dnsAuthorizations should be specificed, but not both.`,
 				ExactlyOneOf: []string{"managed", "self_managed"},
 			},
 			"scope": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: certManagerDefaultScopeDiffSuppress,
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The scope of the certificate.
 
 DEFAULT: Certificates with default scope are served from core Google data centers.

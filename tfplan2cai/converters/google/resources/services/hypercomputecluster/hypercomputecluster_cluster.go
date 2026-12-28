@@ -50,15 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func resourceHypercomputeclusterClusterResourceHash(v interface{}) int {
-	var buf bytes.Buffer
-	m := v.(map[string]interface{})
-	if v, ok := m["id"]; ok {
-		buf.WriteString(fmt.Sprintf("%s-", v.(string)))
-	}
-	return schema.HashString(buf.String())
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

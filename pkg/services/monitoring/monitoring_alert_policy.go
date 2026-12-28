@@ -40,11 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// API does not return a value for REDUCE_NONE
-func crossSeriesReducerDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	return (new == "" && old == "REDUCE_NONE") || (new == "REDUCE_NONE" && old == "")
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -83,9 +78,8 @@ func ResourceMonitoringAlertPolicy() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"combiner": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"AND", "OR", "AND_WITH_MATCHING_RESOURCE"}),
+				Type:     schema.TypeString,
+				Required: true,
 				Description: `How to combine the results of multiple conditions to
 determine if an incident should be opened. Possible values: ["AND", "OR", "AND_WITH_MATCHING_RESOURCE"]`,
 			},
@@ -157,10 +151,8 @@ this field must be defined;
 otherwise an error is returned.`,
 												},
 												"cross_series_reducer": {
-													Type:             schema.TypeString,
-													Optional:         true,
-													ValidateFunc:     verify.ValidateEnum([]string{"REDUCE_NONE", "REDUCE_MEAN", "REDUCE_MIN", "REDUCE_MAX", "REDUCE_SUM", "REDUCE_STDDEV", "REDUCE_COUNT", "REDUCE_COUNT_TRUE", "REDUCE_COUNT_FALSE", "REDUCE_FRACTION_TRUE", "REDUCE_PERCENTILE_99", "REDUCE_PERCENTILE_95", "REDUCE_PERCENTILE_50", "REDUCE_PERCENTILE_05", ""}),
-													DiffSuppressFunc: crossSeriesReducerDiffSuppress,
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The approach to be used to combine
 time series. Not all reducer
 functions may be applied to all
@@ -212,9 +204,8 @@ ignored.`,
 													},
 												},
 												"per_series_aligner": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"ALIGN_NONE", "ALIGN_DELTA", "ALIGN_RATE", "ALIGN_INTERPOLATE", "ALIGN_NEXT_OLDER", "ALIGN_MIN", "ALIGN_MAX", "ALIGN_MEAN", "ALIGN_COUNT", "ALIGN_SUM", "ALIGN_STDDEV", "ALIGN_COUNT_TRUE", "ALIGN_COUNT_FALSE", "ALIGN_FRACTION_TRUE", "ALIGN_PERCENTILE_99", "ALIGN_PERCENTILE_95", "ALIGN_PERCENTILE_50", "ALIGN_PERCENTILE_05", "ALIGN_PERCENT_CHANGE", ""}),
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The approach to be used to align
 individual time series. Not all
 alignment functions may be applied
@@ -344,9 +335,8 @@ alerted on quickly.`,
 										Description: `Monitoring Query Language query that outputs a boolean stream.`,
 									},
 									"evaluation_missing_data": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"EVALUATION_MISSING_DATA_INACTIVE", "EVALUATION_MISSING_DATA_ACTIVE", "EVALUATION_MISSING_DATA_NO_OP", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `A condition control that determines how
 metric-threshold conditions are evaluated when
 data stops arriving. Possible values: ["EVALUATION_MISSING_DATA_INACTIVE", "EVALUATION_MISSING_DATA_ACTIVE", "EVALUATION_MISSING_DATA_NO_OP"]`,
@@ -611,9 +601,8 @@ equal to 5 minutes and less than or equal to 1440 minutes.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"comparison": {
-													Type:         schema.TypeString,
-													Required:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"COMPARISON_GT", "COMPARISON_GE", "COMPARISON_LT", "COMPARISON_LE", "COMPARISON_EQ", "COMPARISON_NE"}),
+													Type:     schema.TypeString,
+													Required: true,
 													Description: `The comparison to apply between the time series
 (indicated by filter and aggregation) and the
 threshold (indicated by threshold_value). The
@@ -649,9 +638,8 @@ threshold.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"comparison": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"COMPARISON_GT", "COMPARISON_GE", "COMPARISON_LT", "COMPARISON_LE", "COMPARISON_EQ", "COMPARISON_NE"}),
+										Type:     schema.TypeString,
+										Required: true,
 										Description: `The comparison to apply between the time series
 (indicated by filter and aggregation) and the threshold
 (indicated by threshold_value). The comparison is
@@ -722,10 +710,8 @@ this field must be defined;
 otherwise an error is returned.`,
 												},
 												"cross_series_reducer": {
-													Type:             schema.TypeString,
-													Optional:         true,
-													ValidateFunc:     verify.ValidateEnum([]string{"REDUCE_NONE", "REDUCE_MEAN", "REDUCE_MIN", "REDUCE_MAX", "REDUCE_SUM", "REDUCE_STDDEV", "REDUCE_COUNT", "REDUCE_COUNT_TRUE", "REDUCE_COUNT_FALSE", "REDUCE_FRACTION_TRUE", "REDUCE_PERCENTILE_99", "REDUCE_PERCENTILE_95", "REDUCE_PERCENTILE_50", "REDUCE_PERCENTILE_05", ""}),
-													DiffSuppressFunc: crossSeriesReducerDiffSuppress,
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The approach to be used to combine
 time series. Not all reducer
 functions may be applied to all
@@ -777,9 +763,8 @@ ignored.`,
 													},
 												},
 												"per_series_aligner": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"ALIGN_NONE", "ALIGN_DELTA", "ALIGN_RATE", "ALIGN_INTERPOLATE", "ALIGN_NEXT_OLDER", "ALIGN_MIN", "ALIGN_MAX", "ALIGN_MEAN", "ALIGN_COUNT", "ALIGN_SUM", "ALIGN_STDDEV", "ALIGN_COUNT_TRUE", "ALIGN_COUNT_FALSE", "ALIGN_FRACTION_TRUE", "ALIGN_PERCENTILE_99", "ALIGN_PERCENTILE_95", "ALIGN_PERCENTILE_50", "ALIGN_PERCENTILE_05", "ALIGN_PERCENT_CHANGE", ""}),
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The approach to be used to align
 individual time series. Not all
 alignment functions may be applied
@@ -841,10 +826,8 @@ this field must be defined;
 otherwise an error is returned.`,
 												},
 												"cross_series_reducer": {
-													Type:             schema.TypeString,
-													Optional:         true,
-													ValidateFunc:     verify.ValidateEnum([]string{"REDUCE_NONE", "REDUCE_MEAN", "REDUCE_MIN", "REDUCE_MAX", "REDUCE_SUM", "REDUCE_STDDEV", "REDUCE_COUNT", "REDUCE_COUNT_TRUE", "REDUCE_COUNT_FALSE", "REDUCE_FRACTION_TRUE", "REDUCE_PERCENTILE_99", "REDUCE_PERCENTILE_95", "REDUCE_PERCENTILE_50", "REDUCE_PERCENTILE_05", ""}),
-													DiffSuppressFunc: crossSeriesReducerDiffSuppress,
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The approach to be used to combine
 time series. Not all reducer
 functions may be applied to all
@@ -896,9 +879,8 @@ ignored.`,
 													},
 												},
 												"per_series_aligner": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"ALIGN_NONE", "ALIGN_DELTA", "ALIGN_RATE", "ALIGN_INTERPOLATE", "ALIGN_NEXT_OLDER", "ALIGN_MIN", "ALIGN_MAX", "ALIGN_MEAN", "ALIGN_COUNT", "ALIGN_SUM", "ALIGN_STDDEV", "ALIGN_COUNT_TRUE", "ALIGN_COUNT_FALSE", "ALIGN_FRACTION_TRUE", "ALIGN_PERCENTILE_99", "ALIGN_PERCENTILE_95", "ALIGN_PERCENTILE_50", "ALIGN_PERCENTILE_05", "ALIGN_PERCENT_CHANGE", ""}),
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The approach to be used to align
 individual time series. Not all
 alignment functions may be applied
@@ -940,9 +922,8 @@ field may not exceed 2048 Unicode characters
 in length.`,
 									},
 									"evaluation_missing_data": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"EVALUATION_MISSING_DATA_INACTIVE", "EVALUATION_MISSING_DATA_ACTIVE", "EVALUATION_MISSING_DATA_NO_OP", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `A condition control that determines how
 metric-threshold conditions are evaluated when
 data stops arriving. Possible values: ["EVALUATION_MISSING_DATA_INACTIVE", "EVALUATION_MISSING_DATA_ACTIVE", "EVALUATION_MISSING_DATA_NO_OP"]`,
@@ -1082,8 +1063,7 @@ referenced in the notification_channels field of this AlertPolicy. The format is
 							Optional:    true,
 							Description: `Control when notifications will be sent out. Possible values: ["NOTIFICATION_PROMPT_UNSPECIFIED", "OPENED", "CLOSED"]`,
 							Elem: &schema.Schema{
-								Type:         schema.TypeString,
-								ValidateFunc: verify.ValidateEnum([]string{"NOTIFICATION_PROMPT_UNSPECIFIED", "OPENED", "CLOSED"}),
+								Type: schema.TypeString,
 							},
 						},
 						"notification_rate_limit": {
@@ -1187,9 +1167,8 @@ entries in this field is
 				},
 			},
 			"severity": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"CRITICAL", "ERROR", "WARNING", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The severity of an alert policy indicates how important incidents generated
 by that policy are. The severity level will be displayed on the Incident
 detail page and in notifications. Possible values: ["CRITICAL", "ERROR", "WARNING"]`,
@@ -1214,11 +1193,29 @@ be ignored.`,
 					Schema: map[string]*schema.Schema{},
 				},
 			},
+			"mutation_record": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `A record of the most recent change to the alerting policy.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
 				Description: `The unique resource name for this policy.
 Its syntax is: projects/[PROJECT_ID]/alertPolicies/[ALERT_POLICY_ID]`,
+			},
+			"validity": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Description of how the alerting policy is invalid. This field is
+only set when the alerting policy is invalid. An invalid alerting
+policy will not generate incidents.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"project": {
 				Type:     schema.TypeString,

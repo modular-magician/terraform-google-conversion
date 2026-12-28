@@ -40,13 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func ResourceVersionDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	if strings.TrimPrefix(strings.TrimPrefix(new, "v1/"), "beta/") == strings.TrimPrefix(strings.TrimPrefix(old, "v1/"), "beta/") {
-		return true
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -91,17 +84,15 @@ func ResourceVmwareengineNetworkPeering() *schema.Resource {
 				Description: `The ID of the Network Peering.`,
 			},
 			"peer_network": {
-				Type:             schema.TypeString,
-				Required:         true,
-				DiffSuppressFunc: ResourceVersionDiffSuppress,
+				Type:     schema.TypeString,
+				Required: true,
 				Description: `The relative resource name of the network to peer with a standard VMware Engine network.
 The provided network can be a consumer VPC network or another standard VMware Engine network.`,
 			},
 			"peer_network_type": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"STANDARD", "VMWARE_ENGINE_NETWORK", "PRIVATE_SERVICES_ACCESS", "NETAPP_CLOUD_VOLUMES", "THIRD_PARTY_SERVICE", "DELL_POWERSCALE", "GOOGLE_CLOUD_NETAPP_VOLUMES"}),
-				Description:  `The type of the network to peer with the VMware Engine network. Possible values: ["STANDARD", "VMWARE_ENGINE_NETWORK", "PRIVATE_SERVICES_ACCESS", "NETAPP_CLOUD_VOLUMES", "THIRD_PARTY_SERVICE", "DELL_POWERSCALE", "GOOGLE_CLOUD_NETAPP_VOLUMES"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				Description: `The type of the network to peer with the VMware Engine network. Possible values: ["STANDARD", "VMWARE_ENGINE_NETWORK", "PRIVATE_SERVICES_ACCESS", "NETAPP_CLOUD_VOLUMES", "THIRD_PARTY_SERVICE", "DELL_POWERSCALE", "GOOGLE_CLOUD_NETAPP_VOLUMES"]`,
 			},
 			"vmware_engine_network": {
 				Type:     schema.TypeString,

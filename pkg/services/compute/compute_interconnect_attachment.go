@@ -78,10 +78,9 @@ func ResourceComputeInterconnectAttachment() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^[a-z]([-a-z0-9]*[a-z0-9])?$`),
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Name of the resource. Provided by the client when the resource is created. The
 name must be 1-63 characters long, and comply with RFC1035. Specifically, the
 name must be 1-63 characters long and match the regular expression
@@ -97,10 +96,9 @@ PARTNER type this will Pre-Activate the interconnect attachment`,
 				Default: true,
 			},
 			"bandwidth": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"BPS_50M", "BPS_100M", "BPS_200M", "BPS_300M", "BPS_400M", "BPS_500M", "BPS_1G", "BPS_2G", "BPS_5G", "BPS_10G", "BPS_20G", "BPS_50G", "BPS_100G", "BPS_400G", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `Provisioned bandwidth capacity for the interconnect attachment.
 For attachments of type DEDICATED, the user can set the bandwidth.
 For attachments of type PARTNER, the Google Partner that is operating the interconnect must set the bandwidth.
@@ -168,10 +166,9 @@ pairing key so that the provisioned circuit will lie in the specified
 domain. If not specified, the value will default to AVAILABILITY_DOMAIN_ANY.`,
 			},
 			"encryption": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NONE", "IPSEC", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Indicates the user-supplied encryption option of this interconnect
 attachment. Can only be specified at attachment creation for PARTNER or
 DEDICATED attachments.
@@ -188,11 +185,15 @@ attachment must be created with this option. Default value: "NONE" Possible valu
 			"interconnect": {
 				Type:             schema.TypeString,
 				Optional:         true,
-				ForceNew:         true,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description: `URL of the underlying Interconnect object that this attachment's
 traffic will traverse through. Required if type is DEDICATED, must not
-be set if type is PARTNER.`,
+be set if type is PARTNER.
+
+For DEDICATED attachments, switching between the name-based URL
+('selfLink') and the ID-based URL ('selfLinkWithId') of the Interconnect
+updates the attachment in place; the API rejects the update if the two
+URLs reference different Interconnects. Other changes force replacement.`,
 			},
 			"ipsec_internal_addresses": {
 				Type:     schema.TypeList,
@@ -360,10 +361,9 @@ automatically connect the Interconnect to the network & region within which the
 Cloud Router is configured.`,
 			},
 			"stack_type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"IPV4_IPV6", "IPV4_ONLY", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The stack type for this interconnect attachment to identify whether the IPv6
 feature is enabled or not. If not specified, IPV4_ONLY will be used.
 This field can be both set at interconnect attachments creation and update
@@ -381,11 +381,10 @@ requesting 29 returns an error. Where both 29 and 30 are allowed, 29 is preferre
 gives Google Cloud Support more debugging visibility.`,
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"DEDICATED", "PARTNER", "PARTNER_PROVIDER", "L2_DEDICATED", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `The type of InterconnectAttachment you wish to create. Defaults to
 DEDICATED. Possible values: ["DEDICATED", "PARTNER", "PARTNER_PROVIDER", "L2_DEDICATED"]`,
 			},
@@ -414,6 +413,15 @@ Interface for this interconnect attachment.`,
 				Description: `IPv6 address + prefix length to be configured on Cloud Router
 Interface for this interconnect attachment.`,
 			},
+			"configuration_constraints": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Constraints for this attachment, if any. The attachment does not work if
+these constraints are not met.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"creation_timestamp": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -430,6 +438,13 @@ router subinterface for this interconnect attachment.`,
 				Computed: true,
 				Description: `IPv6 address + prefix length to be configured on the customer
 router subinterface for this interconnect attachment.`,
+			},
+			"dataplane_version": {
+				Type:     schema.TypeInt,
+				Computed: true,
+				Description: `Dataplane version for this InterconnectAttachment. This field is only present
+for Dataplane version 2 and higher. Absence of this field in the API output
+indicates that the Dataplane is version 1.`,
 			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
@@ -452,19 +467,36 @@ Compute Engine and changes after every request to modify or update labels.
 You must always provide an up-to-date fingerprint hash in order to update or change labels,
 otherwise the request will fail with error 412 conditionNotMet.`,
 			},
+			"operational_status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The current status of whether or not this interconnect attachment is functional,
+which can take one of the following values:
+  - OS_ACTIVE: The attachment has been turned up and is ready to use.
+  - OS_UNPROVISIONED: The attachment is not ready to use yet, because turnup is not complete.`,
+			},
 			"pairing_key": {
 				Type:     schema.TypeString,
 				Computed: true,
-				Description: `[Output only for type PARTNER. Not present for DEDICATED]. The opaque
-identifier of an PARTNER attachment used to initiate provisioning with
-a selected partner. Of the form "XXXXX/region/domain"`,
+				Description: `The opaque identifier of an PARTNER attachment used to initiate
+provisioning with a selected partner. Of the form "XXXXX/region/domain".
+Only populated for type 'PARTNER'; not present for 'DEDICATED'.`,
 			},
 			"partner_asn": {
 				Type:     schema.TypeString,
 				Computed: true,
-				Description: `[Output only for type PARTNER. Not present for DEDICATED]. Optional
-BGP ASN for the router that should be supplied by a layer 3 Partner if
-they configured BGP on behalf of the customer.`,
+				Description: `Optional BGP ASN for the router that should be supplied by a layer 3
+Partner if they configured BGP on behalf of the customer. Only populated
+for type 'PARTNER'; not present for 'DEDICATED'.`,
+			},
+			"partner_metadata": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Informational metadata about Partner attachments from Partners to display
+to customers. Output only for PARTNER type, not available for DEDICATED.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"private_interconnect_info": {
 				Type:     schema.TypeList,
@@ -474,6 +506,21 @@ is populated if the interconnect that this is attached to is of type DEDICATED.`
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{},
 				},
+			},
+			"remote_service": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `If the attachment is on a Cross-Cloud Interconnect connection, this field
+contains the interconnect's remote location service provider. Example
+values: "Amazon Web Services" "Microsoft Azure".
+The field is set only for attachments on Cross-Cloud Interconnect
+connections. Its value is copied from the InterconnectRemoteLocation
+remoteService field.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
 			},
 			"state": {
 				Type:        schema.TypeString,

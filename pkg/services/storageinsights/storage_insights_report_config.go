@@ -148,10 +148,9 @@ must be in the same location.`,
 							},
 						},
 						"frequency": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DAILY", "WEEKLY"}),
-							Description:  `The frequency in which inventory reports are generated. Values are DAILY or WEEKLY. Possible values: ["DAILY", "WEEKLY"]`,
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: `The frequency in which inventory reports are generated. Values are DAILY or WEEKLY. Possible values: ["DAILY", "WEEKLY"]`,
 						},
 						"start_date": {
 							Type:        schema.TypeList,

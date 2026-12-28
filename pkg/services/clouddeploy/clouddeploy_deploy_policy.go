@@ -112,8 +112,7 @@ func ResourceClouddeployDeployPolicy() *schema.Resource {
 										Optional:    true,
 										Description: `Rollout actions to be restricted as part of the policy. If left empty, all actions will be restricted. Possible values: ["ADVANCE", "APPROVE", "CANCEL", "CREATE", "IGNORE_JOB", "RETRY_JOB", "ROLLBACK", "TERMINATE_JOBRUN"]`,
 										Elem: &schema.Schema{
-											Type:         schema.TypeString,
-											ValidateFunc: verify.ValidateEnum([]string{"ADVANCE", "APPROVE", "CANCEL", "CREATE", "IGNORE_JOB", "RETRY_JOB", "ROLLBACK", "TERMINATE_JOBRUN"}),
+											Type: schema.TypeString,
 										},
 									},
 									"invokers": {
@@ -121,8 +120,7 @@ func ResourceClouddeployDeployPolicy() *schema.Resource {
 										Optional:    true,
 										Description: `What invoked the action. If left empty, all invoker types will be restricted. Possible values: ["USER", "DEPLOY_AUTOMATION"]`,
 										Elem: &schema.Schema{
-											Type:         schema.TypeString,
-											ValidateFunc: verify.ValidateEnum([]string{"USER", "DEPLOY_AUTOMATION"}),
+											Type: schema.TypeString,
 										},
 									},
 									"time_windows": {
@@ -267,8 +265,7 @@ func ResourceClouddeployDeployPolicy() *schema.Resource {
 																Optional:    true,
 																Description: `Days of week. If left empty, all days of the week will be included. Possible values: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]`,
 																Elem: &schema.Schema{
-																	Type:         schema.TypeString,
-																	ValidateFunc: verify.ValidateEnum([]string{"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"}),
+																	Type: schema.TypeString,
 																},
 															},
 															"end_time": {

@@ -50,15 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func isInstanceShrinkage(_ context.Context, old, new, _ interface{}) bool {
-	// max and min instances can only increase in-place,
-	// so we must create a new resource if it is decreased.
-	if old == nil || new == nil {
-		return false
-	}
-	return new.(int) < old.(int)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

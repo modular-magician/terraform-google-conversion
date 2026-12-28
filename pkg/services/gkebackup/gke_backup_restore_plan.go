@@ -117,9 +117,8 @@ Setting this field to False will result in an error.`,
 							ExactlyOneOf: []string{"restore_config.0.all_namespaces", "restore_config.0.excluded_namespaces", "restore_config.0.no_namespaces", "restore_config.0.selected_applications", "restore_config.0.selected_namespaces"},
 						},
 						"cluster_resource_conflict_policy": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_EXISTING_VERSION", "USE_BACKUP_VERSION", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Defines the behavior for handling the situation where cluster-scoped resources
 being restored already exist in the target cluster.
 This MUST be set to a value other than 'CLUSTER_RESOURCE_CONFLICT_POLICY_UNSPECIFIED'
@@ -223,9 +222,8 @@ All namespaces except those in this list will be restored.`,
 							ExactlyOneOf: []string{"restore_config.0.all_namespaces", "restore_config.0.excluded_namespaces", "restore_config.0.no_namespaces", "restore_config.0.selected_applications", "restore_config.0.selected_namespaces"},
 						},
 						"namespaced_resource_restore_mode": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DELETE_AND_RESTORE", "FAIL_ON_CONFLICT", "MERGE_SKIP_ON_CONFLICT", "MERGE_REPLACE_VOLUME_ON_CONFLICT", "MERGE_REPLACE_ON_CONFLICT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Defines the behavior for handling the situation where sets of namespaced resources
 being restored already exist in the target cluster.
 This MUST be set to a value other than 'NAMESPACED_RESOURCE_RESTORE_MODE_UNSPECIFIED'
@@ -361,6 +359,87 @@ The listed Namespaces and all resources contained in them will be restored.`,
 							},
 							ExactlyOneOf: []string{"restore_config.0.all_namespaces", "restore_config.0.excluded_namespaces", "restore_config.0.no_namespaces", "restore_config.0.selected_applications", "restore_config.0.selected_namespaces"},
 						},
+						"substitution_rules": {
+							Type:     schema.TypeList,
+							Optional: true,
+							Description: `A list of transformation rules to be applied against Kubernetes
+resources as they are selected for restoration from a Backup.
+Rules are executed in order defined - this order matters,
+as changes made by a rule may impact the filtering logic of subsequent
+rules. An empty list means no substitution will occur.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"target_json_path": {
+										Type:     schema.TypeString,
+										Required: true,
+										Description: `This is a JSONPath expression that matches specific fields of candidate
+resources and it operates as both a filtering parameter (resources that
+are not matched with this expression will not be candidates for
+substitution) as well as a field identifier (identifies exactly which
+fields out of the candidate resources will be modified).`,
+									},
+									"new_value": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `This is the new value to set for any fields that pass the filtering and
+selection criteria. To remove a value from a Kubernetes resource, either
+leave this field unspecified, or set it to the empty string ("").`,
+									},
+									"original_value_pattern": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `(Filtering parameter) This is a regular expression that is compared
+against the fields matched by the target_json_path
+expression (and must also have passed the previous filters).
+Substitution will not be performed against fields whose
+value does not match this expression. If this field is NOT specified,
+then ALL fields matched by the target_json_path expression will undergo
+substitution. Note that an empty (e.g., "", rather than unspecified)
+value for this field will only match empty fields.`,
+									},
+									"target_group_kinds": {
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `(Filtering parameter) Any resource subject to substitution must belong to
+one of the listed "types".
+If this field is not provided, no type filtering will be performed (all
+resources of all types matching previous filtering parameters will be
+candidates for substitution).`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"resource_group": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `API Group string of a Kubernetes resource, e.g.
+"apiextensions.k8s.io", "storage.k8s.io", etc.
+Use empty string for core group.`,
+												},
+												"resource_kind": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `Kind of a Kubernetes resource, e.g.
+"CustomResourceDefinition", "StorageClass", etc.`,
+												},
+											},
+										},
+									},
+									"target_namespaces": {
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `(Filtering parameter) Any resource subject to substitution must be
+contained within one of the listed Kubernetes Namespace in the Backup.
+If this field is not provided, no namespace filtering will be performed
+(all resources in all Namespaces, including all cluster-scoped resources,
+will be candidates for substitution).
+To mix cluster-scoped and namespaced resources in the same rule, use an
+empty string ("") as one of the target namespaces.`,
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+								},
+							},
+						},
 						"transformation_rules": {
 							Type:     schema.TypeList,
 							Optional: true,
@@ -381,10 +460,9 @@ the first operation could affect the outcome of the second operation.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"op": {
-													Type:         schema.TypeString,
-													Required:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"REMOVE", "MOVE", "COPY", "ADD", "TEST", "REPLACE"}),
-													Description:  `Specifies the operation to perform. Possible values: ["REMOVE", "MOVE", "COPY", "ADD", "TEST", "REPLACE"]`,
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `Specifies the operation to perform. Possible values: ["REMOVE", "MOVE", "COPY", "ADD", "TEST", "REPLACE"]`,
 												},
 												"from_path": {
 													Type:     schema.TypeString,
@@ -426,7 +504,7 @@ specific resources are affected by transformation rule actions.`,
 												"group_kinds": {
 													Type:     schema.TypeList,
 													Optional: true,
-													Description: `(Filtering parameter) Any resource subject to transformation must
+													Description: `Any resource subject to transformation must
 belong to one of the listed "types". If this field is not provided,
 no type filtering will be performed
 (all resources of all types matching previous filtering parameters
@@ -460,7 +538,7 @@ be candidates for transformation).`,
 												"namespaces": {
 													Type:     schema.TypeList,
 													Optional: true,
-													Description: `(Filtering parameter) Any resource subject to transformation must
+													Description: `Any resource subject to transformation must
 be contained within one of the listed Kubernetes Namespace in the
 Backup. If this field is not provided, no namespace filtering will
 be performed (all resources in all Namespaces, including all
@@ -478,9 +556,8 @@ use an empty string ("") as one of the target namespaces.`,
 							},
 						},
 						"volume_data_restore_policy": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"RESTORE_VOLUME_DATA_FROM_BACKUP", "REUSE_VOLUME_HANDLE_FROM_BACKUP", "NO_VOLUME_DATA_RESTORATION", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies the mechanism to be used to restore volume data.
 This should be set to a value other than 'NAMESPACED_RESOURCE_RESTORE_MODE_UNSPECIFIED'
 if the 'namespacedResourceRestoreScope' is anything other than 'noNamespaces'.
@@ -497,17 +574,15 @@ subject to the policy defined in volume_data_restore_policy.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"policy": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"RESTORE_VOLUME_DATA_FROM_BACKUP", "REUSE_VOLUME_HANDLE_FROM_BACKUP", "NO_VOLUME_DATA_RESTORATION"}),
+										Type:     schema.TypeString,
+										Required: true,
 										Description: `Specifies the mechanism to be used to restore this volume data.
 See https://cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/reference/rest/v1/RestoreConfig#VolumeDataRestorePolicy
 for more information on each policy option. Possible values: ["RESTORE_VOLUME_DATA_FROM_BACKUP", "REUSE_VOLUME_HANDLE_FROM_BACKUP", "NO_VOLUME_DATA_RESTORATION"]`,
 									},
 									"volume_type": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"GCE_PERSISTENT_DISK"}),
+										Type:     schema.TypeString,
+										Required: true,
 										Description: `The volume type, as determined by the PVC's
 bound PV, to apply the policy to. Possible values: ["GCE_PERSISTENT_DISK"]`,
 									},
@@ -525,7 +600,7 @@ bound PV, to apply the policy to. Possible values: ["GCE_PERSISTENT_DISK"]`,
 			"labels": {
 				Type:     schema.TypeMap,
 				Optional: true,
-				Description: `Description: A set of custom labels supplied by the user.
+				Description: `A set of custom labels supplied by the user.
 A list of key->value pairs.
 Example: { "name": "wrench", "mass": "1.3kg", "count": "3" }.
 

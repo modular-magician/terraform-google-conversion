@@ -214,17 +214,15 @@ number of log entries matching the filter expression.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"metric_kind": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DELTA", "GAUGE", "CUMULATIVE"}),
+							Type:     schema.TypeString,
+							Required: true,
 							Description: `Whether the metric records instantaneous values, changes to a value, etc.
 Some combinations of metricKind and valueType might not be supported.
 For counter metrics, set this to DELTA. Possible values: ["DELTA", "GAUGE", "CUMULATIVE"]`,
 						},
 						"value_type": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"BOOL", "INT64", "DOUBLE", "STRING", "DISTRIBUTION", "MONEY"}),
+							Type:     schema.TypeString,
+							Required: true,
 							Description: `Whether the measurement is an integer, a floating-point number, etc.
 Some combinations of metricKind and valueType might not be supported.
 For counter metrics, set this to INT64. Possible values: ["BOOL", "INT64", "DOUBLE", "STRING", "DISTRIBUTION", "MONEY"]`,
@@ -294,12 +292,11 @@ func loggingMetricMetricDescriptorLabelsSchema() *schema.Resource {
 				Description: `A human-readable description for the label.`,
 			},
 			"value_type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"BOOL", "INT64", "STRING", ""}),
-				Description:  `The type of data that can be assigned to the label. Default value: "STRING" Possible values: ["BOOL", "INT64", "STRING"]`,
-				Default:      "STRING",
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The type of data that can be assigned to the label. Default value: "STRING" Possible values: ["BOOL", "INT64", "STRING"]`,
+				Default:     "STRING",
 			},
 		},
 	}

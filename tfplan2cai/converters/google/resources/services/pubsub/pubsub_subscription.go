@@ -50,40 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func comparePubsubSubscriptionExpirationPolicy(_, old, new string, _ *schema.ResourceData) bool {
-	trimmedNew := strings.TrimLeft(new, "0")
-	trimmedOld := strings.TrimLeft(old, "0")
-	if strings.Contains(trimmedNew, ".") {
-		trimmedNew = strings.TrimRight(strings.TrimSuffix(trimmedNew, "s"), "0") + "s"
-	}
-	if strings.Contains(trimmedOld, ".") {
-		trimmedOld = strings.TrimRight(strings.TrimSuffix(trimmedOld, "s"), "0") + "s"
-	}
-	return trimmedNew == trimmedOld
-}
-
-func IgnoreMissingKeyInMap(key string) schema.SchemaDiffSuppressFunc {
-	return func(k, old, new string, d *schema.ResourceData) bool {
-		log.Printf("[DEBUG] - suppressing diff %q with old %q, new %q", k, old, new)
-		if strings.HasSuffix(k, ".%") {
-			oldNum, err := strconv.Atoi(old)
-			if err != nil {
-				log.Printf("[ERROR] could not parse %q as number, no longer attempting diff suppress", old)
-				return false
-			}
-			newNum, err := strconv.Atoi(new)
-			if err != nil {
-				log.Printf("[ERROR] could not parse %q as number, no longer attempting diff suppress", new)
-				return false
-			}
-			return oldNum+1 == newNum
-		} else if strings.HasSuffix(k, "."+key) {
-			return old == ""
-		}
-		return false
-	}
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

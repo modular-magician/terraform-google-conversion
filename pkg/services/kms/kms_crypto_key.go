@@ -78,10 +78,9 @@ func ResourceKMSCryptoKey() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"key_ring": {
-				Type:             schema.TypeString,
-				Required:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: kmsCryptoKeyRingsEquivalent,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `The KeyRing that this key belongs to.
 Format: ''projects/{{project}}/locations/{{location}}/keyRings/{{keyRing}}''.`,
 			},
@@ -114,6 +113,34 @@ If not specified at creation time, the default duration is 30 days.`,
 				ForceNew:    true,
 				Description: `Whether this key may contain imported versions only.`,
 			},
+			"key_access_justifications_policy": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Optional: true,
+				Description: `The policy used for Key Access Justifications Policy Enforcement. If this
+field is present and this key is enrolled in Key Access Justifications
+Policy Enforcement, the policy will be evaluated in encrypt, decrypt, and
+sign operations, and the operation will fail if rejected by the policy. The
+policy is defined by specifying zero or more allowed justification codes.
+https://cloud.google.com/assured-workloads/key-access-justifications/docs/justification-codes
+By default, this field is absent, and all justification codes are allowed.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"allowed_access_reasons": {
+							Type:     schema.TypeList,
+							Optional: true,
+							Description: `The list of allowed reasons for access to this CryptoKey. Zero allowed
+access reasons means all encrypt, decrypt, and sign operations for
+this CryptoKey will fail. Values are deduplicated and returned sorted
+in canonical enum order by the API.`,
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+						},
+					},
+				},
+			},
 			"labels": {
 				Type:     schema.TypeMap,
 				Optional: true,
@@ -135,9 +162,8 @@ Default value is "ENCRYPT_DECRYPT".`,
 				Default: "ENCRYPT_DECRYPT",
 			},
 			"rotation_period": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.OrEmpty(validateKmsCryptoKeyRotationPeriod),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Every time this period passes, generate a new CryptoKeyVersion and set it as the primary.
 The first rotation will take place after the specified period. The rotation period has
 the format of a decimal number with up to 9 fractional digits, followed by the

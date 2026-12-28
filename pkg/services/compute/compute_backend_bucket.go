@@ -83,10 +83,9 @@ func ResourceComputeBackendBucket() *schema.Resource {
 				Description: `Cloud Storage bucket name.`,
 			},
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?)$`),
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Name of the resource. Provided by the client when the resource is
 created. The name must be 1-63 characters long, and comply with
 RFC1035.  Specifically, the name must be 1-63 characters long and
@@ -150,10 +149,9 @@ be percent encoded and not treated as delimiters.`,
 							},
 						},
 						"cache_mode": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_ORIGIN_HEADERS", "FORCE_CACHE_ALL", "CACHE_ALL_STATIC", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `Specifies the cache setting for all responses from this backend.
 The possible values are: USE_ORIGIN_HEADERS, FORCE_CACHE_ALL and CACHE_ALL_STATIC Possible values: ["USE_ORIGIN_HEADERS", "FORCE_CACHE_ALL", "CACHE_ALL_STATIC"]`,
 						},
@@ -234,10 +232,9 @@ header. The actual headers served in responses will not be altered.`,
 				},
 			},
 			"compression_mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"AUTOMATIC", "DISABLED", ""}),
-				Description:  `Compress text responses using Brotli or gzip compression, based on the client's Accept-Encoding header. Possible values: ["AUTOMATIC", "DISABLED"]`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `Compress text responses using Brotli or gzip compression, based on the client's Accept-Encoding header. Possible values: ["AUTOMATIC", "DISABLED"]`,
 			},
 			"custom_response_headers": {
 				Type:        schema.TypeList,
@@ -266,9 +263,8 @@ client when the resource is created.`,
 Note: This cannot be set to true when loadBalancingScheme is set to INTERNAL_MANAGED.`,
 			},
 			"load_balancing_scheme": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"INTERNAL_MANAGED", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The value can only be INTERNAL_MANAGED for cross-region internal layer 7 load balancer.
 If loadBalancingScheme is not specified, the backend bucket can be used by classic global external load balancers, or global application external load balancers, or both.
 Important: CDN cannot be enabled (enableCdn cannot be set to true) when loadBalancingScheme is set to INTERNAL_MANAGED. Possible values: ["INTERNAL_MANAGED"]`,

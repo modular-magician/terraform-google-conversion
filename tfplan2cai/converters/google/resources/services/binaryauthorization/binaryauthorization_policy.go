@@ -50,17 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func DefaultBinaryAuthorizationPolicy(project string) map[string]interface{} {
-	return map[string]interface{}{
-		"name":                       fmt.Sprintf("projects/%s/policy", project),
-		"globalPolicyEvaluationMode": "ENABLE",
-		"defaultAdmissionRule": map[string]interface{}{
-			"evaluationMode":  "ALWAYS_ALLOW",
-			"enforcementMode": "ENFORCED_BLOCK_AND_AUDIT_LOG",
-		},
-	}
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

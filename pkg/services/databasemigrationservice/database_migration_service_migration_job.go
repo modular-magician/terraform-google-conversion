@@ -96,18 +96,16 @@ func ResourceDatabaseMigrationServiceMigrationJob() *schema.Resource {
 				Description: `The name of the source connection profile resource in the form of projects/{project}/locations/{location}/connectionProfiles/{sourceConnectionProfile}.`,
 			},
 			"type": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ONE_TIME", "CONTINUOUS"}),
-				Description:  `The type of the migration job. Possible values: ["ONE_TIME", "CONTINUOUS"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `The type of the migration job. Possible values: ["ONE_TIME", "CONTINUOUS"]`,
 			},
 			"desired_state": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NOT_STARTED", "RUNNING", ""}),
-				Description:  `The desired state of the migration job. If set to 'RUNNING', the migration job will be started. Possible values: ["NOT_STARTED", "RUNNING"]`,
+				Type:        schema.TypeString,
+				Computed:    true,
+				Optional:    true,
+				Description: `The desired state of the migration job. If set to 'RUNNING', the migration job will be started. Possible values: ["NOT_STARTED", "RUNNING"]`,
 			},
 			"display_name": {
 				Type:        schema.TypeString,
@@ -151,9 +149,8 @@ in the format: (gs://[BUCKET_NAME]/[OBJECT_NAME]).
 This field and the "dump_flags" field are mutually exclusive.`,
 			},
 			"dump_type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"LOGICAL", "PHYSICAL", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The type of the data dump. Supported for MySQL to CloudSQL for MySQL
 migrations only. Possible values: ["LOGICAL", "PHYSICAL"]`,
 			},
@@ -192,6 +189,59 @@ all objects available on the source.`,
 							MaxItems:    1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
+									"excluded_object_configs": {
+										Type:     schema.TypeList,
+										Optional: true,
+										ForceNew: true,
+										Description: `The list of objects to be excluded from the migration. Should only
+be set when 'objects_selection_type' is 'SPECIFIED_OBJECTS' for
+PostgreSQL native logical migration jobs. Exclusion takes precedence
+over inclusion in 'object_configs'.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"object_identifier": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													ForceNew:    true,
+													Description: `The identifier of the migration job object to exclude.`,
+													MaxItems:    1,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"type": {
+																Type:     schema.TypeString,
+																Required: true,
+																ForceNew: true,
+																Description: `The category of the migration job object: 'DATABASE',
+'SCHEMA', or 'TABLE'. Note that 'DATABASE' level exclusion
+is not supported. Possible values: ["DATABASE", "SCHEMA", "TABLE"]`,
+															},
+															"database": {
+																Type:     schema.TypeString,
+																Optional: true,
+																ForceNew: true,
+																Description: `The database name. Required only if the object uses
+a database name as part of its unique identifier.`,
+															},
+															"schema": {
+																Type:     schema.TypeString,
+																Optional: true,
+																ForceNew: true,
+																Description: `The schema name. Required only if the object uses
+a schema name as part of its unique identifier.`,
+															},
+															"table": {
+																Type:     schema.TypeString,
+																Optional: true,
+																ForceNew: true,
+																Description: `The table name. Required only if the object is a level
+below database or schema.`,
+															},
+														},
+													},
+												},
+											},
+										},
+									},
 									"object_configs": {
 										Type:     schema.TypeList,
 										Optional: true,
@@ -209,10 +259,9 @@ all objects available on the source.`,
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"type": {
-																Type:         schema.TypeString,
-																Required:     true,
-																ForceNew:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"DATABASE", "SCHEMA", "TABLE"}),
+																Type:     schema.TypeString,
+																Required: true,
+																ForceNew: true,
 																Description: `The category of the migration job object: 'DATABASE',
 'SCHEMA', or 'TABLE'. Possible values: ["DATABASE", "SCHEMA", "TABLE"]`,
 															},
@@ -244,11 +293,10 @@ below database or schema.`,
 										},
 									},
 									"objects_selection_type": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ForceNew:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"ALL_OBJECTS", "SPECIFIED_OBJECTS", ""}),
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
+										ForceNew: true,
 										Description: `The objects selection type of the migration job. When set to
 'SPECIFIED_OBJECTS', only the objects listed in 'objectConfigs' are
 migrated. When set to 'ALL_OBJECTS', all objects available on the
@@ -268,10 +316,9 @@ source are migrated. Possible values: ["ALL_OBJECTS", "SPECIFIED_OBJECTS"]`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"dump_parallel_level": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"MIN", "OPTIMAL", "MAX", ""}),
-							Description:  `Initial dump parallelism level. Possible values: ["MIN", "OPTIMAL", "MAX"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Initial dump parallelism level. Possible values: ["MIN", "OPTIMAL", "MAX"]`,
 						},
 					},
 				},
@@ -331,6 +378,115 @@ bastion server for the SSH tunnel.`,
 					},
 				},
 				ConflictsWith: []string{"static_ip_connectivity", "vpc_peering_connectivity"},
+			},
+			"sqlserver_homogeneous_migration_job_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Configuration for SQL Server homogeneous migration.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"backup_file_pattern": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `Pattern that describes the default backup naming strategy. The
+specified pattern should ensure lexicographical order of backups. The
+pattern must define one of the following capture group sets:
+Capture group set #1
+yy/yyyy - year, 2 or 4 digits mm - month number, 1-12 dd - day of month,
+1-31 hh - hour of day, 00-23 mi - minutes, 00-59 ss - seconds, 00-59
+Example: For backup file TestDB_20230802_155400.trn, use pattern:
+'(?<database>.*)_backup_(?<yyyy>\d{4})(?<mm>\d{2})(?<dd>\d{2})_(?<hh>\d{2})(?<mi>\d{2})(?<ss>\d{2}).trn'
+Capture group set #2
+timestamp - unix timestamp
+Example: For backup file TestDB.1691448254.trn, use pattern:
+'(?<database>.*)\.(?<timestamp>\d*).trn' or
+'(?<database>.*)\.(?<epoch>\d*).trn'`,
+						},
+						"dag_config": {
+							Type:     schema.TypeList,
+							Optional: true,
+							ForceNew: true,
+							Description: `Configuration for distributed availability group (DAG) for the SQL Server
+homogeneous migration.`,
+							MaxItems: 1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"linked_server": {
+										Type:     schema.TypeString,
+										Required: true,
+										ForceNew: true,
+										Description: `The name of the linked server that points to the source SQL Server
+instance. Only used by DAG migrations.`,
+									},
+									"source_ag": {
+										Type:        schema.TypeString,
+										Required:    true,
+										ForceNew:    true,
+										Description: `The name of the source availability group. Only used by DAG migrations.`,
+									},
+								},
+							},
+						},
+						"database_backups": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `Backup details per database in Cloud Storage.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"database": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Name of a SQL Server database for which to define backup configuration.`,
+									},
+									"encryption_options": {
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `Encryption settings for the database. Required if provided database backups
+are encrypted. Encryption settings include path to certificate, path to
+certificate private key, and key password.`,
+										MaxItems: 1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"cert_path": {
+													Type:     schema.TypeString,
+													Required: true,
+													Description: `Path to the Certificate (.cer) in Cloud Storage, in the form
+'gs://bucketName/fileName'. The instance must have write permissions
+to the bucket and read access to the file.`,
+												},
+												"pvk_password": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `Password that encrypts the private key.`,
+													Sensitive:   true,
+												},
+												"pvk_path": {
+													Type:     schema.TypeString,
+													Required: true,
+													Description: `Path to the Certificate Private Key (.pvk) in Cloud Storage, in the
+form 'gs://bucketName/fileName'. The instance must have write
+permissions to the bucket and read access to the file.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"promote_when_ready": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: `Promote databases when ready.`,
+						},
+						"use_diff_backup": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `Enable differential backups.`,
+						},
+					},
+				},
 			},
 			"static_ip_connectivity": {
 				Type:     schema.TypeList,

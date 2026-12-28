@@ -219,10 +219,9 @@ func ResourceGKEHub2Feature() *schema.Resource {
 										},
 									},
 									"management": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"MANAGEMENT_UNSPECIFIED", "MANAGEMENT_AUTOMATIC", "MANAGEMENT_MANUAL", ""}),
-										Description:  `Set this field to MANAGEMENT_AUTOMATIC to enable Config Sync auto-upgrades, and set this field to MANAGEMENT_MANUAL or MANAGEMENT_UNSPECIFIED to disable Config Sync auto-upgrades. Possible values: ["MANAGEMENT_UNSPECIFIED", "MANAGEMENT_AUTOMATIC", "MANAGEMENT_MANUAL"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Set this field to MANAGEMENT_AUTOMATIC to enable Config Sync auto-upgrades, and set this field to MANAGEMENT_MANUAL or MANAGEMENT_UNSPECIFIED to disable Config Sync auto-upgrades. Possible values: ["MANAGEMENT_UNSPECIFIED", "MANAGEMENT_AUTOMATIC", "MANAGEMENT_MANUAL"]`,
 									},
 									"version": {
 										Type:        schema.TypeString,
@@ -240,10 +239,9 @@ func ResourceGKEHub2Feature() *schema.Resource {
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"management": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"MANAGEMENT_UNSPECIFIED", "MANAGEMENT_AUTOMATIC", "MANAGEMENT_MANUAL"}),
-										Description:  `Whether to automatically manage Service Mesh Possible values: ["MANAGEMENT_UNSPECIFIED", "MANAGEMENT_AUTOMATIC", "MANAGEMENT_MANUAL"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Whether to automatically manage Service Mesh Possible values: ["MANAGEMENT_UNSPECIFIED", "MANAGEMENT_AUTOMATIC", "MANAGEMENT_MANUAL"]`,
 									},
 								},
 							},
@@ -263,10 +261,9 @@ func ResourceGKEHub2Feature() *schema.Resource {
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"install_spec": {
-													Type:         schema.TypeString,
-													Required:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"INSTALL_SPEC_UNSPECIFIED", "INSTALL_SPEC_NOT_INSTALLED", "INSTALL_SPEC_ENABLED", "INSTALL_SPEC_SUSPENDED", "INSTALL_SPEC_DETACHED"}),
-													Description:  `Configures the mode of the Policy Controller installation Possible values: ["INSTALL_SPEC_UNSPECIFIED", "INSTALL_SPEC_NOT_INSTALLED", "INSTALL_SPEC_ENABLED", "INSTALL_SPEC_SUSPENDED", "INSTALL_SPEC_DETACHED"]`,
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `Configures the mode of the Policy Controller installation Possible values: ["INSTALL_SPEC_UNSPECIFIED", "INSTALL_SPEC_NOT_INSTALLED", "INSTALL_SPEC_ENABLED", "INSTALL_SPEC_SUSPENDED", "INSTALL_SPEC_DETACHED"]`,
 												},
 												"audit_interval_seconds": {
 													Type:        schema.TypeInt,
@@ -341,11 +338,10 @@ func ResourceGKEHub2Feature() *schema.Resource {
 																},
 															},
 															"pod_affinity": {
-																Type:         schema.TypeString,
-																Computed:     true,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"AFFINITY_UNSPECIFIED", "NO_AFFINITY", "ANTI_AFFINITY", ""}),
-																Description:  `Pod affinity configuration. Possible values: ["AFFINITY_UNSPECIFIED", "NO_AFFINITY", "ANTI_AFFINITY"]`,
+																Type:        schema.TypeString,
+																Computed:    true,
+																Optional:    true,
+																Description: `Pod affinity configuration. Possible values: ["AFFINITY_UNSPECIFIED", "NO_AFFINITY", "ANTI_AFFINITY"]`,
 															},
 															"pod_toleration": {
 																Type:        schema.TypeList,
@@ -412,8 +408,7 @@ func ResourceGKEHub2Feature() *schema.Resource {
 																Optional:    true,
 																Description: `Specifies the list of backends Policy Controller will export to. An empty list would effectively disable metrics export. Possible values: ["MONITORING_BACKEND_UNSPECIFIED", "PROMETHEUS", "CLOUD_MONITORING"]`,
 																Elem: &schema.Schema{
-																	Type:         schema.TypeString,
-																	ValidateFunc: verify.ValidateEnum([]string{"MONITORING_BACKEND_UNSPECIFIED", "PROMETHEUS", "CLOUD_MONITORING"}),
+																	Type: schema.TypeString,
 																},
 															},
 														},
@@ -461,10 +456,9 @@ func ResourceGKEHub2Feature() *schema.Resource {
 																Elem: &schema.Resource{
 																	Schema: map[string]*schema.Schema{
 																		"installation": {
-																			Type:         schema.TypeString,
-																			Optional:     true,
-																			ValidateFunc: verify.ValidateEnum([]string{"INSTALLATION_UNSPECIFIED", "NOT_INSTALLED", "ALL", ""}),
-																			Description:  `Configures the manner in which the template library is installed on the cluster. Possible values: ["INSTALLATION_UNSPECIFIED", "NOT_INSTALLED", "ALL"]`,
+																			Type:        schema.TypeString,
+																			Optional:    true,
+																			Description: `Configures the manner in which the template library is installed on the cluster. Possible values: ["INSTALLATION_UNSPECIFIED", "NOT_INSTALLED", "ALL"]`,
 																		},
 																	},
 																},
@@ -615,10 +609,9 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"mode": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"MODE_UNSPECIFIED", "COPY", "MOVE", ""}),
-																Description:  `Specified if fleet logging feature is enabled. Possible values: ["MODE_UNSPECIFIED", "COPY", "MOVE"]`,
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Specified if fleet logging feature is enabled. Possible values: ["MODE_UNSPECIFIED", "COPY", "MOVE"]`,
 															},
 														},
 													},
@@ -631,10 +624,9 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"mode": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"MODE_UNSPECIFIED", "COPY", "MOVE", ""}),
-																Description:  `Specified if fleet logging feature is enabled. Possible values: ["MODE_UNSPECIFIED", "COPY", "MOVE"]`,
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Specified if fleet logging feature is enabled. Possible values: ["MODE_UNSPECIFIED", "COPY", "MOVE"]`,
 															},
 														},
 													},

@@ -40,63 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func deleteSpannerBackups(d *schema.ResourceData, config *transport_tpg.Config, res map[string]interface{}, userAgent string, billingProject string) error {
-	var v interface{}
-	var ok bool
-
-	v, ok = res["backups"]
-	if !ok || v == nil {
-		return nil
-	}
-
-	// Iterate over the list and delete each backup.
-	for _, itemRaw := range v.([]interface{}) {
-		if itemRaw == nil {
-			continue
-		}
-		item := itemRaw.(map[string]interface{})
-
-		backupName := item["name"].(string)
-
-		log.Printf("[DEBUG] Found backups for resource %q: %#v)", d.Id(), item)
-
-		path := transport_tpg.BaseUrl(Product, config) + backupName
-
-		url, err := tpgresource.ReplaceVars(d, config, path)
-		if err != nil {
-			return err
-		}
-
-		_, err = transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-			Config:    config,
-			Method:    "DELETE",
-			Project:   billingProject,
-			RawURL:    url,
-			UserAgent: userAgent,
-		})
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func resourceSpannerInstanceVirtualUpdate(d *schema.ResourceData, resourceSchema map[string]*schema.Schema) bool {
-	// force_destroy is the only virtual field
-	if d.HasChange("force_destroy") {
-		for field := range resourceSchema {
-			if field == "force_destroy" {
-				continue
-			}
-			if d.HasChange(field) {
-				return false
-			}
-		}
-		return true
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -336,26 +279,42 @@ The value should be higher than high_priority_cpu_utilization_percent if present
 				AtLeastOneOf:  []string{"autoscaling_config", "instance_type", "num_nodes", "processing_units"},
 			},
 			"default_backup_schedule_type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NONE", "AUTOMATIC", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `Controls the default backup behavior for new databases within the instance.
 Note that 'AUTOMATIC' is not permitted for free instances, as backups and backup schedules are not allowed for free instances.
 if unset or NONE, no default backup schedule will be created for new databases within the instance. Possible values: ["NONE", "AUTOMATIC"]`,
 			},
 			"edition": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"EDITION_UNSPECIFIED", "STANDARD", "ENTERPRISE", "ENTERPRISE_PLUS", ""}),
-				Description:  `The edition selected for this instance. Different editions provide different capabilities at different price points. Possible values: ["EDITION_UNSPECIFIED", "STANDARD", "ENTERPRISE", "ENTERPRISE_PLUS"]`,
+				Type:        schema.TypeString,
+				Computed:    true,
+				Optional:    true,
+				Description: `The edition selected for this instance. Different editions provide different capabilities at different price points. Possible values: ["EDITION_UNSPECIFIED", "STANDARD", "ENTERPRISE", "ENTERPRISE_PLUS"]`,
+			},
+			"free_instance_metadata": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				Description: `Free instance metadata. Only populated for free instances.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"expire_behavior": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
+							Description: `Specifies the expiration behavior of a free instance. The default of
+ExpireBehavior is 'REMOVE_AFTER_GRACE_PERIOD'. This can be modified during
+or after creation, and before expiration. Possible values: ["FREE_TO_PROVISIONED", "REMOVE_AFTER_GRACE_PERIOD"]`,
+						},
+					},
+				},
 			},
 			"instance_type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"PROVISIONED", "FREE_INSTANCE", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The type of this instance. The type can be used to distinguish product variants, that can affect aspects like:
 usage restrictions, quotas and billing. Currently this is used to distinguish FREE_INSTANCE vs PROVISIONED instances.
 When configured as FREE_INSTANCE, the field 'edition' should not be configured. Possible values: ["PROVISIONED", "FREE_INSTANCE"]`,
@@ -373,11 +332,10 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"name": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateRegexp(`^[a-z][-a-z0-9]*[a-z0-9]$`),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `A unique identifier for the instance, which cannot be changed after
 the instance is created. The name must be between 6 and 30 characters
 in length.
@@ -401,11 +359,39 @@ processing_units or autoscaling_config must be present in terraform except when 
 				ConflictsWith: []string{"autoscaling_config", "num_nodes"},
 				AtLeastOneOf:  []string{"autoscaling_config", "instance_type", "num_nodes", "processing_units"},
 			},
+			"tags": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				ForceNew: true,
+				Description: `Input only. Resource manager tags bound to this resource.
+For example:
+'"123/environment" = "production"',
+'"123/costCenter" = "marketing"'.
+This field is only set at create time and modifying this field after creation
+will trigger recreation. To apply tags to an existing resource, see the
+'google_tags_tag_binding' resource.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"create_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The time at which the instance was created.`,
+			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
 				Computed:    true,
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+			"replica_compute_capacity": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Lists the compute capacity per ReplicaSelection. A replica selection
+identifies a set of replicas with common properties. Replicas identified by
+a ReplicaSelection are scaled with the same compute capacity.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"state": {
 				Type:        schema.TypeString,
@@ -418,6 +404,11 @@ processing_units or autoscaling_config must be present in terraform except when 
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The time at which the instance was most recently updated.`,
 			},
 			"force_destroy": {
 				Type:     schema.TypeBool,

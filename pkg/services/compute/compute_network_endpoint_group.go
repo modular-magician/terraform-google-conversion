@@ -40,16 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Use this method when subnet is optioanl and auto_create_subnetworks = true
-// API sometimes choose a subnet so the diff needs to be ignored
-func compareOptionalSubnet(_, old, new string, _ *schema.ResourceData) bool {
-	if tpgresource.IsEmptyValue(reflect.ValueOf(new)) {
-		return true
-	}
-	// otherwise compare as self links
-	return tpgresource.CompareSelfLinkOrResourceName("", old, new, nil)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -86,10 +76,9 @@ func ResourceComputeNetworkEndpointGroup() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"name": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateGCEName,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `Name of the resource; provided by the client when the resource is
 created. The name must be 1-63 characters long, and comply with
 RFC1035. Specifically, the name must be 1-63 characters long and match
@@ -106,6 +95,17 @@ character, which cannot be a dash.`,
 				Description: `The network to which all network endpoints in the NEG belong.
 Uses "default" project network if unspecified.`,
 			},
+			"annotations": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				ForceNew: true,
+				Description: `Metadata defined as annotations on the network endpoint group.
+
+
+**Note**: This field is non-authoritative, and will only manage the annotations present in your configuration.
+Please refer to the field 'effective_annotations' for all of the annotations present on the resource.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
 			"default_port": {
 				Type:     schema.TypeInt,
 				Optional: true,
@@ -121,10 +121,9 @@ network endpoint.`,
 you create the resource.`,
 			},
 			"network_endpoint_type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"GCE_VM_IP", "GCE_VM_IP_PORT", "NON_GCP_PRIVATE_IP_PORT", "INTERNET_IP_PORT", "INTERNET_FQDN_PORT", "SERVERLESS", "PRIVATE_SERVICE_CONNECT", "GCE_VM_IP_DEDICATED_BACKEND", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Type of network endpoints in this network endpoint group.
 NON_GCP_PRIVATE_IP_PORT is used for hybrid connectivity network
 endpoint groups (see https://cloud.google.com/load-balancing/docs/hybrid).
@@ -137,11 +136,10 @@ Possible values include: GCE_VM_IP, GCE_VM_IP_PORT, NON_GCP_PRIVATE_IP_PORT, INT
 				Default: "GCE_VM_IP_PORT",
 			},
 			"subnetwork": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: compareOptionalSubnet,
-				Description:      `Optional subnetwork to which all network endpoints in the NEG belong.`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Optional subnetwork to which all network endpoints in the NEG belong.`,
 			},
 			"zone": {
 				Type:             schema.TypeString,
@@ -150,6 +148,18 @@ Possible values include: GCE_VM_IP, GCE_VM_IP_PORT, NON_GCP_PRIVATE_IP_PORT, INT
 				ForceNew:         true,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description:      `Zone where the network endpoint group is located.`,
+			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
+			},
+			"effective_annotations": {
+				Type:        schema.TypeMap,
+				Computed:    true,
+				ForceNew:    true,
+				Description: `All of annotations (key/value pairs) present on the resource in GCP, including the annotations configured through Terraform, other clients and services.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
 			"generated_id": {
 				Type:        schema.TypeInt,

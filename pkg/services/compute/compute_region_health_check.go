@@ -101,11 +101,10 @@ seconds.`,
 you create the resource.`,
 			},
 			"grpc_health_check": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: portDiffSuppress,
-				Description:      `A nested object resource.`,
-				MaxItems:         1,
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `A nested object resource.`,
+				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"grpc_service_name": {
@@ -136,9 +135,8 @@ port_name are defined, port takes precedence.`,
 							AtLeastOneOf: []string{"grpc_health_check.0.grpc_service_name", "grpc_health_check.0.port", "grpc_health_check.0.port_name", "grpc_health_check.0.port_specification"},
 						},
 						"port_specification": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_FIXED_PORT", "USE_NAMED_PORT", "USE_SERVING_PORT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies how port is selected for health checking, can be one of the
 following values:
 
@@ -160,11 +158,10 @@ If not specified, gRPC health check follows behavior specified in 'port' and
 				ExactlyOneOf: []string{"grpc_health_check", "grpc_tls_health_check", "http2_health_check", "http_health_check", "https_health_check", "ssl_health_check", "tcp_health_check"},
 			},
 			"grpc_tls_health_check": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: portDiffSuppress,
-				Description:      `A nested object resource.`,
-				MaxItems:         1,
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `A nested object resource.`,
+				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"grpc_service_name": {
@@ -187,9 +184,8 @@ Must be specified if port_specification is USE_FIXED_PORT. Valid values are 1 th
 							AtLeastOneOf: []string{"grpc_tls_health_check.0.grpc_service_name", "grpc_tls_health_check.0.port", "grpc_tls_health_check.0.port_specification"},
 						},
 						"port_specification": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_FIXED_PORT", "USE_NAMED_PORT", "USE_SERVING_PORT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies how port is selected for health checking, can be one of the
 following values:
 
@@ -217,11 +213,10 @@ consecutive successes. The default value is 2.`,
 				Default: 2,
 			},
 			"http2_health_check": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: portDiffSuppress,
-				Description:      `A nested object resource.`,
-				MaxItems:         1,
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `A nested object resource.`,
+				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"host": {
@@ -247,9 +242,8 @@ port_name are defined, port takes precedence.`,
 							AtLeastOneOf: []string{"http2_health_check.0.host", "http2_health_check.0.port", "http2_health_check.0.port_name", "http2_health_check.0.port_specification", "http2_health_check.0.proxy_header", "http2_health_check.0.request_path", "http2_health_check.0.response"},
 						},
 						"port_specification": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_FIXED_PORT", "USE_NAMED_PORT", "USE_SERVING_PORT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies how port is selected for health checking, can be one of the
 following values:
 
@@ -267,9 +261,8 @@ If not specified, HTTP2 health check follows behavior specified in 'port' and
 							AtLeastOneOf: []string{"http2_health_check.0.host", "http2_health_check.0.port", "http2_health_check.0.port_name", "http2_health_check.0.port_specification", "http2_health_check.0.proxy_header", "http2_health_check.0.request_path", "http2_health_check.0.response"},
 						},
 						"proxy_header": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"NONE", "PROXY_V1", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies the type of proxy header to append before sending data to the
 backend. Default value: "NONE" Possible values: ["NONE", "PROXY_V1"]`,
 							Default:      "NONE",
@@ -296,11 +289,10 @@ can only be ASCII.`,
 				ExactlyOneOf: []string{"grpc_health_check", "grpc_tls_health_check", "http2_health_check", "http_health_check", "https_health_check", "ssl_health_check", "tcp_health_check"},
 			},
 			"http_health_check": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: portDiffSuppress,
-				Description:      `A nested object resource.`,
-				MaxItems:         1,
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `A nested object resource.`,
+				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"host": {
@@ -326,9 +318,8 @@ port_name are defined, port takes precedence.`,
 							AtLeastOneOf: []string{"http_health_check.0.host", "http_health_check.0.port", "http_health_check.0.port_name", "http_health_check.0.port_specification", "http_health_check.0.proxy_header", "http_health_check.0.request_path", "http_health_check.0.response"},
 						},
 						"port_specification": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_FIXED_PORT", "USE_NAMED_PORT", "USE_SERVING_PORT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies how port is selected for health checking, can be one of the
 following values:
 
@@ -346,9 +337,8 @@ If not specified, HTTP health check follows behavior specified in 'port' and
 							AtLeastOneOf: []string{"http_health_check.0.host", "http_health_check.0.port", "http_health_check.0.port_name", "http_health_check.0.port_specification", "http_health_check.0.proxy_header", "http_health_check.0.request_path", "http_health_check.0.response"},
 						},
 						"proxy_header": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"NONE", "PROXY_V1", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies the type of proxy header to append before sending data to the
 backend. Default value: "NONE" Possible values: ["NONE", "PROXY_V1"]`,
 							Default:      "NONE",
@@ -375,11 +365,10 @@ can only be ASCII.`,
 				ExactlyOneOf: []string{"grpc_health_check", "grpc_tls_health_check", "http2_health_check", "http_health_check", "https_health_check", "ssl_health_check", "tcp_health_check"},
 			},
 			"https_health_check": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: portDiffSuppress,
-				Description:      `A nested object resource.`,
-				MaxItems:         1,
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `A nested object resource.`,
+				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"host": {
@@ -405,9 +394,8 @@ port_name are defined, port takes precedence.`,
 							AtLeastOneOf: []string{"https_health_check.0.host", "https_health_check.0.port", "https_health_check.0.port_name", "https_health_check.0.port_specification", "https_health_check.0.proxy_header", "https_health_check.0.request_path", "https_health_check.0.response"},
 						},
 						"port_specification": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_FIXED_PORT", "USE_NAMED_PORT", "USE_SERVING_PORT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies how port is selected for health checking, can be one of the
 following values:
 
@@ -425,9 +413,8 @@ If not specified, HTTPS health check follows behavior specified in 'port' and
 							AtLeastOneOf: []string{"https_health_check.0.host", "https_health_check.0.port", "https_health_check.0.port_name", "https_health_check.0.port_specification", "https_health_check.0.proxy_header", "https_health_check.0.request_path", "https_health_check.0.response"},
 						},
 						"proxy_header": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"NONE", "PROXY_V1", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies the type of proxy header to append before sending data to the
 backend. Default value: "NONE" Possible values: ["NONE", "PROXY_V1"]`,
 							Default:      "NONE",
@@ -481,11 +468,10 @@ which means no health check logging will be done.`,
 If it is not provided, the provider region is used.`,
 			},
 			"ssl_health_check": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: portDiffSuppress,
-				Description:      `A nested object resource.`,
-				MaxItems:         1,
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `A nested object resource.`,
+				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"port": {
@@ -503,9 +489,8 @@ port_name are defined, port takes precedence.`,
 							AtLeastOneOf: []string{"ssl_health_check.0.port", "ssl_health_check.0.port_name", "ssl_health_check.0.port_specification", "ssl_health_check.0.proxy_header", "ssl_health_check.0.request", "ssl_health_check.0.response"},
 						},
 						"port_specification": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_FIXED_PORT", "USE_NAMED_PORT", "USE_SERVING_PORT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies how port is selected for health checking, can be one of the
 following values:
 
@@ -523,9 +508,8 @@ If not specified, SSL health check follows behavior specified in 'port' and
 							AtLeastOneOf: []string{"ssl_health_check.0.port", "ssl_health_check.0.port_name", "ssl_health_check.0.port_specification", "ssl_health_check.0.proxy_header", "ssl_health_check.0.request", "ssl_health_check.0.response"},
 						},
 						"proxy_header": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"NONE", "PROXY_V1", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies the type of proxy header to append before sending data to the
 backend. Default value: "NONE" Possible values: ["NONE", "PROXY_V1"]`,
 							Default:      "NONE",
@@ -553,11 +537,10 @@ can only be ASCII.`,
 				ExactlyOneOf: []string{"grpc_health_check", "grpc_tls_health_check", "http2_health_check", "http_health_check", "https_health_check", "ssl_health_check", "tcp_health_check"},
 			},
 			"tcp_health_check": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: portDiffSuppress,
-				Description:      `A nested object resource.`,
-				MaxItems:         1,
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `A nested object resource.`,
+				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"port": {
@@ -575,9 +558,8 @@ port_name are defined, port takes precedence.`,
 							AtLeastOneOf: []string{"tcp_health_check.0.port", "tcp_health_check.0.port_name", "tcp_health_check.0.port_specification", "tcp_health_check.0.proxy_header", "tcp_health_check.0.request", "tcp_health_check.0.response"},
 						},
 						"port_specification": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"USE_FIXED_PORT", "USE_NAMED_PORT", "USE_SERVING_PORT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies how port is selected for health checking, can be one of the
 following values:
 
@@ -595,9 +577,8 @@ If not specified, TCP health check follows behavior specified in 'port' and
 							AtLeastOneOf: []string{"tcp_health_check.0.port", "tcp_health_check.0.port_name", "tcp_health_check.0.port_specification", "tcp_health_check.0.proxy_header", "tcp_health_check.0.request", "tcp_health_check.0.response"},
 						},
 						"proxy_header": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"NONE", "PROXY_V1", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Specifies the type of proxy header to append before sending data to the
 backend. Default value: "NONE" Possible values: ["NONE", "PROXY_V1"]`,
 							Default:      "NONE",

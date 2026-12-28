@@ -40,10 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-import "errors"
-
-var _ = errors.New
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -118,10 +114,9 @@ to 100 and greater than or equal to min-nodes.`,
 than or equal to max-nodes. The default value is 0.`,
 						},
 						"mode": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"OFF", "ON", "ONLY_SCALE_OUT", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `The autoscaling mode. Set to one of the following:
   - OFF: Disables the autoscaler.
   - ON: Enables scaling in and scaling out.
@@ -143,10 +138,9 @@ than or equal to max-nodes. The default value is 0.`,
 				Description: `The initial number of nodes in the node group. One of 'initial_size' or 'autoscaling_policy' must be configured on resource creation.`,
 			},
 			"maintenance_interval": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"AS_NEEDED", "RECURRENT", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `Specifies the frequency of planned maintenance events. Set to one of the following:
   - AS_NEEDED: Hosts are eligible to receive infrastructure and hypervisor updates as they become available.
   - RECURRENT: Hosts receive planned infrastructure and hypervisor updates on a periodic basis, but not more frequently than every 28 days. This minimizes the number of planned maintenance operations on individual hosts and reduces the frequency of disruptions, both live migrations and terminations, on individual VMs. Possible values: ["AS_NEEDED", "RECURRENT"]`,
@@ -181,10 +175,9 @@ than or equal to max-nodes. The default value is 0.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"share_type": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ORGANIZATION", "SPECIFIC_PROJECTS", "LOCAL"}),
-							Description:  `Node group sharing type. Possible values: ["ORGANIZATION", "SPECIFIC_PROJECTS", "LOCAL"]`,
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: `Node group sharing type. Possible values: ["ORGANIZATION", "SPECIFIC_PROJECTS", "LOCAL"]`,
 						},
 						"project_map": {
 							Type:        schema.TypeSet,
@@ -223,6 +216,12 @@ than or equal to max-nodes. The default value is 0.`,
 				Type:        schema.TypeInt,
 				Computed:    true,
 				Description: `The total number of nodes in the node group.`,
+			},
+			"status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of the node group. Possible values include 'CREATING', 'DELETING', 'INVALID', and 'READY'.
+For more information, see the [API documentation](https://cloud.google.com/compute/docs/reference/rest/v1/nodeGroups).`,
 			},
 			"project": {
 				Type:     schema.TypeString,

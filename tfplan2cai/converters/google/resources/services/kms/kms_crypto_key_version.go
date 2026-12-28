@@ -124,6 +124,12 @@ func GetKMSCryptoKeyVersionApiObject(d tpgresource.TerraformResourceData, config
 	} else if v, ok := d.GetOkExists("external_protection_level_options"); !tpgresource.IsEmptyValue(reflect.ValueOf(externalProtectionLevelOptionsProp)) && (ok || !reflect.DeepEqual(v, externalProtectionLevelOptionsProp)) {
 		obj["externalProtectionLevelOptions"] = externalProtectionLevelOptionsProp
 	}
+	trustedWrappingEnabledProp, err := expandKMSCryptoKeyVersionTrustedWrappingEnabled(d.Get("trusted_wrapping_enabled"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("trusted_wrapping_enabled"); ok || (v != nil && !reflect.DeepEqual(v, trustedWrappingEnabledProp)) {
+		obj["trustedWrappingEnabled"] = trustedWrappingEnabledProp
+	}
 
 	return obj, nil
 }
@@ -158,6 +164,13 @@ func expandKMSCryptoKeyVersionExternalProtectionLevelOptions(v interface{}, d tp
 		transformed["ekmConnectionKeyPath"] = transformedEkmConnectionKeyPath
 	}
 
+	transformedEkmConnectionBackendOverride, err := expandKMSCryptoKeyVersionExternalProtectionLevelOptionsEkmConnectionBackendOverride(original["ekm_connection_backend_override"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEkmConnectionBackendOverride); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["ekmConnectionBackendOverride"] = transformedEkmConnectionBackendOverride
+	}
+
 	return transformed, nil
 }
 
@@ -166,5 +179,13 @@ func expandKMSCryptoKeyVersionExternalProtectionLevelOptionsExternalKeyUri(v int
 }
 
 func expandKMSCryptoKeyVersionExternalProtectionLevelOptionsEkmConnectionKeyPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandKMSCryptoKeyVersionExternalProtectionLevelOptionsEkmConnectionBackendOverride(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandKMSCryptoKeyVersionTrustedWrappingEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }

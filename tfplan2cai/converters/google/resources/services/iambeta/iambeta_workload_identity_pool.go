@@ -50,37 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-const workloadIdentityPoolIdRegexp = `^[0-9a-z-]+$`
-const defaultWorkloadIdentityPoolIdSuffix = ".svc.id.goog"
-
-func ValidateWorkloadIdentityPoolId(v interface{}, k string) (ws []string, errors []error) {
-	value := v.(string)
-
-	if strings.HasPrefix(value, "gcp-") {
-		errors = append(errors, fmt.Errorf(
-			"%q (%q) can not start with \"gcp-\"", k, value))
-	}
-
-	value = strings.TrimSuffix(value, defaultWorkloadIdentityPoolIdSuffix)
-
-	if !regexp.MustCompile(workloadIdentityPoolIdRegexp).MatchString(value) {
-		errors = append(errors, fmt.Errorf(
-			"%q must contain only lowercase letters (a-z), numbers (0-9), or dashes (-), or end in '.svc.id.goog'", k))
-	}
-
-	if len(value) < 4 {
-		errors = append(errors, fmt.Errorf(
-			"%q cannot be smaller than 4 characters", k))
-	}
-
-	if len(value) > 32 {
-		errors = append(errors, fmt.Errorf(
-			"%q cannot be greater than 32 characters", k))
-	}
-
-	return
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

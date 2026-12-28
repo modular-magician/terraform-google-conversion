@@ -328,9 +328,8 @@ no Platform Logs will be generated.'`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"severity": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"SEVERITY_UNSPECIFIED", "DISABLED", "DEBUG", "INFO", "WARNING", "ERROR", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `The minimum severity level of Platform Logs that will be written. If unspecified,
 no Platform Logs will be written. Default value: "SEVERITY_UNSPECIFIED" Possible values: ["SEVERITY_UNSPECIFIED", "DISABLED", "DEBUG", "INFO", "WARNING", "ERROR"]`,
 										Default: "SEVERITY_UNSPECIFIED",
@@ -474,10 +473,9 @@ Possible values include 'ZLIB'.
 See [CompressionAlgorithm](https://cloud.google.com/pubsub/docs/reference/rest/v1/projects.topics#CompressionAlgorithm) for allowed values.`,
 									},
 									"compression_mode": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"COMPRESS", "DECOMPRESS"}),
-										Description:  `Specifies whether to compress or decompress the message. Possible values: ["COMPRESS", "DECOMPRESS"]`,
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Specifies whether to compress or decompress the message. Possible values: ["COMPRESS", "DECOMPRESS"]`,
 									},
 								},
 							},
@@ -556,11 +554,10 @@ The value of this field will be _deleted-schema_
 if the schema has been deleted.`,
 						},
 						"encoding": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ENCODING_UNSPECIFIED", "JSON", "BINARY", ""}),
-							Description:  `The encoding of messages validated against schema. Default value: "ENCODING_UNSPECIFIED" Possible values: ["ENCODING_UNSPECIFIED", "JSON", "BINARY"]`,
-							Default:      "ENCODING_UNSPECIFIED",
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `The encoding of messages validated against schema. Default value: "ENCODING_UNSPECIFIED" Possible values: ["ENCODING_UNSPECIFIED", "JSON", "BINARY"]`,
+							Default:     "ENCODING_UNSPECIFIED",
 						},
 						"first_revision_id": {
 							Type:        schema.TypeString,
@@ -594,6 +591,17 @@ resource.`,
 				Computed:    true,
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The state of the topic.
+Possible values include 'ACTIVE' and 'INGESTION_RESOURCE_ERROR'.`,
 			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,

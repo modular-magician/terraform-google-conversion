@@ -109,12 +109,11 @@ to this node template.`,
 				},
 			},
 			"cpu_overcommit_type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"ENABLED", "NONE", ""}),
-				Description:  `CPU overcommit. Default value: "NONE" Possible values: ["ENABLED", "NONE"]`,
-				Default:      "NONE",
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `CPU overcommit. Default value: "NONE" Possible values: ["ENABLED", "NONE"]`,
+				Default:     "NONE",
 			},
 			"description": {
 				Type:        schema.TypeString,
@@ -216,10 +215,9 @@ where the nodes should restart following a maintenance event.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"RESTART_NODE_ON_ANY_SERVER", "RESTART_NODE_ON_MINIMAL_SERVERS"}),
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
 							Description: `Type of server binding policy. If 'RESTART_NODE_ON_ANY_SERVER',
 nodes using this template will restart on any physical server
 following a maintenance event.

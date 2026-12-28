@@ -89,6 +89,12 @@ the first character must be a lowercase letter, and all following
 characters must be a dash, lowercase letter, or digit, except the
 last character, which cannot be a dash.`,
 			},
+			"architecture": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Optional:    true,
+				Description: `The architecture of the image. Valid values are ARM64 or X86_64. Possible values: ["ARM64", "X86_64"]`,
+			},
 			"description": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -179,6 +185,16 @@ RFC 4648 base64 to either encrypt or decrypt this resource.`,
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
+			"license_codes": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Integer license codes indicating which licenses are attached to this image.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
+			},
 			"licenses": {
 				Type:        schema.TypeList,
 				Computed:    true,
@@ -231,10 +247,9 @@ You must provide either this property or the sourceDisk property
 but not both.`,
 						},
 						"container_type": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"TAR", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
 							Description: `The format used to encode and transmit the block device, which
 should be TAR. This is just a container and transmission format
 and not a runtime format. Provided by the client when the disk
@@ -546,6 +561,14 @@ this resource. You can provide either the rawKey or the rsaEncryptedKey.`,
 					},
 				},
 			},
+			"source_type": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
+				Description: `The type of the image used to create this disk. The default and only valid
+value is RAW. Possible values: ["RAW"]`,
+			},
 			"storage_locations": {
 				Type:     schema.TypeList,
 				Computed: true,
@@ -569,17 +592,70 @@ bytes).`,
 				Computed:    true,
 				Description: `Creation timestamp in RFC3339 text format.`,
 			},
+			"deprecated": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The deprecation status associated with this image.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
 				Computed:    true,
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
+			"enable_confidential_compute": {
+				Type:     schema.TypeBool,
+				Computed: true,
+				Description: `Whether this image is created from a confidential compute mode disk.
+This field is not set by user, but from source disk.`,
+			},
 			"label_fingerprint": {
 				Type:     schema.TypeString,
 				Computed: true,
 				Description: `The fingerprint used for optimistic locking of this resource. Used
 internally during updates.`,
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"source_disk_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The ID value of the disk used to create this image. This value may be used
+to determine whether the image was taken from the current or a previous
+instance of a given disk name.`,
+			},
+			"source_image_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The ID value of the image used to create this image. This value may be used
+to determine whether the image was taken from the current or a previous
+instance of a given image name.`,
+			},
+			"source_snapshot_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The ID value of the snapshot used to create this image. This value may be
+used to determine whether the snapshot was taken from the current or a
+previous instance of a given snapshot name.`,
+			},
+			"status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of the image. An image can be used to create other resources,
+such as instances, only after the image has been successfully created and
+the status is set to READY. Possible values are DELETING, FAILED, PENDING,
+or READY.`,
 			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
@@ -607,11 +683,10 @@ func computeImageGuestOsFeaturesSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"type": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"MULTI_IP_SUBNET", "SECURE_BOOT", "SEV_CAPABLE", "UEFI_COMPATIBLE", "VIRTIO_SCSI_MULTIQUEUE", "WINDOWS", "GVNIC", "IDPF", "SEV_LIVE_MIGRATABLE", "SEV_SNP_CAPABLE", "SUSPEND_RESUME_COMPATIBLE", "TDX_CAPABLE", "SEV_LIVE_MIGRATABLE_V2", "SNP_SVSM_CAPABLE", "SUSPEND_SAFE_FPR"}),
-				Description:  `The type of supported feature. Read [Enabling guest operating system features](https://cloud.google.com/compute/docs/images/create-delete-deprecate-private-images#guest-os-features) to see a list of available options. Possible values: ["MULTI_IP_SUBNET", "SECURE_BOOT", "SEV_CAPABLE", "UEFI_COMPATIBLE", "VIRTIO_SCSI_MULTIQUEUE", "WINDOWS", "GVNIC", "IDPF", "SEV_LIVE_MIGRATABLE", "SEV_SNP_CAPABLE", "SUSPEND_RESUME_COMPATIBLE", "TDX_CAPABLE", "SEV_LIVE_MIGRATABLE_V2", "SNP_SVSM_CAPABLE", "SUSPEND_SAFE_FPR"]`,
+				Type:        schema.TypeString,
+				Required:    true,
+				ForceNew:    true,
+				Description: `The type of supported feature. Read [Enabling guest operating system features](https://cloud.google.com/compute/docs/images/create-delete-deprecate-private-images#guest-os-features) to see a list of available options. Possible values: ["MULTI_IP_SUBNET", "SECURE_BOOT", "SEV_CAPABLE", "UEFI_COMPATIBLE", "VIRTIO_SCSI_MULTIQUEUE", "WINDOWS", "GVNIC", "IDPF", "SEV_LIVE_MIGRATABLE", "SEV_SNP_CAPABLE", "SUSPEND_RESUME_COMPATIBLE", "TDX_CAPABLE", "SEV_LIVE_MIGRATABLE_V2", "SNP_SVSM_CAPABLE", "SUSPEND_SAFE_FPR"]`,
 			},
 		},
 	}

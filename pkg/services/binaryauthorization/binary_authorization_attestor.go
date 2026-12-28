@@ -40,34 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func CompareSignatureAlgorithm(_, old, new string, _ *schema.ResourceData) bool {
-	// See https://cloud.google.com/binary-authorization/docs/reference/rest/v1/projects.attestors#signaturealgorithm
-	normalizedAlgorithms := map[string]string{
-		"ECDSA_P256_SHA256":   "ECDSA_P256_SHA256",
-		"EC_SIGN_P256_SHA256": "ECDSA_P256_SHA256",
-		"ECDSA_P384_SHA384":   "ECDSA_P384_SHA384",
-		"EC_SIGN_P384_SHA384": "ECDSA_P384_SHA384",
-		"ECDSA_P521_SHA512":   "ECDSA_P521_SHA512",
-		"EC_SIGN_P521_SHA512": "ECDSA_P521_SHA512",
-	}
-
-	normalizedOld := old
-	normalizedNew := new
-
-	if normalized, ok := normalizedAlgorithms[old]; ok {
-		normalizedOld = normalized
-	}
-	if normalized, ok := normalizedAlgorithms[new]; ok {
-		normalizedNew = normalized
-	}
-
-	if normalizedNew == normalizedOld {
-		return true
-	}
-
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -185,9 +157,8 @@ encoding of the public key.`,
 'https://tools.ietf.org/html/rfc7468#section-13'`,
 												},
 												"signature_algorithm": {
-													Type:             schema.TypeString,
-													Optional:         true,
-													DiffSuppressFunc: CompareSignatureAlgorithm,
+													Type:     schema.TypeString,
+													Optional: true,
 													Description: `The signature algorithm used to verify a message against
 a signature using this key. These signature algorithm must
 match the structure and any object identifiers encoded in

@@ -40,37 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-const workloadIdentityPoolIdRegexp = `^[0-9a-z-]+$`
-const defaultWorkloadIdentityPoolIdSuffix = ".svc.id.goog"
-
-func ValidateWorkloadIdentityPoolId(v interface{}, k string) (ws []string, errors []error) {
-	value := v.(string)
-
-	if strings.HasPrefix(value, "gcp-") {
-		errors = append(errors, fmt.Errorf(
-			"%q (%q) can not start with \"gcp-\"", k, value))
-	}
-
-	value = strings.TrimSuffix(value, defaultWorkloadIdentityPoolIdSuffix)
-
-	if !regexp.MustCompile(workloadIdentityPoolIdRegexp).MatchString(value) {
-		errors = append(errors, fmt.Errorf(
-			"%q must contain only lowercase letters (a-z), numbers (0-9), or dashes (-), or end in '.svc.id.goog'", k))
-	}
-
-	if len(value) < 4 {
-		errors = append(errors, fmt.Errorf(
-			"%q cannot be smaller than 4 characters", k))
-	}
-
-	if len(value) > 32 {
-		errors = append(errors, fmt.Errorf(
-			"%q cannot be greater than 32 characters", k))
-	}
-
-	return
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -109,10 +78,9 @@ func ResourceIAMBetaWorkloadIdentityPool() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"workload_identity_pool_id": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: ValidateWorkloadIdentityPoolId,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `The ID to use for the pool, which becomes the final component of the resource name. This
 value should be 4-32 characters, and may contain the characters [a-z0-9-]. The prefix
 'gcp-' is reserved for use by Google, and may not be specified.`,
@@ -168,10 +136,9 @@ same region. Also the CA pool region (in value) must match the workload's region
 							ExactlyOneOf: []string{"inline_certificate_issuance_config.0.ca_pools", "inline_certificate_issuance_config.0.use_default_shared_ca"},
 						},
 						"key_algorithm": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"RSA_2048", "RSA_3072", "RSA_4096", "ECDSA_P256", "ECDSA_P384", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `Key algorithm to use when generating the key pair. This key pair will be used to create
 the certificate. If unspecified, this will default to 'ECDSA_P256'.
 
@@ -274,10 +241,9 @@ resource.`,
 				},
 			},
 			"mode": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"FEDERATION_ONLY", "TRUST_DOMAIN", "SYSTEM_TRUST_DOMAIN", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `The mode for the pool is operating in. Pools with an unspecified mode will operate as if they
 are in 'FEDERATION_ONLY' mode.
 
@@ -303,6 +269,12 @@ can be created within 'SYSTEM_TRUST_DOMAIN' mode pools. All identities within a
 
     * 'spiffe://<trust-domain>/ns/<kubernetes-namespace>/sa/<kubernetes-service-account>'
     * 'spiffe://<trust-domain>/resources/<resource-scope>/<resource-name>' Possible values: ["FEDERATION_ONLY", "TRUST_DOMAIN", "SYSTEM_TRUST_DOMAIN"]`,
+			},
+			"expire_time": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `Time after which the workload identity pool will be permanently purged and
+cannot be recovered.`,
 			},
 			"name": {
 				Type:     schema.TypeString,

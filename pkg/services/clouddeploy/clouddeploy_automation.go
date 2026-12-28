@@ -206,10 +206,9 @@ func ResourceClouddeployAutomation() *schema.Resource {
 																Description: `Required. Total number of retries. Retry is skipped if set to 0; The minimum value is 1, and the maximum value is 10.`,
 															},
 															"backoff_mode": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"BACKOFF_MODE_UNSPECIFIED", "BACKOFF_MODE_LINEAR", "BACKOFF_MODE_EXPONENTIAL", ""}),
-																Description:  `Optional. The pattern of how wait time will be increased. Default is linear. Backoff mode will be ignored if wait is 0. Possible values: ["BACKOFF_MODE_UNSPECIFIED", "BACKOFF_MODE_LINEAR", "BACKOFF_MODE_EXPONENTIAL"]`,
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Optional. The pattern of how wait time will be increased. Default is linear. Backoff mode will be ignored if wait is 0. Possible values: ["BACKOFF_MODE_UNSPECIFIED", "BACKOFF_MODE_LINEAR", "BACKOFF_MODE_EXPONENTIAL"]`,
 															},
 															"wait": {
 																Type:        schema.TypeString,

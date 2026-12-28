@@ -40,52 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-const workloadIdentityPoolProviderIdRegexp = `^[0-9a-z-]+$`
-
-func ValidateWorkloadIdentityPoolProviderId(v interface{}, k string) (ws []string, errors []error) {
-	value := v.(string)
-
-	if strings.HasPrefix(value, "gcp-") {
-		errors = append(errors, fmt.Errorf(
-			"%q (%q) can not start with \"gcp-\"", k, value))
-	}
-
-	if !regexp.MustCompile(workloadIdentityPoolProviderIdRegexp).MatchString(value) {
-		errors = append(errors, fmt.Errorf(
-			"%q must contain only lowercase letters (a-z), numbers (0-9), or dashes (-)", k))
-	}
-
-	if len(value) < 4 {
-		errors = append(errors, fmt.Errorf(
-			"%q cannot be smaller than 4 characters", k))
-	}
-
-	if len(value) > 32 {
-		errors = append(errors, fmt.Errorf(
-			"%q cannot be greater than 32 characters", k))
-	}
-
-	return
-}
-
-func jwksJsonDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	if old == "" || new == "" {
-		return old == new
-	}
-
-	var oldJson, newJson interface{}
-
-	if err := json.Unmarshal([]byte(old), &oldJson); err != nil {
-		return false
-	}
-
-	if err := json.Unmarshal([]byte(new), &newJson); err != nil {
-		return false
-	}
-
-	return reflect.DeepEqual(oldJson, newJson)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -132,10 +86,9 @@ value should be 4-32 characters, and may contain the characters [a-z0-9-]. The p
 'gcp-' is reserved for use by Google, and may not be specified.`,
 			},
 			"workload_identity_pool_provider_id": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: ValidateWorkloadIdentityPoolProviderId,
+				Type:     schema.TypeString,
+				Required: true,
+				ForceNew: true,
 				Description: `The ID for the provider, which becomes the final component of the resource name. This
 value must be 4-32 characters, and may contain the characters [a-z0-9-]. The prefix
 'gcp-' is reserved for use by Google, and may not be specified.`,
@@ -331,9 +284,8 @@ If set, 'discovery_uri' must meet the following requirements:
       for issuer 'https://example.com/tenant1').`,
 						},
 						"jwks_json": {
-							Type:             schema.TypeString,
-							Optional:         true,
-							DiffSuppressFunc: jwksJsonDiffSuppress,
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `OIDC JWKs in JSON String format. For details on definition of a
 JWK, see https:tools.ietf.org/html/rfc7517. If not set, then we
 use the 'jwks_uri' from the discovery document fetched from the
@@ -437,6 +389,12 @@ ca certificate(either root or intermediate cert).`,
 					},
 				},
 				ExactlyOneOf: []string{"aws", "oidc", "saml", "x509"},
+			},
+			"expire_time": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `Time after which the workload identity pool provider will be permanently purged and cannot
+be recovered.`,
 			},
 			"name": {
 				Type:     schema.TypeString,

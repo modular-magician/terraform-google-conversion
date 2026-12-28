@@ -149,9 +149,8 @@ is expected to be one.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"day": {
-										Type:         schema.TypeString,
-										Required:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"DAY_OF_WEEK_UNSPECIFIED", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"}),
+										Type:     schema.TypeString,
+										Required: true,
 										Description: `Required. The day of week that maintenance updates occur.
 - DAY_OF_WEEK_UNSPECIFIED: The day of the week is unspecified.
 - MONDAY: Monday
@@ -177,28 +176,24 @@ terminated by 's'. Example: "3.5s".`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"hours": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 23),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `Hours of day in 24 hour format. Should be from 0 to 23.
 An API may choose to allow the value "24:00:00" for scenarios like business closing time.`,
 												},
 												"minutes": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 59),
-													Description:  `Minutes of hour of day. Must be from 0 to 59.`,
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Description: `Minutes of hour of day. Must be from 0 to 59.`,
 												},
 												"nanos": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 999999999),
-													Description:  `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Description: `Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.`,
 												},
 												"seconds": {
-													Type:         schema.TypeInt,
-													Optional:     true,
-													ValidateFunc: validation.IntBetween(0, 60),
+													Type:     schema.TypeInt,
+													Optional: true,
 													Description: `Seconds of minutes of the time. Must normally be from 0 to 59.
 An API may allow the value 60 if it allows leap-seconds.`,
 												},
@@ -209,15 +204,20 @@ An API may allow the value 60 if it allows leap-seconds.`,
 							},
 						},
 						"description": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: validation.StringLenBetween(0, 512),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Optional. Description of what this policy is for.
 Create/Update methods return INVALID_ARGUMENT if the
 length is greater than 512.`,
 						},
 					},
 				},
+			},
+			"maintenance_version": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Description: `This field can be used to trigger self service update to indicate the desired maintenance version. The input to this field can be determined by the available_maintenance_versions field.
+*Note*: This field can only be specified when updating an existing instance to a newer version. Downgrades are currently not supported!`,
 			},
 			"memcache_parameters": {
 				Type:        schema.TypeList,
@@ -237,9 +237,8 @@ length is greater than 512.`,
 				},
 			},
 			"memcache_version": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"MEMCACHE_1_5", "MEMCACHE_1_6_15", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `The major version of Memcached software. If not provided, latest supported version will be used.
 Currently the latest supported major version is MEMCACHE_1_5. The minor version will be automatically
 determined by our system based on the latest supported minor version. Default value: "MEMCACHE_1_5" Possible values: ["MEMCACHE_1_5", "MEMCACHE_1_6_15"]`,
@@ -275,6 +274,14 @@ provided, all zones will be used.`,
 				},
 				Set: schema.HashString,
 			},
+			"available_maintenance_versions": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The available maintenance versions that can be applied to the instance.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
+			},
 			"create_time": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -290,6 +297,19 @@ provided, all zones will be used.`,
 				Computed:    true,
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+			"effective_maintenance_version": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The effective maintenance version of the instance.`,
+			},
+			"instance_messages": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `List of messages that describe the current state of the Memcached instance.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"maintenance_schedule": {
 				Type:        schema.TypeList,
@@ -312,12 +332,33 @@ provided, all zones will be used.`,
 					Schema: map[string]*schema.Schema{},
 				},
 			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The state of this Memcached instance.
+Possible values are: 'STATE_UNSPECIFIED', 'CREATING', 'READY', 'UPDATING', 'DELETING', 'PERFORMING_MAINTENANCE', 'MEMCACHE_VERSION_UPGRADING'.`,
+			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
 				Computed: true,
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Last update timestamp in RFC3339 text format.`,
 			},
 			"deletion_protection": {
 				Type:     schema.TypeBool,

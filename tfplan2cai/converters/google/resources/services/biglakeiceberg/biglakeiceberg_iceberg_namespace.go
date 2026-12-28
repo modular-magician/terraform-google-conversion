@@ -50,19 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-var icebergNamespaceIgnoredProperties = map[string]bool{
-	"location": true,
-}
-
-func icebergNamespacePropertiesDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	// properties.KEY
-	parts := strings.SplitN(k, ".", 2)
-	if len(parts) == 2 && icebergNamespaceIgnoredProperties[parts[1]] && new == "" {
-		return true
-	}
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

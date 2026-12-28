@@ -50,35 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-func jsonSettingsDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	if old == "" || new == "" {
-		return old == new
-	}
-
-	var o, n interface{}
-	if err := json.Unmarshal([]byte(old), &o); err != nil {
-		return false
-	}
-	if err := json.Unmarshal([]byte(new), &n); err != nil {
-		return false
-	}
-
-	oldMap, okO := o.(map[string]interface{})
-	newMap, okN := n.(map[string]interface{})
-	if !okO || !okN {
-		return old == new
-	}
-
-	// Strip the server-generated fields that cause drift
-	driftFields := []string{"createTime", "updateTime", "ruleTypeMetadata"}
-	for _, f := range driftFields {
-		delete(oldMap, f)
-		delete(newMap, f)
-	}
-
-	return reflect.DeepEqual(oldMap, newMap)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -260,29 +231,13 @@ func expandCloudIdentityPolicySettingType(v interface{}, d tpgresource.Terraform
 }
 
 func expandCloudIdentityPolicySettingValueJson(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	if v == nil {
+	b := []byte(v.(string))
+	if len(b) == 0 {
 		return nil, nil
 	}
-
-	s, ok := v.(string)
-	if !ok {
-		return nil, fmt.Errorf("expected ValueJson to be a string")
+	var j interface{}
+	if err := json.Unmarshal(b, &j); err != nil {
+		return nil, err
 	}
-	if s == "" {
-		return nil, fmt.Errorf("ValueJson cannot be empty")
-	}
-
-	// The API field is google.protobuf.Struct (JSON object).
-	var out interface{}
-	if err := json.Unmarshal([]byte(s), &out); err != nil {
-		return nil, fmt.Errorf("ValueJson must be valid JSON: %w", err)
-	}
-
-	// protobuf Struct must be a JSOM obect (not array/string/number/bool/null)
-	m, ok := out.(map[string]interface{})
-	if !ok {
-		return nil, fmt.Errorf("ValueJson must be a JSON object (e.g. {\"key\":\"value\"})")
-	}
-
-	return m, nil
+	return j, nil
 }

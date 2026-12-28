@@ -40,11 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Suppress all diff for the field Service Project
-func ServiceProjectDiffSuppress(_, _, _ string, _ *schema.ResourceData) bool {
-	return true
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -89,10 +84,9 @@ func ResourceApphubServiceProjectAttachment() *schema.Resource {
 				Description: `Required. The service project attachment identifier must contain the project_id of the service project specified in the service_project_attachment.service_project field. Hint: "projects/{project_id}"`,
 			},
 			"service_project": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: ServiceProjectDiffSuppress,
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `"Immutable. Service project name in the format: \"projects/abc\"
 or \"projects/123\". As input, project name with either project id or number
 are accepted. As output, this field will contain project number."`,

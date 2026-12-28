@@ -50,61 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// Mount and unmount on the clusters are performed
-// on the basis of a new datastore is being added or removed
-// This function doesn't account any change in the datastore mount config fields
-// Diff is calculated based on different Datastore full reosurce name
-func CalculateDatastoreMountsDiff(exsitingDatastoreMountCfg, requestedDatastoreMountCfg []interface{}) []interface{} {
-	existingCfgMap := make(map[string]map[string]interface{})
-	for _, item := range exsitingDatastoreMountCfg {
-		m := item.(map[string]interface{})
-		if datastore, ok := m["datastore"].(string); ok && datastore != "" {
-			existingCfgMap[datastore] = m
-		}
-	}
-
-	var diff []interface{}
-	for _, item := range requestedDatastoreMountCfg {
-		m := item.(map[string]interface{})
-		if datastore, ok := m["datastore"].(string); ok && datastore != "" {
-			if _, exists := existingCfgMap[datastore]; !exists {
-				diff = append(diff, item)
-			}
-		}
-	}
-	return diff
-}
-
-// For mount and unmount operation, update_mask is not used.
-func RemoveDatastoreMountConfigFieldFromUpdateMask(url string) string {
-
-	fieldToRemove := "datastoreMountConfig"
-	encodedComma := "%2C"
-
-	// Matches ",field" to remove the field and the preceding comma.
-	// e.g., foo%2CdatastoreMountConfig -> foo
-	reCommaField := regexp.MustCompile(encodedComma + fieldToRemove)
-
-	// Matches "field," to remove the field and the succeeding comma.
-	// e.g., datastoreMountConfig%2Cbar -> bar
-	reFieldComma := regexp.MustCompile(fieldToRemove + encodedComma)
-
-	// Matches the field only if it's the entire string.
-	// e.g., datastoreMountConfig -> ""
-	reFieldOnly := regexp.MustCompile(fieldToRemove + `(?:%20|\+)*$`)
-
-	// Remove instances like "...%2CdatastoreMountConfig"
-	url = reCommaField.ReplaceAllString(url, "")
-
-	// Remove instances like "datastoreMountConfig%2C..."
-	url = reFieldComma.ReplaceAllString(url, "")
-
-	// Remove instance where the mask only contains "datastoreMountConfig"
-	url = reFieldOnly.ReplaceAllString(url, "")
-
-	return url
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

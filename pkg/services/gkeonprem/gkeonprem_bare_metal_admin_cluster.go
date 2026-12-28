@@ -111,6 +111,22 @@ Please refer to the field 'effective_annotations' for all of the annotations pre
 				Optional:    true,
 				Description: `A human readable description of this Bare Metal Admin Cluster.`,
 			},
+			"binary_authorization": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Binary Authorization related configurations.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"evaluation_mode": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Mode of operation for binauthz policy evaluation. Default value: "DISABLED" Possible values: ["DISABLED", "PROJECT_SINGLETON_POLICY_ENFORCE"]`,
+							Default:     "DISABLED",
+						},
+					},
+				},
+			},
 			"cluster_operations": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -204,10 +220,9 @@ Example: 192.168.0.1`,
 													Elem: &schema.Resource{
 														Schema: map[string]*schema.Schema{
 															"effect": {
-																Type:         schema.TypeString,
-																Optional:     true,
-																ValidateFunc: verify.ValidateEnum([]string{"EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE", ""}),
-																Description:  `Specifies the nodes operating system (default: LINUX). Possible values: ["EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE"]`,
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Specifies the nodes operating system (default: LINUX). Possible values: ["EFFECT_UNSPECIFIED", "PREFER_NO_SCHEDULE", "NO_EXECUTE"]`,
 															},
 															"key": {
 																Type:        schema.TypeString,
@@ -604,6 +619,22 @@ It defaults to "root" if not set.`,
 							Optional: true,
 							Description: `The maximum number of pods a node can run. The size of the CIDR range
 assigned to the node will be derived from this parameter.`,
+						},
+					},
+				},
+			},
+			"os_environment_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `OS environment related configurations.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"package_repo_excluded": {
+							Type:     schema.TypeBool,
+							Required: true,
+							Description: `Whether the package repo should not be included when initializing
+bare metal machines.`,
 						},
 					},
 				},

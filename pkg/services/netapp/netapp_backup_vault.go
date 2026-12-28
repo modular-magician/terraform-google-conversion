@@ -130,11 +130,10 @@ func ResourceNetappBackupVault() *schema.Resource {
 				},
 			},
 			"backup_vault_type": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"BACKUP_VAULT_TYPE_UNSPECIFIED", "IN_REGION", "CROSS_REGION", ""}),
-				Description:  `Type of the backup vault to be created. Default is IN_REGION. Possible values: ["BACKUP_VAULT_TYPE_UNSPECIFIED", "IN_REGION", "CROSS_REGION"]`,
+				Type:        schema.TypeString,
+				Computed:    true,
+				Optional:    true,
+				Description: `Type of the backup vault to be created. Default is IN_REGION. Possible values: ["BACKUP_VAULT_TYPE_UNSPECIFIED", "IN_REGION", "CROSS_REGION"]`,
 			},
 			"description": {
 				Type:        schema.TypeString,

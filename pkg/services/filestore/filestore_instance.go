@@ -110,9 +110,8 @@ single file share is supported.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"access_mode": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"READ_ONLY", "READ_WRITE", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `Either READ_ONLY, for allowing only read requests on the exported directory,
 or READ_WRITE, for allowing both read and write requests. The default is READ_WRITE. Default value: "READ_WRITE" Possible values: ["READ_ONLY", "READ_WRITE"]`,
 										Default: "READ_WRITE",
@@ -148,9 +147,8 @@ The limit is 64 IP ranges/addresses for each FileShareConfig among all NfsExport
 Required for instances using Private Service Connect, optional otherwise.`,
 									},
 									"squash_mode": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"NO_ROOT_SQUASH", "ROOT_SQUASH", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
 										Description: `Either NO_ROOT_SQUASH, for allowing root access on the exported directory, or ROOT_SQUASH,
 for not allowing root access. The default is NO_ROOT_SQUASH. Default value: "NO_ROOT_SQUASH" Possible values: ["NO_ROOT_SQUASH", "ROOT_SQUASH"]`,
 										Default: "NO_ROOT_SQUASH",
@@ -198,8 +196,7 @@ only a single network is supported.`,
 							Description: `IP versions for which the instance has
 IP addresses assigned. Possible values: ["ADDRESS_MODE_UNSPECIFIED", "MODE_IPV4", "MODE_IPV6"]`,
 							Elem: &schema.Schema{
-								Type:         schema.TypeString,
-								ValidateFunc: verify.ValidateEnum([]string{"ADDRESS_MODE_UNSPECIFIED", "MODE_IPV4", "MODE_IPV6"}),
+								Type: schema.TypeString,
 							},
 						},
 						"network": {
@@ -211,10 +208,9 @@ IP addresses assigned. Possible values: ["ADDRESS_MODE_UNSPECIFIED", "MODE_IPV4"
 instance is connected.`,
 						},
 						"connect_mode": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DIRECT_PEERING", "PRIVATE_SERVICE_ACCESS", "PRIVATE_SERVICE_CONNECT", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
 							Description: `The network connect mode of the Filestore instance.
 If not provided, the connect mode defaults to
 DIRECT_PEERING. Default value: "DIRECT_PEERING" Possible values: ["DIRECT_PEERING", "PRIVATE_SERVICE_ACCESS", "PRIVATE_SERVICE_CONNECT"]`,
@@ -236,6 +232,14 @@ Should only be set when connect_mode is PRIVATE_SERVICE_CONNECT.`,
 would be set up. This is optional, and only relevant in case the network
 is a shared VPC. If this is not specified, the endpoint would be set up
 in the VPC host project.`,
+									},
+									"requested_ip_address": {
+										Type:     schema.TypeString,
+										Optional: true,
+										ForceNew: true,
+										Description: `The desired IP address for the instance. If not specified, an IP will be automatically allocated.
+The IP must be from the subnetwork range configured in the Service Connection Policy.
+This effective IP address is set in the 'ip_addresses' field.`,
 									},
 								},
 							},
@@ -350,11 +354,10 @@ Additionally this should be specified on the replica instance only, indicating t
 							},
 						},
 						"role": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ROLE_UNSPECIFIED", "ACTIVE", "STANDBY", ""}),
-							Description:  `The replication role. Default value: "STANDBY" Possible values: ["ROLE_UNSPECIFIED", "ACTIVE", "STANDBY"]`,
-							Default:      "STANDBY",
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `The replication role. Default value: "STANDBY" Possible values: ["ROLE_UNSPECIFIED", "ACTIVE", "STANDBY"]`,
+							Default:     "STANDBY",
 						},
 					},
 				},
@@ -433,10 +436,9 @@ capacity.`,
 				},
 			},
 			"protocol": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NFS_V3", "NFS_V4_1", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `Either NFSv3, for using NFS version 3 as file sharing protocol,
 or NFSv4.1, for using NFS version 4.1 as file sharing protocol.
 NFSv4.1 can be used with HIGH_SCALE_SSD, ZONAL, REGIONAL and ENTERPRISE.
@@ -467,10 +469,21 @@ resource, see the 'google_tags_tag_value' resource.`,
 				Description:  `The name of the Filestore zone of the instance.`,
 				ExactlyOneOf: []string{"location", "zone"},
 			},
+			"capacity_step_size_gb": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The incremental increase or decrease in capacity, designated in some number of GB.`,
+			},
 			"create_time": {
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `Creation timestamp in RFC3339 text format.`,
+			},
+			"custom_performance_supported": {
+				Type:     schema.TypeBool,
+				Computed: true,
+				Description: `Indicates whether this instance supports configuring its performance.
+If true, the user can configure the instance's performance by using the 'performance_config' field.`,
 			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
@@ -501,6 +514,54 @@ resource, see the 'google_tags_tag_value' resource.`,
 				Description: `Server-specified ETag for the instance resource to prevent
 simultaneous updates from overwriting each other.`,
 			},
+			"max_capacity_gb": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The maximum capacity of the instance in GB.`,
+			},
+			"min_capacity_gb": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The minimum capacity of the instance in GB.`,
+			},
+			"performance_limits": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The enforced performance limits, calculated from the instance's performance configuration.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The instance state.
+Possible values include: 'CREATING', 'READY', 'REPAIRING', 'DELETING', 'ERROR', 'RESTORING', 'SUSPENDED', 'SUSPENDING', 'RESUMING', 'REVERTING', 'PROMOTING'.`,
+			},
+			"status_message": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Additional information about the instance state, if available.`,
+			},
+			"suspension_reasons": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Field indicates all the reasons the instance is in "SUSPENDED" state.
+Possible values include: 'KMS_KEY_ISSUE'.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
+			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
 				Computed: true,
@@ -509,11 +570,10 @@ simultaneous updates from overwriting each other.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"desired_replica_state": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"PAUSED", "READY", ""}),
-				Description:  `The desired_replica_state field controls the state of a replica. Terraform will attempt to make the actual state of the replica match the desired state. Default value: "READY" Possible values: ["PAUSED", "READY"]`,
-				Default:      "READY",
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: `The desired_replica_state field controls the state of a replica. Terraform will attempt to make the actual state of the replica match the desired state. Default value: "READY" Possible values: ["PAUSED", "READY"]`,
+				Default:     "READY",
 			},
 			"project": {
 				Type:     schema.TypeString,

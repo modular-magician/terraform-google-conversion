@@ -40,242 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-var metadataDefaults = map[string]string{
-	"enable-jupyterlab4":      "true",
-	"new-proxy-agent-enabled": "true",
-	"enable-opencode":         "true",
-	"enable-opencode-web":     "true",
-	"enable-antigravity":      "true",
-}
-
-var WorkbenchInstanceSettableUnmodifiableDefaultMetadata = []string{
-	"install-monitoring-agent",
-	"install-nvidia-driver",
-	"serial-port-logging-enable",
-	"report-notebook-metrics",
-}
-
-var WorkbenchInstanceEUCSettableUnmodifiableDefaultMetadata = []string{
-	"post-startup-script",
-	"post-startup-script-behavior",
-}
-
-var WorkbenchInstanceEUCProvidedAdditionalMetadata = []string{
-	"enable-oslogin",
-	"disable-ssh",
-	"ssh-keys",
-	"block-project-ssh-keys",
-	"startup-script",
-	"startup-script-url",
-	"gce-container-declaration",
-	"gce-software-declaration",
-	"serial-port-enable",
-	"euc-enabled",
-}
-
-var WorkbenchInstanceProvidedMetadata = []string{
-	"agent-health-check-interval-seconds",
-	"agent-health-check-path",
-	"container",
-	"cos-update-strategy",
-	"custom-container-image",
-	"custom-container-payload",
-	"data-disk-uri",
-	"dataproc-allow-custom-clusters",
-	"dataproc-cluster-name",
-	"dataproc-configs",
-	"dataproc-default-subnet",
-	"dataproc-locations-list",
-	"dataproc-machine-types-list",
-	"dataproc-notebooks-url",
-	"dataproc-region",
-	"dataproc-service-account",
-	"disable-check-xsrf",
-	"enable-euc",
-	"framework",
-	"generate-diagnostics-bucket",
-	"generate-diagnostics-file",
-	"generate-diagnostics-options",
-	"google-logging-enabled",
-	"image-url",
-	"installed-extensions",
-	"instance-region",
-	"last_updated_diagnostics",
-	"notebooks-api",
-	"notebooks-api-version",
-	"notebooks-examples-location",
-	"notebooks-location",
-	"proxy-backend-id",
-	"proxy-byoid-url",
-	"proxy-mode",
-	"proxy-status",
-	"proxy-url",
-	"proxy-user-mail",
-	"report-container-health",
-	"report-event-url",
-	"report-system-health",
-	"report-system-status",
-	"resource-url",
-	"restriction",
-	"service-account-mode",
-	"shutdown-script",
-	"title",
-	"use-collaborative",
-	"user-data",
-	"version",
-	"workbench-jurisdiction",
-
-	"disable-swap-binaries",
-	"enable-guest-attributes",
-	"enable-oslogin",
-	"proxy-registration-url",
-}
-
-func WorkbenchInstanceMetadataDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	// Extract the actual metadata key from the full key path
-	parts := strings.Split(k, ".")
-	key := parts[len(parts)-1]
-
-	for _, metadata := range WorkbenchInstanceProvidedMetadata {
-		if key == metadata {
-			return true
-		}
-	}
-
-	if d.Get("enable_managed_euc").(bool) {
-		for _, metadata := range WorkbenchInstanceEUCProvidedAdditionalMetadata {
-			if key == metadata {
-				return true
-			}
-		}
-
-		for _, metadata := range WorkbenchInstanceEUCSettableUnmodifiableDefaultMetadata {
-			if key == metadata && new == "" {
-				return true
-			}
-		}
-	}
-
-	for _, metadata := range WorkbenchInstanceSettableUnmodifiableDefaultMetadata {
-		if strings.Contains(k, metadata) && new == "" {
-			return true
-		}
-	}
-
-	if defaultValue, exists := metadataDefaults[key]; exists {
-		if new == "" && old == defaultValue {
-			return true
-		}
-	}
-
-	// Let diff be determined by metadata
-	if strings.Contains(k, "gce_setup.0.metadata.%") {
-		return true
-	}
-
-	// For other keys, don't suppress diff.
-	return false
-}
-
-var WorkbenchInstanceProvidedTags = []string{
-	"deeplearning-vm",
-	"notebook-instance",
-}
-
-func WorkbenchInstanceTagsDiffSuppress(_, _, _ string, d *schema.ResourceData) bool {
-	old, new := d.GetChange("gce_setup.0.tags")
-	oldValue := old.([]interface{})
-	newValue := new.([]interface{})
-	oldValueList := []string{}
-	newValueList := []string{}
-
-	for _, item := range oldValue {
-		oldValueList = append(oldValueList, item.(string))
-	}
-
-	for _, item := range newValue {
-		newValueList = append(newValueList, item.(string))
-	}
-	newValueList = append(newValueList, WorkbenchInstanceProvidedTags...)
-
-	sort.Strings(oldValueList)
-	sort.Strings(newValueList)
-	if reflect.DeepEqual(oldValueList, newValueList) {
-		return true
-	}
-	return false
-}
-
-func WorkbenchInstanceAcceleratorDiffSuppress(_, _, _ string, d *schema.ResourceData) bool {
-	old, new := d.GetChange("gce_setup.0.accelerator_configs")
-	oldInterface := old.([]interface{})
-	newInterface := new.([]interface{})
-	if len(oldInterface) == 0 && len(newInterface) == 1 && newInterface[0] == nil {
-		return true
-	}
-	return false
-}
-
-func modifyWorkbenchInstanceState(config *transport_tpg.Config, d *schema.ResourceData, project string, billingProject string, userAgent string, state string) (map[string]interface{}, error) {
-	url, err := tpgresource.ReplaceVars(d, config, transport_tpg.BaseUrl(Product, config)+"projects/{{project}}/locations/{{location}}/instances/{{name}}:"+state)
-	if err != nil {
-		return nil, err
-	}
-
-	res, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:               config,
-		Method:               "POST",
-		Project:              billingProject,
-		RawURL:               url,
-		UserAgent:            userAgent,
-		ErrorRetryPredicates: []transport_tpg.RetryErrorPredicateFunc{transport_tpg.IsWorkbenchQueueError},
-	})
-	if err != nil {
-		return nil, fmt.Errorf("Unable to %q google_workbench_instance %q: %s", state, d.Id(), err)
-	}
-	return res, nil
-}
-
-func WorkbenchInstanceKmsDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
-	if strings.HasPrefix(old, new) {
-		return true
-	}
-	return false
-}
-
-func workbenchMetadataCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	if diff.HasChange("gce_setup.0.metadata") {
-		o, n := diff.GetChange("gce_setup.0.metadata")
-		oldMetadata := o.(map[string]interface{})
-		newMetadata := n.(map[string]interface{})
-
-		unmodifiableKeys := append([]string{}, WorkbenchInstanceSettableUnmodifiableDefaultMetadata...)
-		if v, ok := diff.GetOk("enable_managed_euc"); ok && v.(bool) {
-			unmodifiableKeys = append(unmodifiableKeys, WorkbenchInstanceEUCSettableUnmodifiableDefaultMetadata...)
-		}
-
-		for _, key := range unmodifiableKeys {
-			oldValue, oldOk := oldMetadata[key]
-			newValue, newOk := newMetadata[key]
-
-			// Condition to force new:
-			// 1. The key exists in both old and new metadata AND their values differ.
-			// 2. The key exists in new but not in old (meaning it was added).
-			//
-			// The key exists in old but not in new (meaning it was removed) is ignored.
-			if (oldOk && newOk && oldValue != newValue) ||
-				(!oldOk && newOk) {
-				// If a change is detected for this specific key, force a new resource and stop checking.
-				if err := diff.ForceNew("gce_setup.0.metadata"); err != nil {
-					return err
-				}
-				return nil // Return nil immediately after forcing new
-			}
-		}
-	}
-	return nil
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -357,9 +121,8 @@ identity provider.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"accelerator_configs": {
-							Type:             schema.TypeList,
-							Optional:         true,
-							DiffSuppressFunc: WorkbenchInstanceAcceleratorDiffSuppress,
+							Type:     schema.TypeList,
+							Optional: true,
 							Description: `The hardware accelerators used on this instance. If you use accelerators, make sure that your configuration has
 [enough vCPUs and memory to support the 'machine_type' you have selected](https://cloud.google.com/compute/docs/gpus/#gpus-list).
 Currently supports only one accelerator configuration.`,
@@ -371,10 +134,9 @@ Currently supports only one accelerator configuration.`,
 										Description: `Optional. Count of cores of this accelerator.`,
 									},
 									"type": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"NVIDIA_TESLA_P100", "NVIDIA_TESLA_V100", "NVIDIA_TESLA_P4", "NVIDIA_TESLA_T4", "NVIDIA_TESLA_A100", "NVIDIA_A100_80GB", "NVIDIA_L4", "NVIDIA_H100_80GB", "NVIDIA_H100_MEGA_80GB", "NVIDIA_H200_141GB", "NVIDIA_B200", "NVIDIA_RTX6000", "NVIDIA_TESLA_T4_VWS", "NVIDIA_TESLA_P100_VWS", "NVIDIA_TESLA_P4_VWS", ""}),
-										Description:  `Optional. Type of this accelerator. Possible values: ["NVIDIA_TESLA_P100", "NVIDIA_TESLA_V100", "NVIDIA_TESLA_P4", "NVIDIA_TESLA_T4", "NVIDIA_TESLA_A100", "NVIDIA_A100_80GB", "NVIDIA_L4", "NVIDIA_H100_80GB", "NVIDIA_H100_MEGA_80GB", "NVIDIA_H200_141GB", "NVIDIA_B200", "NVIDIA_RTX6000", "NVIDIA_TESLA_T4_VWS", "NVIDIA_TESLA_P100_VWS", "NVIDIA_TESLA_P4_VWS"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Optional. Type of this accelerator. Possible values: ["NVIDIA_TESLA_P100", "NVIDIA_TESLA_V100", "NVIDIA_TESLA_P4", "NVIDIA_TESLA_T4", "NVIDIA_TESLA_A100", "NVIDIA_A100_80GB", "NVIDIA_L4", "NVIDIA_H100_80GB", "NVIDIA_H100_MEGA_80GB", "NVIDIA_H200_141GB", "NVIDIA_B200", "NVIDIA_RTX6000", "NVIDIA_TESLA_T4_VWS", "NVIDIA_TESLA_P100_VWS", "NVIDIA_TESLA_P4_VWS"]`,
 									},
 								},
 							},
@@ -388,11 +150,10 @@ Currently supports only one accelerator configuration.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"disk_encryption": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ForceNew:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"GMEK", "CMEK", ""}),
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
+										ForceNew: true,
 										Description: `Optional. Input only. Disk encryption method used on the boot and
 data disks, defaults to GMEK. Possible values: ["GMEK", "CMEK"]`,
 									},
@@ -405,18 +166,16 @@ up to a maximum of 64000 GB (64 TB). If not specified, this defaults to the
 recommended value of 150GB.`,
 									},
 									"disk_type": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ForceNew:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"PD_STANDARD", "PD_SSD", "PD_BALANCED", "PD_EXTREME", "HYPERDISK_BALANCED", "HYPERDISK_BALANCED_HIGH_AVAILABILITY", "HYPERDISK_ML", ""}),
-										Description:  `Optional. Indicates the type of the disk. Possible values: ["PD_STANDARD", "PD_SSD", "PD_BALANCED", "PD_EXTREME", "HYPERDISK_BALANCED", "HYPERDISK_BALANCED_HIGH_AVAILABILITY", "HYPERDISK_ML"]`,
+										Type:        schema.TypeString,
+										Computed:    true,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `Optional. Indicates the type of the disk. Possible values: ["PD_STANDARD", "PD_SSD", "PD_BALANCED", "PD_EXTREME", "HYPERDISK_BALANCED", "HYPERDISK_BALANCED_HIGH_AVAILABILITY", "HYPERDISK_ML"]`,
 									},
 									"kms_key": {
-										Type:             schema.TypeString,
-										Optional:         true,
-										ForceNew:         true,
-										DiffSuppressFunc: WorkbenchInstanceKmsDiffSuppress,
+										Type:     schema.TypeString,
+										Optional: true,
+										ForceNew: true,
 										Description: `'Optional. The KMS key used to encrypt the disks, only
 applicable if disk_encryption is CMEK. Format: 'projects/{project_id}/locations/{location}/keyRings/{key_ring_id}/cryptoKeys/{key_id}'
 Learn more about using your own encryption keys.'`,
@@ -433,10 +192,9 @@ Learn more about using your own encryption keys.'`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"confidential_instance_type": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"SEV", ""}),
-										Description:  `Defines the type of technology used by the confidential instance. Possible values: ["SEV"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Defines the type of technology used by the confidential instance. Possible values: ["SEV"]`,
 									},
 								},
 							},
@@ -472,11 +230,10 @@ For example: gcr.io/{project_id}/{imageName}`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"disk_encryption": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ForceNew:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"GMEK", "CMEK", ""}),
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
+										ForceNew: true,
 										Description: `Optional. Input only. Disk encryption method used on the boot
 and data disks, defaults to GMEK. Possible values: ["GMEK", "CMEK"]`,
 									},
@@ -489,17 +246,15 @@ up to a maximum of 64000 GB (64 TB). If not specified, this defaults to
 100.`,
 									},
 									"disk_type": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ForceNew:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"PD_STANDARD", "PD_SSD", "PD_BALANCED", "PD_EXTREME", "HYPERDISK_BALANCED", "HYPERDISK_EXTREME", "HYPERDISK_THROUGHPUT", "HYPERDISK_BALANCED_HIGH_AVAILABILITY", "HYPERDISK_ML", ""}),
-										Description:  `Optional. Input only. Indicates the type of the disk. Possible values: ["PD_STANDARD", "PD_SSD", "PD_BALANCED", "PD_EXTREME", "HYPERDISK_BALANCED", "HYPERDISK_EXTREME", "HYPERDISK_THROUGHPUT", "HYPERDISK_BALANCED_HIGH_AVAILABILITY", "HYPERDISK_ML"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `Optional. Input only. Indicates the type of the disk. Possible values: ["PD_STANDARD", "PD_SSD", "PD_BALANCED", "PD_EXTREME", "HYPERDISK_BALANCED", "HYPERDISK_EXTREME", "HYPERDISK_THROUGHPUT", "HYPERDISK_BALANCED_HIGH_AVAILABILITY", "HYPERDISK_ML"]`,
 									},
 									"kms_key": {
-										Type:             schema.TypeString,
-										Optional:         true,
-										ForceNew:         true,
-										DiffSuppressFunc: WorkbenchInstanceKmsDiffSuppress,
+										Type:     schema.TypeString,
+										Optional: true,
+										ForceNew: true,
 										Description: `'Optional. The KMS key used to encrypt the disks,
 only applicable if disk_encryption is CMEK. Format: 'projects/{project_id}/locations/{location}/keyRings/{key_ring_id}/cryptoKeys/{key_id}'
 Learn more about using your own encryption keys.'`,
@@ -531,6 +286,32 @@ Learn more about using your own encryption keys.'`,
 							Description: `Optional. Flag to enable ip forwarding or not, default false/off.
 https://cloud.google.com/vpc/docs/using-routes#canipforward`,
 						},
+						"gpu_driver_config": {
+							Type:     schema.TypeList,
+							Computed: true,
+							Optional: true,
+							Description: `Configuration for GPU drivers.
+To clear this configuration after it has been set, specify an empty
+'gpu_driver_config {}' block; omitting the block retains the existing values.`,
+							MaxItems: 1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"custom_gpu_driver_path": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `Specify a custom Cloud Storage path where the GPU driver is stored.
+If not specified, we'll automatically choose from official GPU drivers.`,
+									},
+									"enable_gpu_driver": {
+										Type:     schema.TypeBool,
+										Optional: true,
+										Description: `Whether the end user authorizes Google Cloud to install GPU driver
+on this VM instance. If this field is empty or set to false, the GPU driver
+won't be installed. Only applicable to instances with GPUs.`,
+									},
+								},
+							},
+						},
 						"machine_type": {
 							Type:             schema.TypeString,
 							Computed:         true,
@@ -539,12 +320,11 @@ https://cloud.google.com/vpc/docs/using-routes#canipforward`,
 							Description:      `Optional. The machine type of the VM instance. https://cloud.google.com/compute/docs/machine-resource`,
 						},
 						"metadata": {
-							Type:             schema.TypeMap,
-							Computed:         true,
-							Optional:         true,
-							DiffSuppressFunc: WorkbenchInstanceMetadataDiffSuppress,
-							Description:      `Optional. Custom metadata to apply to this instance.`,
-							Elem:             &schema.Schema{Type: schema.TypeString},
+							Type:        schema.TypeMap,
+							Computed:    true,
+							Optional:    true,
+							Description: `Optional. Custom metadata to apply to this instance.`,
+							Elem:        &schema.Schema{Type: schema.TypeString},
 						},
 						"min_cpu_platform": {
 							Type:        schema.TypeString,
@@ -584,6 +364,15 @@ the zone of the instance.`,
 											},
 										},
 									},
+									"internal_ip": {
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
+										ForceNew: true,
+										Description: `An internal IP address associated with this instance. Specify an unused
+static internal IP address available to the subnet this instance is in, or
+leave this field undefined to use an IP from the subnet's ephemeral range.`,
+									},
 									"network": {
 										Type:             schema.TypeString,
 										Computed:         true,
@@ -593,10 +382,9 @@ the zone of the instance.`,
 										Description:      `Optional. The name of the VPC that this VM instance is in.`,
 									},
 									"nic_type": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ForceNew:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"VIRTIO_NET", "GVNIC", ""}),
+										Type:     schema.TypeString,
+										Optional: true,
+										ForceNew: true,
 										Description: `Optional. The type of vNIC to be used on this interface. This
 may be gVNIC or VirtioNet. Possible values: ["VIRTIO_NET", "GVNIC"]`,
 									},
@@ -621,11 +409,10 @@ may be gVNIC or VirtioNet. Possible values: ["VIRTIO_NET", "GVNIC"]`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"consume_reservation_type": {
-										Type:         schema.TypeString,
-										Computed:     true,
-										Optional:     true,
-										ForceNew:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"RESERVATION_NONE", "RESERVATION_ANY", "RESERVATION_SPECIFIC", ""}),
+										Type:     schema.TypeString,
+										Computed: true,
+										Optional: true,
+										ForceNew: true,
 										Description: `Specifies the type of reservation from which this instance can consume resources:
 RESERVATION_ANY (default), RESERVATION_SPECIFIC, or RESERVATION_NONE. Possible values: ["RESERVATION_NONE", "RESERVATION_ANY", "RESERVATION_SPECIFIC"]`,
 									},
@@ -707,11 +494,10 @@ Enabled by default.`,
 							},
 						},
 						"tags": {
-							Type:             schema.TypeList,
-							Computed:         true,
-							Optional:         true,
-							ForceNew:         true,
-							DiffSuppressFunc: WorkbenchInstanceTagsDiffSuppress,
+							Type:     schema.TypeList,
+							Computed: true,
+							Optional: true,
+							ForceNew: true,
 							Description: `Optional. The Compute Engine tags to add to instance (see [Tagging
 instances](https://cloud.google.com/compute/docs/label-or-tag-resources#tags)).`,
 							Elem: &schema.Schema{
@@ -822,6 +608,16 @@ healthInfo": { "docker_proxy_agent_status": "1", "docker_status": "1", "jupyterl
 				Computed:    true,
 				Description: `Output only. The proxy endpoint that is used to access the Jupyter notebook.`,
 			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use for Zone Isolation.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use for Zone Separation.`,
+			},
 			"state": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -833,6 +629,11 @@ healthInfo": { "docker_proxy_agent_status": "1", "docker_status": "1", "jupyterl
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"third_party_proxy_url": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The workforce pools proxy endpoint that is used to access the Jupyter notebook.`,
 			},
 			"update_time": {
 				Type:     schema.TypeString,

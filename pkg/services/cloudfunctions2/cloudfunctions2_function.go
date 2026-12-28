@@ -40,21 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-// Suppress diffs for the system environment variables
-func environmentVariablesDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	if k == "service_config.0.environment_variables.LOG_EXECUTION_ID" && new == "" {
-		return true
-	}
-
-	// Let diff be determined by environment_variables (above)
-	if strings.HasPrefix(k, "service_config.0.environment_variables.%") {
-		return true
-	}
-
-	// For other keys, don't suppress diff.
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -293,9 +278,8 @@ response to a condition in another service.`,
 as the transport topic for the event delivery.`,
 						},
 						"retry_policy": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"RETRY_POLICY_UNSPECIFIED", "RETRY_POLICY_DO_NOT_RETRY", "RETRY_POLICY_RETRY", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `Describes the retry policy in case of function's execution failure.
 Retried execution is charged as any other execution. Possible values: ["RETRY_POLICY_UNSPECIFIED", "RETRY_POLICY_DO_NOT_RETRY", "RETRY_POLICY_RETRY"]`,
 						},
@@ -368,11 +352,10 @@ supplied the value is interpreted as bytes.`,
 							Description: `The binary authorization policy to be checked when deploying the Cloud Run service.`,
 						},
 						"direct_vpc_egress": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"VPC_EGRESS_ALL_TRAFFIC", "VPC_EGRESS_PRIVATE_RANGES_ONLY", ""}),
-							Description:  `Egress settings for direct VPC. If not provided, it defaults to VPC_EGRESS_PRIVATE_RANGES_ONLY. Possible values: ["VPC_EGRESS_ALL_TRAFFIC", "VPC_EGRESS_PRIVATE_RANGES_ONLY"]`,
+							Type:        schema.TypeString,
+							Computed:    true,
+							Optional:    true,
+							Description: `Egress settings for direct VPC. If not provided, it defaults to VPC_EGRESS_PRIVATE_RANGES_ONLY. Possible values: ["VPC_EGRESS_ALL_TRAFFIC", "VPC_EGRESS_PRIVATE_RANGES_ONLY"]`,
 						},
 						"direct_vpc_network_interface": {
 							Type:        schema.TypeList,
@@ -403,19 +386,17 @@ supplied the value is interpreted as bytes.`,
 							ConflictsWith: []string{"service_config.0.vpc_connector"},
 						},
 						"environment_variables": {
-							Type:             schema.TypeMap,
-							Computed:         true,
-							Optional:         true,
-							DiffSuppressFunc: environmentVariablesDiffSuppress,
-							Description:      `Environment variables that shall be available during function execution.`,
-							Elem:             &schema.Schema{Type: schema.TypeString},
+							Type:        schema.TypeMap,
+							Computed:    true,
+							Optional:    true,
+							Description: `Environment variables that shall be available during function execution.`,
+							Elem:        &schema.Schema{Type: schema.TypeString},
 						},
 						"ingress_settings": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ALLOW_ALL", "ALLOW_INTERNAL_ONLY", "ALLOW_INTERNAL_AND_GCLB", ""}),
-							Description:  `Available ingress settings. Defaults to "ALLOW_ALL" if unspecified. Default value: "ALLOW_ALL" Possible values: ["ALLOW_ALL", "ALLOW_INTERNAL_ONLY", "ALLOW_INTERNAL_AND_GCLB"]`,
-							Default:      "ALLOW_ALL",
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Available ingress settings. Defaults to "ALLOW_ALL" if unspecified. Default value: "ALLOW_ALL" Possible values: ["ALLOW_ALL", "ALLOW_INTERNAL_ONLY", "ALLOW_INTERNAL_AND_GCLB"]`,
+							Default:     "ALLOW_ALL",
 						},
 						"max_instance_count": {
 							Type:     schema.TypeInt,
@@ -530,10 +511,9 @@ timeout period. Defaults to 60 seconds.`,
 							ConflictsWith: []string{"service_config.0.direct_vpc_network_interface"},
 						},
 						"vpc_connector_egress_settings": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"VPC_CONNECTOR_EGRESS_SETTINGS_UNSPECIFIED", "PRIVATE_RANGES_ONLY", "ALL_TRAFFIC", ""}),
-							Description:  `Available egress settings. Possible values: ["VPC_CONNECTOR_EGRESS_SETTINGS_UNSPECIFIED", "PRIVATE_RANGES_ONLY", "ALL_TRAFFIC"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Available egress settings. Possible values: ["VPC_CONNECTOR_EGRESS_SETTINGS_UNSPECIFIED", "PRIVATE_RANGES_ONLY", "ALL_TRAFFIC"]`,
 						},
 					},
 				},

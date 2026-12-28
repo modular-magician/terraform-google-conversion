@@ -50,21 +50,6 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
-// Suppress diffs for the system environment variables
-func environmentVariablesDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	if k == "service_config.0.environment_variables.LOG_EXECUTION_ID" && new == "" {
-		return true
-	}
-
-	// Let diff be determined by environment_variables (above)
-	if strings.HasPrefix(k, "service_config.0.environment_variables.%") {
-		return true
-	}
-
-	// For other keys, don't suppress diff.
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel

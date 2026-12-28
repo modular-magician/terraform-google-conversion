@@ -40,16 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func suppressGkeHubEndpointSelfLinkDiff(_, old, new string, _ *schema.ResourceData) bool {
-	// The custom expander injects //container.googleapis.com/ if a selflink is supplied.
-	selfLink := strings.TrimPrefix(old, "//container.googleapis.com/")
-	if selfLink == new {
-		return true
-	}
-
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -116,7 +106,7 @@ with length <2000 characters. For example: 'https://container.googleapis.com/v1/
 				Type:        schema.TypeList,
 				Optional:    true,
 				ForceNew:    true,
-				Description: `If this Membership is a Kubernetes API server hosted on GKE, this is a self link to its GCP resource.`,
+				Description: `Endpoint information to reach this member.`,
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
@@ -129,10 +119,9 @@ with length <2000 characters. For example: 'https://container.googleapis.com/v1/
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"resource_link": {
-										Type:             schema.TypeString,
-										Required:         true,
-										ForceNew:         true,
-										DiffSuppressFunc: suppressGkeHubEndpointSelfLinkDiff,
+										Type:     schema.TypeString,
+										Required: true,
+										ForceNew: true,
 										Description: `Self-link of the GCP resource for the GKE cluster.
 For example: '//container.googleapis.com/projects/my-project/locations/us-west1-a/clusters/my-cluster'.
 It can be at the most 1000 characters in length. If the cluster is provisioned with Terraform,

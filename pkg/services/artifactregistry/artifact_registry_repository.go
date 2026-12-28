@@ -40,163 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-func upstreamPoliciesDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	o, n := d.GetChange("virtual_repository_config.0.upstream_policies")
-	oldPolicies, ok := o.([]any)
-	if !ok {
-		return false
-	}
-	newPolicies, ok := n.([]any)
-	if !ok {
-		return false
-	}
-
-	var oldHashes, newHashes []interface{}
-	for _, policy := range oldPolicies {
-		data, ok := policy.(map[string]any)
-		if !ok {
-			return false
-		}
-		hashStr := fmt.Sprintf("[id:%v priority:%v repository:%v]", data["id"], data["priority"], data["repository"])
-		oldHashes = append(oldHashes, hashStr)
-	}
-	for _, policy := range newPolicies {
-		data, ok := policy.(map[string]any)
-		if !ok {
-			return false
-		}
-		hashStr := fmt.Sprintf("[id:%v priority:%v repository:%v]", data["id"], data["priority"], data["repository"])
-		newHashes = append(newHashes, hashStr)
-	}
-
-	oldSet := schema.NewSet(schema.HashString, oldHashes)
-	newSet := schema.NewSet(schema.HashString, newHashes)
-	return oldSet.Equal(newSet)
-}
-
-func parseDurationAsSeconds(v string) (int, bool) {
-	if len(v) == 0 {
-		return 0, false
-	}
-	n, err := strconv.Atoi(v[:len(v)-1])
-	if err != nil {
-		return 0, false
-	}
-	switch v[len(v)-1] {
-	case 's':
-		return n, true
-	case 'm':
-		return n * 60, true
-	case 'h':
-		return n * 3600, true
-	case 'd':
-		return n * 86400, true
-	default:
-		return 0, false
-	}
-}
-
-// Like tpgresource.DurationDiffSuppress, but supports 'd'
-func durationDiffSuppress(k, oldr, newr string, d *schema.ResourceData) bool {
-	oldSeconds, ok := parseDurationAsSeconds(oldr)
-	if !ok {
-		return false
-	}
-	newSeconds, ok := parseDurationAsSeconds(newr)
-	if !ok {
-		return false
-	}
-	return oldSeconds == newSeconds
-}
-
-func mapHashID(v any) int {
-	// v's dynamic type can differ between config and state, so we need to marshal and unmarshal to ensure consistent key order.
-	b, err := json.Marshal(v)
-	if err != nil {
-		return schema.HashString(fmt.Sprintf("%v", v))
-	}
-	var c any
-	if err := json.Unmarshal(b, &c); err != nil {
-		return schema.HashString(fmt.Sprintf("%v", v))
-	}
-	m, ok := c.(map[string]any)
-	if !ok {
-		return schema.HashString(fmt.Sprintf("%v", v))
-	}
-	replaceNestedValue(m, []string{"condition", "older_than"}, expandDuration)
-	replaceNestedValue(m, []string{"condition", "newer_than"}, expandDuration)
-	return schema.HashString(fmt.Sprintf("%v", m))
-}
-
-func expandDuration(v any) (any, bool) {
-	if val, ok := v.(string); ok {
-		if secs, ok := parseDurationAsSeconds(val); ok {
-			return fmt.Sprintf("%ds", secs), true
-		}
-	}
-	return nil, false
-
-}
-
-// Replace a value in a schema object, if it exists.
-// Nested maps follow the pattern map[string]any -> [1]any -> map[string]any
-func replaceNestedValue(obj any, keys []string, replaceFunc func(any) (any, bool)) {
-	if len(keys) == 0 {
-		return
-	}
-	next := obj
-	for _, key := range keys[:len(keys)-1] {
-		nextMap, ok := next.(map[string]any)
-		if !ok {
-			return
-		}
-		arrObj, ok := nextMap[key]
-		if !ok {
-			return
-		}
-		arr, ok := arrObj.([]any)
-		if !ok {
-			return
-		}
-		if len(arr) != 1 {
-			return
-		}
-		next = arr[0]
-	}
-	lastMap, ok := next.(map[string]any)
-	if !ok {
-		return
-	}
-	lastKey := keys[len(keys)-1]
-	last, ok := lastMap[lastKey]
-	if !ok {
-		return
-	}
-	result, ok := replaceFunc(last)
-	if ok {
-		lastMap[lastKey] = result
-	}
-}
-
-func isDefaultEnum(val any) bool {
-	s, ok := val.(string)
-	if !ok {
-		return false
-	}
-	return s == "" || strings.HasSuffix(s, "_UNSPECIFIED")
-}
-
-// emptyMavenConfigDiffSuppress generates a config from defaults if it or any
-// properties are unset. Missing, empty and default configs are all equivalent.
-func emptyMavenConfigDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	oSnap, nSnap := d.GetChange("maven_config.0.allow_snapshot_overwrites")
-	if oSnap.(bool) != nSnap.(bool) {
-		return false
-	}
-	oPolicy, nPolicy := d.GetChange("maven_config.0.version_policy")
-	return isDefaultEnum(oPolicy) && isDefaultEnum(nPolicy)
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -265,10 +108,9 @@ unique within a repository and be under 128 characters in length.`,
 							Required: true,
 						},
 						"action": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DELETE", "KEEP", ""}),
-							Description:  `Policy action. Possible values: ["DELETE", "KEEP"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Policy action. Possible values: ["DELETE", "KEEP"]`,
 						},
 						"condition": {
 							Type:        schema.TypeList,
@@ -278,16 +120,14 @@ unique within a repository and be under 128 characters in length.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"newer_than": {
-										Type:             schema.TypeString,
-										Optional:         true,
-										DiffSuppressFunc: durationDiffSuppress,
-										Description:      `Match versions newer than a duration.`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Match versions newer than a duration.`,
 									},
 									"older_than": {
-										Type:             schema.TypeString,
-										Optional:         true,
-										DiffSuppressFunc: durationDiffSuppress,
-										Description:      `Match versions older than a duration.`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Match versions older than a duration.`,
 									},
 									"package_name_prefixes": {
 										Type:        schema.TypeList,
@@ -306,11 +146,10 @@ unique within a repository and be under 128 characters in length.`,
 										},
 									},
 									"tag_state": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"TAGGED", "UNTAGGED", "ANY", ""}),
-										Description:  `Match versions by tag status. Default value: "ANY" Possible values: ["TAGGED", "UNTAGGED", "ANY"]`,
-										Default:      "ANY",
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Match versions by tag status. Default value: "ANY" Possible values: ["TAGGED", "UNTAGGED", "ANY"]`,
+										Default:     "ANY",
 									},
 									"version_name_prefixes": {
 										Type:        schema.TypeList,
@@ -349,7 +188,6 @@ specified with a Keep action.`,
 						},
 					},
 				},
-				Set: mapHashID,
 			},
 			"cleanup_policy_dry_run": {
 				Type:     schema.TypeBool,
@@ -419,9 +257,8 @@ or use the
 data source for possible values.`,
 			},
 			"maven_config": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				DiffSuppressFunc: emptyMavenConfigDiffSuppress,
+				Type:     schema.TypeList,
+				Optional: true,
 				Description: `MavenRepositoryConfig is maven related repository details.
 Provides additional configuration details for repositories of the maven
 format type.`,
@@ -436,23 +273,21 @@ format type.`,
 snapshot versions.`,
 						},
 						"version_policy": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"VERSION_POLICY_UNSPECIFIED", "RELEASE", "SNAPSHOT", ""}),
-							Description:  `Version policy defines the versions that the registry will accept. Default value: "VERSION_POLICY_UNSPECIFIED" Possible values: ["VERSION_POLICY_UNSPECIFIED", "RELEASE", "SNAPSHOT"]`,
-							Default:      "VERSION_POLICY_UNSPECIFIED",
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `Version policy defines the versions that the registry will accept. Default value: "VERSION_POLICY_UNSPECIFIED" Possible values: ["VERSION_POLICY_UNSPECIFIED", "RELEASE", "SNAPSHOT"]`,
+							Default:     "VERSION_POLICY_UNSPECIFIED",
 						},
 					},
 				},
 			},
 			"mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"STANDARD_REPOSITORY", "VIRTUAL_REPOSITORY", "REMOTE_REPOSITORY", ""}),
-				Description:  `The mode configures the repository to serve artifacts from different sources. Default value: "STANDARD_REPOSITORY" Possible values: ["STANDARD_REPOSITORY", "VIRTUAL_REPOSITORY", "REMOTE_REPOSITORY"]`,
-				Default:      "STANDARD_REPOSITORY",
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The mode configures the repository to serve artifacts from different sources. Default value: "STANDARD_REPOSITORY" Possible values: ["STANDARD_REPOSITORY", "VIRTUAL_REPOSITORY", "REMOTE_REPOSITORY"]`,
+				Default:     "STANDARD_REPOSITORY",
 			},
 			"platform_logs_config": {
 				Type:        schema.TypeList,
@@ -462,15 +297,13 @@ snapshot versions.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"logging_state": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ENABLED", "DISABLED", ""}),
-							Description:  `The state of the platform logs: enabled or disabled. Possible values: ["ENABLED", "DISABLED"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `The state of the platform logs: enabled or disabled. Possible values: ["ENABLED", "DISABLED"]`,
 						},
 						"severity_level": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"DEBUG", "INFO", "NOTICE", "WARNING", "ERROR", "CRITICAL", "ALERT", "EMERGENCY", ""}),
+							Type:     schema.TypeString,
+							Optional: true,
 							Description: `The severity level for the logs. Logs will be generated if their
 severity level is >= than the value of the severity level mentioned here. Possible values: ["DEBUG", "INFO", "NOTICE", "WARNING", "ERROR", "CRITICAL", "ALERT", "EMERGENCY"]`,
 						},
@@ -493,6 +326,24 @@ severity level is >= than the value of the severity level mentioned here. Possib
 							MaxItems:    1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
+									"custom_repository": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `Customer-specified remote repository.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"uri": {
+													Type:        schema.TypeString,
+													Required:    true,
+													ForceNew:    true,
+													Description: `An http/https uri reference to the custom remote repository, e.g. '"https://deb.debian.org/debian/dists/bookworm"'.`,
+												},
+											},
+										},
+										ConflictsWith: []string{"remote_repository_config.0.apt_repository.0.public_repository"},
+									},
 									"public_repository": {
 										Type:        schema.TypeList,
 										Optional:    true,
@@ -502,11 +353,10 @@ severity level is >= than the value of the severity level mentioned here. Possib
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"repository_base": {
-													Type:         schema.TypeString,
-													Required:     true,
-													ForceNew:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"DEBIAN", "UBUNTU", "DEBIAN_SNAPSHOT"}),
-													Description:  `A common public repository base for Apt, e.g. '"debian/dists/stable"' Possible values: ["DEBIAN", "UBUNTU", "DEBIAN_SNAPSHOT"]`,
+													Type:        schema.TypeString,
+													Required:    true,
+													ForceNew:    true,
+													Description: `A common public repository base for Apt, e.g. '"debian/dists/stable"' Possible values: ["DEBIAN", "UBUNTU", "DEBIAN_SNAPSHOT"]`,
 												},
 												"repository_path": {
 													Type:        schema.TypeString,
@@ -516,6 +366,7 @@ severity level is >= than the value of the severity level mentioned here. Possib
 												},
 											},
 										},
+										ConflictsWith: []string{"remote_repository_config.0.apt_repository.0.custom_repository"},
 									},
 								},
 							},
@@ -584,7 +435,6 @@ not be validated.`,
 										Type:          schema.TypeString,
 										Optional:      true,
 										ForceNew:      true,
-										ValidateFunc:  verify.ValidateEnum([]string{"DOCKER_HUB", ""}),
 										Description:   `Address of the remote repository. Possible values: ["DOCKER_HUB"]`,
 										ConflictsWith: []string{"remote_repository_config.0.docker_repository.0.custom_repository"},
 									},
@@ -622,7 +472,6 @@ not be validated.`,
 										Type:          schema.TypeString,
 										Optional:      true,
 										ForceNew:      true,
-										ValidateFunc:  verify.ValidateEnum([]string{"MAVEN_CENTRAL", ""}),
 										Description:   `Address of the remote repository. Possible values: ["MAVEN_CENTRAL"]`,
 										ConflictsWith: []string{"remote_repository_config.0.maven_repository.0.custom_repository"},
 									},
@@ -670,7 +519,6 @@ not be validated.`,
 										Type:          schema.TypeString,
 										Optional:      true,
 										ForceNew:      true,
-										ValidateFunc:  verify.ValidateEnum([]string{"NPMJS", ""}),
 										Description:   `Address of the remote repository. Possible values: ["NPMJS"]`,
 										ConflictsWith: []string{"remote_repository_config.0.npm_repository.0.custom_repository"},
 									},
@@ -708,7 +556,6 @@ not be validated.`,
 										Type:          schema.TypeString,
 										Optional:      true,
 										ForceNew:      true,
-										ValidateFunc:  verify.ValidateEnum([]string{"PYPI", ""}),
 										Description:   `Address of the remote repository. Possible values: ["PYPI"]`,
 										ConflictsWith: []string{"remote_repository_config.0.python_repository.0.custom_repository"},
 									},
@@ -756,6 +603,24 @@ remote repository. Must be in the format of
 							MaxItems:    1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
+									"custom_repository": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `Customer-specified remote repository.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"uri": {
+													Type:        schema.TypeString,
+													Required:    true,
+													ForceNew:    true,
+													Description: `An http/https uri reference to the custom remote repository, e.g. '"https://dl.rockylinux.org/pub/rocky/9/BaseOS/x86_64/os"'.`,
+												},
+											},
+										},
+										ConflictsWith: []string{"remote_repository_config.0.yum_repository.0.public_repository"},
+									},
 									"public_repository": {
 										Type:        schema.TypeList,
 										Optional:    true,
@@ -765,11 +630,10 @@ remote repository. Must be in the format of
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"repository_base": {
-													Type:         schema.TypeString,
-													Required:     true,
-													ForceNew:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"CENTOS", "CENTOS_DEBUG", "CENTOS_VAULT", "CENTOS_STREAM", "ROCKY", "EPEL"}),
-													Description:  `A common public repository base for Yum. Possible values: ["CENTOS", "CENTOS_DEBUG", "CENTOS_VAULT", "CENTOS_STREAM", "ROCKY", "EPEL"]`,
+													Type:        schema.TypeString,
+													Required:    true,
+													ForceNew:    true,
+													Description: `A common public repository base for Yum. Possible values: ["CENTOS", "CENTOS_DEBUG", "CENTOS_VAULT", "CENTOS_STREAM", "ROCKY", "EPEL"]`,
 												},
 												"repository_path": {
 													Type:        schema.TypeString,
@@ -779,6 +643,7 @@ remote repository. Must be in the format of
 												},
 											},
 										},
+										ConflictsWith: []string{"remote_repository_config.0.yum_repository.0.custom_repository"},
 									},
 								},
 							},
@@ -796,9 +661,8 @@ remote repository. Must be in the format of
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"upstream_policies": {
-							Type:             schema.TypeList,
-							Optional:         true,
-							DiffSuppressFunc: upstreamPoliciesDiffSuppress,
+							Type:     schema.TypeList,
+							Optional: true,
 							Description: `Policies that configure the upstream artifacts distributed by the Virtual
 Repository. Upstream policies cannot be set on a standard repository.`,
 							Elem: &schema.Resource{
@@ -835,10 +699,9 @@ Repository. Upstream policies cannot be set on a standard repository.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"enablement_config": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"INHERITED", "DISABLED", ""}),
-							Description:  `This configures whether vulnerability scanning is automatically performed for artifacts pushed to this repository. Possible values: ["INHERITED", "DISABLED"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `This configures whether vulnerability scanning is automatically performed for artifacts pushed to this repository. Possible values: ["INHERITED", "DISABLED"]`,
 						},
 					},
 				},
@@ -864,6 +727,22 @@ Repository. Upstream policies cannot be set on a standard repository.`,
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The repository endpoint, for example: us-docker.pkg.dev/my-proj/my-repo.`,
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Whether or not this repository satisfies PZI.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Whether or not this repository satisfies PZS.`,
+			},
+			"size_bytes": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The size, in bytes, of all artifact storage in this repository.
+Repositories that are generally available or in public preview use this to calculate storage costs.`,
 			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,

@@ -548,10 +548,9 @@ resources.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"log_severity": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"NONE", "DEBUG", "INFO", "NOTICE", "WARNING", "ERROR", "CRITICAL", "ALERT", "EMERGENCY", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `The minimum severity of logs that will be sent to Stackdriver/Platform
 Telemetry. Logs at severitiy ≥ this value will be sent, unless it is NONE. Possible values: ["NONE", "DEBUG", "INFO", "NOTICE", "WARNING", "ERROR", "CRITICAL", "ALERT", "EMERGENCY"]`,
 						},
@@ -733,6 +732,11 @@ client has an up-to-date value before proceeding.`,
 				Description: `The resource name of the Pipeline. Must be unique within the
 location of the project and must be in
 'projects/{project}/locations/{location}/pipelines/{pipeline}' format.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Whether the pipeline meets the requirements for physical zone separation.`,
 			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,

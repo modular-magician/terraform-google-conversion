@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *ComputeFirewallCai2hclConverter) convertResourceData(asset caiasset.Ass
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -168,7 +167,7 @@ func flattenComputeFirewallAllow(v interface{}, d *schema.ResourceData, config *
 		return v
 	}
 	l := v.([]interface{})
-	transformed := schema.NewSet(resourceComputeFirewallRuleHash, []interface{}{})
+	transformed := schema.NewSet(schema.HashResource(computeFirewallAllowSchema()), []interface{}{})
 	for _, raw := range l {
 		original := raw.(map[string]interface{})
 		if len(original) < 1 {
@@ -203,7 +202,7 @@ func flattenComputeFirewallDeny(v interface{}, d *schema.ResourceData, config *t
 		return v
 	}
 	l := v.([]interface{})
-	transformed := schema.NewSet(resourceComputeFirewallRuleHash, []interface{}{})
+	transformed := schema.NewSet(schema.HashResource(computeFirewallDenySchema()), []interface{}{})
 	for _, raw := range l {
 		original := raw.(map[string]interface{})
 		if len(original) < 1 {

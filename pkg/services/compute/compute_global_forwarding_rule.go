@@ -96,11 +96,10 @@ APIs, the forwarding rule name must be a 1-20 characters string with
 lowercase letters and numbers and must start with a letter.`,
 			},
 			"ip_address": {
-				Type:             schema.TypeString,
-				Computed:         true,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: InternalIpDiffSuppress,
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `IP address for which this forwarding rule accepts traffic. When a client
 sends traffic to this IP address, the forwarding rule directs the traffic
 to the referenced 'target'.
@@ -145,7 +144,6 @@ address number.`,
 				Computed:         true,
 				Optional:         true,
 				ForceNew:         true,
-				ValidateFunc:     verify.ValidateEnum([]string{"TCP", "UDP", "ESP", "AH", "SCTP", "ICMP", ""}),
 				DiffSuppressFunc: tpgresource.CaseDiffSuppress,
 				Description: `The IP protocol to which this rule applies.
 
@@ -157,6 +155,26 @@ options are 'TCP', 'UDP', 'ESP',
 The valid IP protocols are different for different load balancing products
 as described in [Load balancing
 features](https://cloud.google.com/load-balancing/docs/features#protocols_from_the_load_balancer_to_the_backends). Possible values: ["TCP", "UDP", "ESP", "AH", "SCTP", "ICMP"]`,
+			},
+			"all_ports": {
+				Type:     schema.TypeBool,
+				Optional: true,
+				ForceNew: true,
+				Description: `The 'ports', 'portRange', and 'allPorts' fields are mutually exclusive.
+Only packets addressed to ports in the specified range will be forwarded
+to the backends configured with this forwarding rule.
+
+The 'allPorts' field has the following limitations:
+* It requires that the forwarding rule 'IPProtocol' be TCP, UDP, SCTP, or
+L3_DEFAULT.
+* It's applicable only to the following products: internal passthrough
+Network Load Balancers, backend service-based external passthrough Network
+Load Balancers, and internal and external protocol forwarding.
+* Set this field to true to allow packets addressed to any port or packets
+lacking destination port information (for example, UDP fragments after the
+first fragment) to be forwarded to the backends configured with this
+forwarding rule. The L3_DEFAULT protocol requires 'allPorts' be set to
+true.`,
 			},
 			"backend_service": {
 				Type:             schema.TypeString,
@@ -177,9 +195,8 @@ must be omitted for all other load balancer types.`,
 you create the resource.`,
 			},
 			"external_managed_backend_bucket_migration_state": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"PREPARE", "TEST_BY_PERCENTAGE", "TEST_ALL_TRAFFIC", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Specifies the canary migration state for the backend buckets attached to this forwarding rule.
 Possible values are PREPARE, TEST_BY_PERCENTAGE, and TEST_ALL_TRAFFIC.
 
@@ -218,11 +235,10 @@ IP addresses (for example, 'google_compute_global_address.example.address').`,
 				},
 			},
 			"ip_version": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"IPV4", "IPV6", ""}),
-				Description:  `The IP Version that will be used by this global forwarding rule. Possible values: ["IPV4", "IPV6"]`,
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The IP Version that will be used by this global forwarding rule. Possible values: ["IPV4", "IPV6"]`,
 			},
 			"labels": {
 				Type:     schema.TypeMap,
@@ -235,9 +251,8 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"load_balancing_scheme": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"EXTERNAL", "EXTERNAL_MANAGED", "INTERNAL_MANAGED", "INTERNAL_SELF_MANAGED", "EXTERNAL_PASSTHROUGH", ""}),
+				Type:     schema.TypeString,
+				Optional: true,
 				Description: `Specifies the forwarding rule type.
 
 For more information about forwarding rules, refer to
@@ -297,10 +312,9 @@ length of 1024 characters.`,
 							},
 						},
 						"filter_match_criteria": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"MATCH_ANY", "MATCH_ALL"}),
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
 							Description: `Specifies how individual filterLabel matches within the list of
 filterLabels contribute towards the overall metadataFilter match.
 
@@ -330,11 +344,10 @@ For Private Service Connect forwarding rules that forward traffic to Google
 APIs, a network must be provided.`,
 			},
 			"network_tier": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"PREMIUM", "STANDARD", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
 				Description: `This signifies the networking tier used for configuring
 this load balancer and can only take the following values:
 'PREMIUM', 'STANDARD'.
@@ -354,10 +367,9 @@ networkTier of the Address. Possible values: ["PREMIUM", "STANDARD"]`,
 				Description: `This is used in PSC consumer ForwardingRule to control whether it should try to auto-generate a DNS zone or not. Non-PSC forwarding rules do not use this field.`,
 			},
 			"port_range": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: PortRangeDiffSuppress,
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
 				Description: `The 'portRange' field has the following limitations:
 * It requires that the forwarding rule 'IPProtocol' be TCP, UDP, or SCTP,
 and
@@ -378,6 +390,39 @@ forwarding rules cannot use the same '[IPAddress, IPProtocol]' pair, and
 cannot have overlapping 'portRange's.
 
 @pattern: \d+(?:-\d+)?`,
+			},
+			"ports": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				ForceNew: true,
+				Description: `The 'ports', 'portRange', and 'allPorts' fields are mutually exclusive.
+Only packets addressed to ports in the specified range will be forwarded
+to the backends configured with this forwarding rule.
+
+The 'ports' field has the following limitations:
+* It requires that the forwarding rule 'IPProtocol' be TCP, UDP, or SCTP,
+and
+* It's applicable only to the following products: internal passthrough
+Network Load Balancers, backend service-based external passthrough Network
+Load Balancers, and internal protocol forwarding.
+* You can specify a list of up to five ports by number, separated by
+commas. The ports can be contiguous or discontiguous.
+
+For external forwarding rules, two or more forwarding rules cannot use the
+same '[IPAddress, IPProtocol]' pair if they share at least one port
+number.
+
+For internal forwarding rules within the same VPC network, two or more
+forwarding rules cannot use the same '[IPAddress, IPProtocol]' pair if
+they share at least one port number.
+
+@pattern: \d+(?:-\d+)?`,
+				MaxItems: 5,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
+				Set:           schema.HashString,
+				ConflictsWith: []string{"port_range"},
 			},
 			"service_directory_registrations": {
 				Type:     schema.TypeList,
@@ -451,10 +496,23 @@ The forwarded traffic must be of a type appropriate to the target object.
 For Private Service Connect forwarding rules that forward traffic to managed services, the target must be a service attachment.`,
 				ExactlyOneOf: []string{"backend_service", "target"},
 			},
+			"attached_extensions": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The extensions that are attached to this ForwardingRule.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"base_forwarding_rule": {
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `[Output Only] The URL for the corresponding base Forwarding Rule. By base Forwarding Rule, we mean the Forwarding Rule that has the same IP address, protocol, and port settings with the current Forwarding Rule, but without sourceIPRanges specified. Always empty if the current Forwarding Rule does not have sourceIPRanges specified.`,
+			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
 			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
@@ -482,6 +540,11 @@ internally during updates.`,
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The PSC connection status of the PSC Forwarding Rule. Possible values: 'STATUS_UNSPECIFIED', 'PENDING', 'ACCEPTED', 'REJECTED', 'CLOSED'`,
+			},
+			"self_link_with_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Server-defined URL with id for the resource.`,
 			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,

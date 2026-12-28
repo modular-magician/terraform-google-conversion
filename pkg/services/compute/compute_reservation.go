@@ -40,18 +40,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
-import (
-	rmClient "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/services/resourcemanager/client"
-)
-
-var (
-	_ = rmClient.NewClient
-)
-
-func computeReservationProjectMapDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
-	return false
-}
-
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -109,10 +97,9 @@ character, which cannot be a dash.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"count": {
-							Type:         schema.TypeInt,
-							Required:     true,
-							ValidateFunc: validation.IntAtLeast(1),
-							Description:  `The number of resources that are allocated.`,
+							Type:        schema.TypeInt,
+							Required:    true,
+							Description: `The number of resources that are allocated.`,
 						},
 						"instance_properties": {
 							Type:        schema.TypeList,
@@ -171,12 +158,11 @@ reserves disks of type 'local-ssd'.`,
 													Description: `The size of the disk in base-2 GB.`,
 												},
 												"interface": {
-													Type:         schema.TypeString,
-													Optional:     true,
-													ForceNew:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"SCSI", "NVME", ""}),
-													Description:  `The disk interface to use for attaching this disk. Default value: "SCSI" Possible values: ["SCSI", "NVME"]`,
-													Default:      "SCSI",
+													Type:        schema.TypeString,
+													Optional:    true,
+													ForceNew:    true,
+													Description: `The disk interface to use for attaching this disk. Default value: "SCSI" Possible values: ["SCSI", "NVME"]`,
+													Default:     "SCSI",
 												},
 											},
 										},
@@ -252,10 +238,9 @@ Cannot be used with delete_after_duration.`,
 				Description: `An optional description of this resource.`,
 			},
 			"early_access_maintenance": {
-				Type:         schema.TypeString,
-				Computed:     true,
-				Optional:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"NO_EARLY_ACCESS", "WAVE1", "WAVE2", ""}),
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
 				Description: `Indicates the early access maintenance for the reservation. If this field is
 absent or set to 'NO_EARLY_ACCESS', the reservation is not enrolled in early
 access maintenance and the standard notice applies.
@@ -297,15 +282,31 @@ and values are in the format tagValues/456.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"service_share_type": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"ALLOW_ALL", "DISALLOW_ALL", ""}),
-							Description:  `Sharing config for all Google Cloud services. Possible values: ["ALLOW_ALL", "DISALLOW_ALL"]`,
+							Type:        schema.TypeString,
+							Computed:    true,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `Sharing config for all Google Cloud services. Possible values: ["ALLOW_ALL", "DISALLOW_ALL"]`,
 						},
 					},
 				},
+			},
+			"resource_policies": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				ForceNew: true,
+				Description: `Resource policies to be added to this reservation. The key is defined by user,
+and the value is resource policy url. This is to define placement policy with
+reservation.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"scheduling_type": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Optional: true,
+				Description: `Specifies the scheduling type for planned maintenance on this reservation.
+
+~> **Note:** 'scheduling_type' is only supported on Hypercompute Cluster reservations ('deployment_type' set). Compute Engine ignores this field on reservation creation ('Reservations.Insert') and rejects updates on standard reservations; it can only be configured or updated in place on imported Hypercompute Cluster reservations. Possible values: ["GROUPED", "INDEPENDENT"]`,
 			},
 			"share_settings": {
 				Type:        schema.TypeList,
@@ -316,10 +317,9 @@ and values are in the format tagValues/456.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"project_map": {
-							Type:             schema.TypeSet,
-							Optional:         true,
-							DiffSuppressFunc: computeReservationProjectMapDiffSuppress,
-							Description:      `A map of project number and project config. This is only valid when shareType's value is SPECIFIC_PROJECTS.`,
+							Type:        schema.TypeSet,
+							Optional:    true,
+							Description: `A map of project number and project config. This is only valid when shareType's value is SPECIFIC_PROJECTS.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"id": {
@@ -335,12 +335,11 @@ and values are in the format tagValues/456.`,
 							},
 						},
 						"share_type": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ForceNew:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"LOCAL", "SPECIFIC_PROJECTS", ""}),
-							Description:  `Type of sharing for this shared-reservation Possible values: ["LOCAL", "SPECIFIC_PROJECTS"]`,
+							Type:        schema.TypeString,
+							Computed:    true,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `Type of sharing for this shared-reservation Possible values: ["LOCAL", "SPECIFIC_PROJECTS"]`,
 						},
 					},
 				},
@@ -354,11 +353,32 @@ consume this reservation. Otherwise, it can be consumed by VMs with
 affinity for any reservation. Defaults to false.`,
 				Default: false,
 			},
+			"advanced_deployment_control": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Advanced control for cluster management, applicable only to DENSE deployment type reservations.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"aggregate_reservation": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Reservation for aggregated resources, providing shape flexibility.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"commitment": {
 				Type:     schema.TypeString,
 				Computed: true,
 				Description: `Full or partial URL to a parent commitment. This field displays for
 reservations that are tied to a commitment.`,
+			},
+			"confidential_compute_type": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The confidential compute type for this reservation. Possible values include 'CONFIDENTIAL_COMPUTE_TYPE_BMSAI' and 'CONFIDENTIAL_COMPUTE_TYPE_TDX'.`,
 			},
 			"creation_timestamp": {
 				Type:        schema.TypeString,
@@ -386,6 +406,19 @@ reservations that are tied to a commitment.`,
 				Description: `Full or partial URL to parent commitments. This field displays for reservations that are tied to multiple commitments.`,
 				Elem: &schema.Schema{
 					Type: schema.TypeString,
+				},
+			},
+			"protection_tier": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The protection tier for this reservation. Possible values include 'STANDARD' and 'CAPACITY_OPTIMIZED'.`,
+			},
+			"resource_metadata": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Metadata about the resource.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
 				},
 			},
 			"resource_status": {

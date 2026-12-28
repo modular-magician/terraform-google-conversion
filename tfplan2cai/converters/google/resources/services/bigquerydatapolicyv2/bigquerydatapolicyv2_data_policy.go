@@ -148,6 +148,12 @@ func GetBigqueryDatapolicyv2DataPolicyApiObject(d tpgresource.TerraformResourceD
 	} else if v, ok := d.GetOkExists("data_governance_tag"); !tpgresource.IsEmptyValue(reflect.ValueOf(dataGovernanceTagProp)) && (ok || !reflect.DeepEqual(v, dataGovernanceTagProp)) {
 		obj["dataGovernanceTag"] = dataGovernanceTagProp
 	}
+	matchingConditionProp, err := expandBigqueryDatapolicyv2DataPolicyMatchingCondition(d.Get("matching_condition"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("matching_condition"); !tpgresource.IsEmptyValue(reflect.ValueOf(matchingConditionProp)) && (ok || !reflect.DeepEqual(v, matchingConditionProp)) {
+		obj["matchingCondition"] = matchingConditionProp
+	}
 
 	return resourceBigqueryDatapolicyv2DataPolicyEncoder(d, config, obj)
 }
@@ -248,5 +254,9 @@ func expandBigqueryDatapolicyv2DataPolicyDataGovernanceTagKey(v interface{}, d t
 }
 
 func expandBigqueryDatapolicyv2DataPolicyDataGovernanceTagValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryDatapolicyv2DataPolicyMatchingCondition(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }

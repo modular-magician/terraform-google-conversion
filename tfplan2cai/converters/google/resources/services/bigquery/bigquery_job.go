@@ -51,11 +51,6 @@ import (
 )
 
 var (
-	bigqueryDatasetRegexp = regexp.MustCompile("projects/(.+)/datasets/(.+)")
-	bigqueryTableRegexp   = regexp.MustCompile("projects/(.+)/datasets/(.+)/tables/(.+)")
-)
-
-var (
 	_ = bytes.Clone
 	_ = context.WithCancel
 	_ = base64.StdEncoding

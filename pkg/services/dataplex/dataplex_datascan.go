@@ -214,10 +214,9 @@ Cloud Storage bucket (//storage.googleapis.com/projects/PROJECT_ID/buckets/BUCKE
 										Description: `The project of the BigQuery dataset to publish BigLake external or non-BigLake external tables to. If not specified, the project of the Cloud Storage bucket will be used. The format is "projects/{project_id_or_number}".`,
 									},
 									"table_type": {
-										Type:         schema.TypeString,
-										Optional:     true,
-										ValidateFunc: verify.ValidateEnum([]string{"TABLE_TYPE_UNSPECIFIED", "EXTERNAL", "BIGLAKE", ""}),
-										Description:  `Determines whether to publish discovered tables as BigLake external tables or non-BigLake external tables. Possible values: ["TABLE_TYPE_UNSPECIFIED", "EXTERNAL", "BIGLAKE"]`,
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `Determines whether to publish discovered tables as BigLake external tables or non-BigLake external tables. Possible values: ["TABLE_TYPE_UNSPECIFIED", "EXTERNAL", "BIGLAKE"]`,
 									},
 								},
 							},
@@ -319,21 +318,24 @@ Cloud Storage bucket (//storage.googleapis.com/projects/PROJECT_ID/buckets/BUCKE
 							Optional:    true,
 							Description: `If set, the latest DataScan job result will be published to Knowledge Catalog.`,
 						},
+						"custom_instructions": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Custom instructions for generating data documentation. The maximum length is 2,048 characters.`,
+						},
 						"generation_scopes": {
 							Type:        schema.TypeList,
 							Optional:    true,
 							ForceNew:    true,
 							Description: `Specifies which components of the data documentation to generate. Any component that is required to generate the specified components will also be generated. If no generation scope is specified, all available documentation components will be generated. Possible values: ["ALL", "TABLE_AND_COLUMN_DESCRIPTIONS", "SQL_QUERIES", "BUSINESS_GLOSSARY_TERM_ASSOCIATIONS"]`,
 							Elem: &schema.Schema{
-								Type:         schema.TypeString,
-								ValidateFunc: verify.ValidateEnum([]string{"ALL", "TABLE_AND_COLUMN_DESCRIPTIONS", "SQL_QUERIES", "BUSINESS_GLOSSARY_TERM_ASSOCIATIONS"}),
+								Type: schema.TypeString,
 							},
 						},
 						"sql_dialect": {
-							Type:         schema.TypeString,
-							Computed:     true,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"GOOGLE_SQL", "SPARK_SQL", ""}),
+							Type:     schema.TypeString,
+							Computed: true,
+							Optional: true,
 							Description: `The SQL dialect to use in the generated SQL queries.
 If not specified, the default dialect is Google SQL. Possible values: ["GOOGLE_SQL", "SPARK_SQL"]`,
 						},
@@ -396,10 +398,9 @@ For instance, if 'x' is of nested field type, listing 'x' is supported but 'x.y.
 							},
 						},
 						"mode": {
-							Type:         schema.TypeString,
-							Optional:     true,
-							ValidateFunc: verify.ValidateEnum([]string{"STANDARD", "LIGHTWEIGHT", ""}),
-							Description:  `The execution mode for the profile scan. Possible values: ["STANDARD", "LIGHTWEIGHT"]`,
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `The execution mode for the profile scan. Possible values: ["STANDARD", "LIGHTWEIGHT"]`,
 						},
 						"post_scan_actions": {
 							Type:        schema.TypeList,
@@ -735,10 +736,9 @@ Only relevant if a minValue has been defined. Default = false.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"statistic": {
-													Type:         schema.TypeString,
-													Required:     true,
-													ValidateFunc: verify.ValidateEnum([]string{"STATISTIC_UNDEFINED", "MEAN", "MIN", "MAX"}),
-													Description:  `column statistics. Possible values: ["STATISTIC_UNDEFINED", "MEAN", "MIN", "MAX"]`,
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `column statistics. Possible values: ["STATISTIC_UNDEFINED", "MEAN", "MIN", "MAX"]`,
 												},
 												"max_value": {
 													Type:     schema.TypeString,
