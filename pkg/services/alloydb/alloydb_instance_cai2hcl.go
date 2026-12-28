@@ -151,6 +151,7 @@ func (c *AlloydbInstanceCai2hclConverter) convertResourceData(asset caiasset.Ass
 	hclData["psc_instance_config"] = flattenAlloydbInstancePscInstanceConfig(res["pscInstanceConfig"], d, config)
 	hclData["network_config"] = flattenAlloydbInstanceNetworkConfig(res["networkConfig"], d, config)
 	hclData["connection_pool_config"] = flattenAlloydbInstanceConnectionPoolConfig(res["connectionPoolConfig"], d, config)
+	hclData["data_api_access"] = flattenAlloydbInstanceDataApiAccess(res["dataApiAccess"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -588,6 +589,8 @@ func flattenAlloydbInstanceClientConnectionConfigSslConfig(v interface{}, d *sch
 	transformed := make(map[string]interface{})
 	transformed["ssl_mode"] =
 		flattenAlloydbInstanceClientConnectionConfigSslConfigSslMode(original["sslMode"], d, config)
+	transformed["ca_source"] =
+		flattenAlloydbInstanceClientConnectionConfigSslConfigCaSource(original["caSource"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -595,6 +598,14 @@ func flattenAlloydbInstanceClientConnectionConfigSslConfig(v interface{}, d *sch
 }
 
 func flattenAlloydbInstanceClientConnectionConfigSslConfigSslMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenAlloydbInstanceClientConnectionConfigSslConfigCaSource(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil || tpgresource.IsEmptyValue(reflect.ValueOf(v)) {
+		return "CA_SOURCE_MANAGED"
+	}
+
 	return v
 }
 
@@ -781,6 +792,12 @@ func flattenAlloydbInstanceConnectionPoolConfig(v interface{}, d *schema.Resourc
 		flattenAlloydbInstanceConnectionPoolConfigEnabled(original["enabled"], d, config)
 	transformed["pooler_count"] =
 		flattenAlloydbInstanceConnectionPoolConfigPoolerCount(original["poolerCount"], d, config)
+	transformed["authproxy_pooler_count"] =
+		flattenAlloydbInstanceConnectionPoolConfigAuthproxyPoolerCount(original["authproxyPoolerCount"], d, config)
+	transformed["pooler_scaling_type"] =
+		flattenAlloydbInstanceConnectionPoolConfigPoolerScalingType(original["poolerScalingType"], d, config)
+	transformed["authproxy_pooler_scaling_type"] =
+		flattenAlloydbInstanceConnectionPoolConfigAuthproxyPoolerScalingType(original["authproxyPoolerScalingType"], d, config)
 	transformed["flags"] =
 		flattenAlloydbInstanceConnectionPoolConfigFlags(original["flags"], d, config)
 	return []interface{}{transformed}
@@ -817,6 +834,39 @@ func flattenAlloydbInstanceConnectionPoolConfigPoolerCount(v interface{}, d *sch
 	return v // let terraform core handle it otherwise
 }
 
+func flattenAlloydbInstanceConnectionPoolConfigAuthproxyPoolerCount(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenAlloydbInstanceConnectionPoolConfigPoolerScalingType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenAlloydbInstanceConnectionPoolConfigAuthproxyPoolerScalingType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenAlloydbInstanceConnectionPoolConfigFlags(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenAlloydbInstanceDataApiAccess(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil || tpgresource.IsEmptyValue(reflect.ValueOf(v)) {
+		return "DEFAULT_DATA_API_ENABLED_FOR_GOOGLE_CLOUD_SERVICES"
+	}
+
 	return v
 }

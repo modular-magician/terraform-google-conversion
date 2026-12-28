@@ -139,6 +139,7 @@ func (c *IdentityPlatformDefaultSupportedIdpConfigCai2hclConverter) convertResou
 	hclData["client_id"] = flattenIdentityPlatformDefaultSupportedIdpConfigClientId(res["clientId"], d, config)
 	hclData["client_secret"] = flattenIdentityPlatformDefaultSupportedIdpConfigClientSecret(res["clientSecret"], d, config)
 	hclData["enabled"] = flattenIdentityPlatformDefaultSupportedIdpConfigEnabled(res["enabled"], d, config)
+	hclData["apple_sign_in_config"] = flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfig(res["appleSignInConfig"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -173,5 +174,76 @@ func flattenIdentityPlatformDefaultSupportedIdpConfigClientSecret(v interface{},
 }
 
 func flattenIdentityPlatformDefaultSupportedIdpConfigEnabled(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["bundle_ids"] =
+		flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigBundleIds(original["bundleIds"], d, config)
+	transformed["code_flow_config"] =
+		flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfig(original["codeFlowConfig"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigBundleIds(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["key_id"] =
+		flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigKeyId(original["keyId"], d, config)
+	transformed["private_key"] =
+		flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigPrivateKey(original["privateKey"], d, config)
+	transformed["team_id"] =
+		flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigTeamId(original["teamId"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigKeyId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigPrivateKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenIdentityPlatformDefaultSupportedIdpConfigAppleSignInConfigCodeFlowConfigTeamId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
 	return v
 }
