@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *PrivatecaCertificateCai2hclConverter) convertResourceData(asset caiasse
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -139,6 +138,7 @@ func (c *PrivatecaCertificateCai2hclConverter) convertResourceData(asset caiasse
 	hclData["lifetime"] = flattenPrivatecaCertificateLifetime(res["lifetime"], d, config)
 	hclData["requested_not_before_time"] = flattenPrivatecaCertificateRequestedNotBeforeTime(res["requestedNotBeforeTime"], d, config)
 	hclData["certificate_template"] = flattenPrivatecaCertificateCertificateTemplate(res["certificateTemplate"], d, config)
+	hclData["subject_mode"] = flattenPrivatecaCertificateSubjectMode(res["subjectMode"], d, config)
 	hclData["labels"] = flattenPrivatecaCertificateLabels(res["labels"], d, config)
 	hclData["pem_csr"] = flattenPrivatecaCertificatePemCsr(res["pemCsr"], d, config)
 	hclData["config"] = flattenPrivatecaCertificateConfig(res["config"], d, config)
@@ -168,6 +168,10 @@ func flattenPrivatecaCertificateCertificateTemplate(v interface{}, d *schema.Res
 	if strVal, ok := v.(string); ok && strVal == "" {
 		return nil
 	}
+	return v
+}
+
+func flattenPrivatecaCertificateSubjectMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -263,6 +267,8 @@ func flattenPrivatecaCertificateConfigSubjectConfigSubject(v interface{}, d *sch
 		flattenPrivatecaCertificateConfigSubjectConfigSubjectPostalCode(original["postalCode"], d, config)
 	transformed["common_name"] =
 		flattenPrivatecaCertificateConfigSubjectConfigSubjectCommonName(original["commonName"], d, config)
+	transformed["rdn_sequence"] =
+		flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequence(original["rdnSequence"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -341,6 +347,78 @@ func flattenPrivatecaCertificateConfigSubjectConfigSubjectPostalCode(v interface
 
 func flattenPrivatecaCertificateConfigSubjectConfigSubjectCommonName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequence(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"attributes": flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributes(original["attributes"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"type":      flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesType(original["type"], d, config),
+			"object_id": flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesObjectId(original["objectId"], d, config),
+			"value":     flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesValue(original["value"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesObjectId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["object_id_path"] =
+		flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesObjectIdObjectIdPath(original["objectIdPath"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesObjectIdObjectIdPath(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesValue(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
 		return "unknown"
 	}
 	transformed := v.(string)
@@ -364,6 +442,8 @@ func flattenPrivatecaCertificateConfigSubjectConfigSubjectAltName(v interface{},
 		flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameEmailAddresses(original["emailAddresses"], d, config)
 	transformed["ip_addresses"] =
 		flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameIpAddresses(original["ipAddresses"], d, config)
+	transformed["custom_sans"] =
+		flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSans(original["customSans"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -383,6 +463,60 @@ func flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameEmailAddresses(
 }
 
 func flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameIpAddresses(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSans(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"object_id": flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansObjectId(original["objectId"], d, config),
+			"critical":  flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansCritical(original["critical"], d, config),
+			"value":     flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansValue(original["value"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansObjectId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["object_id_path"] =
+		flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansObjectIdObjectIdPath(original["objectIdPath"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansObjectIdObjectIdPath(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansCritical(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansValue(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
 	return v
 }
 
