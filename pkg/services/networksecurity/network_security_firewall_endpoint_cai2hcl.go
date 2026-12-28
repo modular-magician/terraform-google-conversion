@@ -133,7 +133,7 @@ func (c *NetworkSecurityFirewallEndpointCai2hclConverter) convertResourceData(as
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"associated_networks": struct{}{}, "create_time": struct{}{}, "effective_labels": struct{}{}, "reconciling": struct{}{}, "self_link": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"associated_networks": struct{}{}, "associations": struct{}{}, "create_time": struct{}{}, "effective_labels": struct{}{}, "reconciling": struct{}{}, "satisfies_pzi": struct{}{}, "satisfies_pzs": struct{}{}, "self_link": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//networksecurity.googleapis.com/{{parent}}/locations/{{location}}/firewallEndpoints/{{name}}", outputFields, hclData)
 
 	hclData["labels"] = flattenNetworkSecurityFirewallEndpointLabels(res["labels"], d, config)

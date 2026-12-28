@@ -146,6 +146,12 @@ func GetStorageAnywhereCacheApiObject(d tpgresource.TerraformResourceData, confi
 	} else if v, ok := d.GetOkExists("ingest_on_write"); !tpgresource.IsEmptyValue(reflect.ValueOf(ingestOnWriteProp)) && (ok || !reflect.DeepEqual(v, ingestOnWriteProp)) {
 		obj["ingestOnWrite"] = ingestOnWriteProp
 	}
+	bucketProp, err := expandStorageAnywhereCacheBucket(d.Get("bucket"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("bucket"); !tpgresource.IsEmptyValue(reflect.ValueOf(bucketProp)) && (ok || !reflect.DeepEqual(v, bucketProp)) {
+		obj["bucket"] = bucketProp
+	}
 
 	return obj, nil
 }
@@ -163,5 +169,9 @@ func expandStorageAnywhereCacheTtl(v interface{}, d tpgresource.TerraformResourc
 }
 
 func expandStorageAnywhereCacheIngestOnWrite(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageAnywhereCacheBucket(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }

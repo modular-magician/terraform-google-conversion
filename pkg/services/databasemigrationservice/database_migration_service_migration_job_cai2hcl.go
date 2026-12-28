@@ -146,6 +146,7 @@ func (c *DatabaseMigrationServiceMigrationJobCai2hclConverter) convertResourceDa
 	hclData["dump_flags"] = flattenDatabaseMigrationServiceMigrationJobDumpFlags(res["dumpFlags"], d, config)
 	hclData["performance_config"] = flattenDatabaseMigrationServiceMigrationJobPerformanceConfig(res["performanceConfig"], d, config)
 	hclData["postgres_homogeneous_config"] = flattenDatabaseMigrationServiceMigrationJobPostgresHomogeneousConfig(res["postgresHomogeneousConfig"], d, config)
+	hclData["sqlserver_homogeneous_migration_job_config"] = flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(res["sqlserverHomogeneousMigrationJobConfig"], d, config)
 	hclData["dump_path"] = flattenDatabaseMigrationServiceMigrationJobDumpPath(res["dumpPath"], d, config)
 	hclData["dump_type"] = flattenDatabaseMigrationServiceMigrationJobDumpType(res["dumpType"], d, config)
 	hclData["static_ip_connectivity"] = flattenDatabaseMigrationServiceMigrationJobStaticIpConnectivity(res["staticIpConnectivity"], d, config)
@@ -338,6 +339,146 @@ func flattenDatabaseMigrationServiceMigrationJobPostgresHomogeneousConfigMaxAddi
 	return v // let terraform core handle it otherwise
 }
 
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["backup_file_pattern"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigBackupFilePattern(original["backupFilePattern"], d, config)
+	transformed["database_backups"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackups(original["databaseBackups"], d, config)
+	transformed["use_diff_backup"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigUseDiffBackup(original["useDiffBackup"], d, config)
+	transformed["promote_when_ready"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigPromoteWhenReady(original["promoteWhenReady"], d, config)
+	transformed["dag_config"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfig(original["dagConfig"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigBackupFilePattern(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackups(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+
+	// encryption_options.pvk_password is INPUT_ONLY and never returned by GET.
+	// Preserve existing state values by database name, with index fallback.
+	pvkPasswordsByDB := make(map[string]string)
+	pvkPasswordsByIndex := make(map[int]string)
+	if existingBackups, ok := d.Get("sqlserver_homogeneous_migration_job_config.0.database_backups").([]interface{}); ok {
+		for idx, rawExisting := range existingBackups {
+			existingMap, ok := rawExisting.(map[string]interface{})
+			if !ok {
+				continue
+			}
+			encList, ok := existingMap["encryption_options"].([]interface{})
+			if !ok || len(encList) == 0 {
+				continue
+			}
+			encMap, ok := encList[0].(map[string]interface{})
+			if !ok {
+				continue
+			}
+			if pw, ok := encMap["pvk_password"].(string); ok && pw != "" {
+				pvkPasswordsByIndex[idx] = pw
+				if dbName, ok := existingMap["database"].(string); ok && dbName != "" {
+					pvkPasswordsByDB[dbName] = pw
+				}
+			}
+		}
+	}
+
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		item := map[string]interface{}{
+			"database": original["database"],
+		}
+		if encRaw, ok := original["encryptionOptions"].(map[string]interface{}); ok && len(encRaw) > 0 {
+			encItem := map[string]interface{}{
+				"cert_path": encRaw["certPath"],
+				"pvk_path":  encRaw["pvkPath"],
+			}
+			if pw, ok := encRaw["pvkPassword"].(string); ok && pw != "" {
+				encItem["pvk_password"] = pw
+			} else if dbName, ok := original["database"].(string); ok && pvkPasswordsByDB[dbName] != "" {
+				encItem["pvk_password"] = pvkPasswordsByDB[dbName]
+			} else if pw, ok := pvkPasswordsByIndex[i]; ok {
+				encItem["pvk_password"] = pw
+			}
+			item["encryption_options"] = []interface{}{encItem}
+		}
+		transformed = append(transformed, item)
+	}
+	return transformed
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigUseDiffBackup(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigPromoteWhenReady(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["source_ag"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigSourceAg(original["sourceAg"], d, config)
+	transformed["linked_server"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigLinkedServer(original["linkedServer"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigSourceAg(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigLinkedServer(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
 func flattenDatabaseMigrationServiceMigrationJobDumpPath(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
@@ -475,6 +616,8 @@ func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfig
 		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigObjectsSelectionType(original["objectsSelectionType"], d, config)
 	transformed["object_configs"] =
 		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigObjectConfigs(original["objectConfigs"], d, config)
+	transformed["excluded_object_configs"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigs(original["excludedObjectConfigs"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -549,6 +692,79 @@ func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfig
 }
 
 func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigObjectConfigsObjectIdentifierTable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigs(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"object_identifier": flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifier(original["objectIdentifier"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifier(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["type"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierType(original["type"], d, config)
+	transformed["database"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierDatabase(original["database"], d, config)
+	transformed["schema"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierSchema(original["schema"], d, config)
+	transformed["table"] =
+		flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierTable(original["table"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierDatabase(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierTable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
 	}
