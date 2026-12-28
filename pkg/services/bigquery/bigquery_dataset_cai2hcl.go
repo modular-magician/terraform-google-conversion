@@ -133,7 +133,7 @@ func (c *BigQueryDatasetCai2hclConverter) convertResourceData(asset caiasset.Ass
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"creation_time": struct{}{}, "effective_labels": struct{}{}, "etag": struct{}{}, "last_modified_time": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"catalog_source": struct{}{}, "creation_time": struct{}{}, "effective_labels": struct{}{}, "etag": struct{}{}, "last_modified_time": struct{}{}, "linked_dataset_metadata": struct{}{}, "restrictions": struct{}{}, "satisfies_pzi": struct{}{}, "satisfies_pzs": struct{}{}, "terraform_labels": struct{}{}, "type": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//bigquery.googleapis.com/projects/{{project}}/datasets/{{dataset_id}}", outputFields, hclData)
 
 	hclData["max_time_travel_hours"] = flattenBigQueryDatasetMaxTimeTravelHours(res["maxTimeTravelHours"], d, config)
@@ -159,6 +159,7 @@ func (c *BigQueryDatasetCai2hclConverter) convertResourceData(asset caiasset.Ass
 	hclData["external_catalog_dataset_options"] = flattenBigQueryDatasetExternalCatalogDatasetOptions(res["externalCatalogDatasetOptions"], d, config)
 	hclData["failover_reservation_id"] = flattenBigQueryDatasetFailoverReservationId(res["failoverReservationId"], d, config)
 	hclData["replicas"] = flattenBigQueryDatasetReplicas(res["replicas"], d, config)
+	hclData["linked_dataset_source"] = flattenBigQueryDatasetLinkedDatasetSource(res["linkedDatasetSource"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -788,4 +789,56 @@ func flattenBigQueryDatasetReplicas(v interface{}, d *schema.ResourceData, confi
 		})
 	}
 	return transformed
+}
+
+func flattenBigQueryDatasetLinkedDatasetSource(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["source_dataset"] =
+		flattenBigQueryDatasetLinkedDatasetSourceSourceDataset(original["sourceDataset"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenBigQueryDatasetLinkedDatasetSourceSourceDataset(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["dataset_id"] =
+		flattenBigQueryDatasetLinkedDatasetSourceSourceDatasetDatasetId(original["datasetId"], d, config)
+	transformed["project_id"] =
+		flattenBigQueryDatasetLinkedDatasetSourceSourceDatasetProjectId(original["projectId"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenBigQueryDatasetLinkedDatasetSourceSourceDatasetDatasetId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenBigQueryDatasetLinkedDatasetSourceSourceDatasetProjectId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
 }

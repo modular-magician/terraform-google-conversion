@@ -133,7 +133,7 @@ func (c *SecurityCenterV2OrganizationSccBigQueryExportCai2hclConverter) convertR
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "most_recent_editor": struct{}{}, "principal": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "crypto_key_name": struct{}{}, "most_recent_editor": struct{}{}, "principal": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//securitycenter.googleapis.com/organizations/{{organization}}/locations/{{location}}/bigQueryExports/{{big_query_export_id}}", outputFields, hclData)
 
 	hclData["name"] = flattenSecurityCenterV2OrganizationSccBigQueryExportName(res["name"], d, config)
