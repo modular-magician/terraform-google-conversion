@@ -250,6 +250,13 @@ func expandGKEBackupRestorePlanRestoreConfig(v interface{}, d tpgresource.Terraf
 		transformed["transformationRules"] = transformedTransformationRules
 	}
 
+	transformedSubstitutionRules, err := expandGKEBackupRestorePlanRestoreConfigSubstitutionRules(original["substitution_rules"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSubstitutionRules); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["substitutionRules"] = transformedSubstitutionRules
+	}
+
 	transformedVolumeDataRestorePolicyBindings, err := expandGKEBackupRestorePlanRestoreConfigVolumeDataRestorePolicyBindings(original["volume_data_restore_policy_bindings"], d, config)
 	if err != nil {
 		return nil, err
@@ -718,6 +725,115 @@ func expandGKEBackupRestorePlanRestoreConfigTransformationRulesFieldActionsPath(
 }
 
 func expandGKEBackupRestorePlanRestoreConfigTransformationRulesFieldActionsValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEBackupRestorePlanRestoreConfigSubstitutionRules(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedTargetNamespaces, err := expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetNamespaces(original["target_namespaces"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedTargetNamespaces); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["targetNamespaces"] = transformedTargetNamespaces
+		}
+
+		transformedTargetGroupKinds, err := expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetGroupKinds(original["target_group_kinds"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedTargetGroupKinds); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["targetGroupKinds"] = transformedTargetGroupKinds
+		}
+
+		transformedTargetJsonPath, err := expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetJsonPath(original["target_json_path"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedTargetJsonPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["targetJsonPath"] = transformedTargetJsonPath
+		}
+
+		transformedOriginalValuePattern, err := expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesOriginalValuePattern(original["original_value_pattern"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedOriginalValuePattern); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["originalValuePattern"] = transformedOriginalValuePattern
+		}
+
+		transformedNewValue, err := expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesNewValue(original["new_value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedNewValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["newValue"] = transformedNewValue
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetNamespaces(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetGroupKinds(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedResourceGroup, err := expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetGroupKindsResourceGroup(original["resource_group"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedResourceGroup); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["resourceGroup"] = transformedResourceGroup
+		}
+
+		transformedResourceKind, err := expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetGroupKindsResourceKind(original["resource_kind"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedResourceKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["resourceKind"] = transformedResourceKind
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetGroupKindsResourceGroup(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetGroupKindsResourceKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesTargetJsonPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesOriginalValuePattern(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandGKEBackupRestorePlanRestoreConfigSubstitutionRulesNewValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
