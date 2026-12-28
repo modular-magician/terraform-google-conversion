@@ -477,7 +477,7 @@ func resourceBackupDRBackupPlanTgcDecoder(d *schema.ResourceData, meta interface
 					if ss, ok := raw.(map[string]interface{}); ok {
 						if raw, ok := ss["backupWindow"]; ok {
 							if bw, ok := raw.(map[string]interface{}); ok {
-								if _, ok := ss["startHourOfDay"]; !ok {
+								if _, ok := bw["startHourOfDay"]; !ok {
 									bw["startHourOfDay"] = 0
 								}
 							}

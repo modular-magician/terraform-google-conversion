@@ -28,7 +28,7 @@ func TestAccIapTunnelDestGroup(t *testing.T) {
 			Name: "TestAccIapTunnelDestGroup_iapDestgroupExample",
 		},
 		{
-			Name: "TestAccIapTunnelDestGroup_updates",
+			Name: "TestAccIapTunnelDestGroup_iapDestgroupUpdateExample",
 		},
 	}
 
