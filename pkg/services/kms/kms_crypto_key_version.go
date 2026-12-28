@@ -40,6 +40,23 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
+var kmsCryptoKeyVersionNumericProjectRegex = regexp.MustCompile(`^projects/\d+/`)
+
+// kmsCryptoKeyVersionEkmConnectionBackendOverrideDiffSuppress suppresses diffs
+// when ekm_connection_backend_override differs only by project ID vs project
+// number, because the KMS API returns the project segment from the parent
+// crypto_key resource name.
+func kmsCryptoKeyVersionEkmConnectionBackendOverrideDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
+	if old == new {
+		return true
+	}
+	if kmsCryptoKeyVersionNumericProjectRegex.MatchString(old) && kmsCryptoKeyVersionNumericProjectRegex.MatchString(new) {
+		return false
+	}
+	return tpgresource.ProjectIDDiffSuppress(k, old, new, d) ||
+		tpgresource.ProjectNumberDiffSuppress(k, old, new, d)
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -91,6 +108,12 @@ Format: ''projects/{{project}}/locations/{{location}}/keyRings/{{keyring}}/crypt
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
+						"ekm_connection_backend_override": {
+							Type:             schema.TypeString,
+							Optional:         true,
+							DiffSuppressFunc: kmsCryptoKeyVersionEkmConnectionBackendOverrideDiffSuppress,
+							Description:      `The resource name of the backend environment associated with the key material for this CryptoKeyVersion. Setting this field overrides the parent 'google_kms_crypto_key' resource's 'crypto_key_backend'. This field may be set when 'protection_level' is 'EXTERNAL_VPC'. Format: 'projects/*/locations/*/ekmConnections/*'.`,
+						},
 						"ekm_connection_key_path": {
 							Type:        schema.TypeString,
 							Optional:    true,
@@ -111,6 +134,14 @@ Format: ''projects/{{project}}/locations/{{location}}/keyRings/{{keyring}}/crypt
 				ValidateFunc: verify.ValidateEnum([]string{"PENDING_GENERATION", "ENABLED", "DISABLED", "DESTROYED", "DESTROY_SCHEDULED", "PENDING_IMPORT", "IMPORT_FAILED", ""}),
 				Description: `The current state of the CryptoKeyVersion. Note: you can only specify this field to manually 'ENABLE' or 'DISABLE' the CryptoKeyVersion,
 otherwise the value of this field is always retrieved automatically. Possible values: ["PENDING_GENERATION", "ENABLED", "DISABLED", "DESTROYED", "DESTROY_SCHEDULED", "PENDING_IMPORT", "IMPORT_FAILED"]`,
+			},
+			"trusted_wrapping_enabled": {
+				Type:     schema.TypeBool,
+				Optional: true,
+				ForceNew: true,
+				Description: `Field indicating that the key may be wrapped by a trusted key.
+This field can be set for all key purposes except 'ENCRYPT_DECRYPT', and is only valid for keys with protection level 'HSM_SINGLE_TENANT'.
+This field can only be set at creation time; changing it forces a new resource to be created.`,
 			},
 			"algorithm": {
 				Type:        schema.TypeString,
