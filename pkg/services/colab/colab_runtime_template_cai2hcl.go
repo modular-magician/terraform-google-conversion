@@ -133,7 +133,7 @@ func (c *ColabRuntimeTemplateCai2hclConverter) convertResourceData(asset caiasse
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"effective_labels": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "effective_labels": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//aiplatform.googleapis.com/projects/{{project}}/locations/{{location}}/notebookRuntimeTemplates/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenColabRuntimeTemplateName(res["name"], d, config)
@@ -145,8 +145,10 @@ func (c *ColabRuntimeTemplateCai2hclConverter) convertResourceData(asset caiasse
 	hclData["labels"] = flattenColabRuntimeTemplateLabels(res["labels"], d, config)
 	hclData["idle_shutdown_config"] = flattenColabRuntimeTemplateIdleShutdownConfig(res["idleShutdownConfig"], d, config)
 	hclData["euc_config"] = flattenColabRuntimeTemplateEucConfig(res["eucConfig"], d, config)
+	hclData["notebook_runtime_type"] = flattenColabRuntimeTemplateNotebookRuntimeType(res["notebookRuntimeType"], d, config)
 	hclData["shielded_vm_config"] = flattenColabRuntimeTemplateShieldedVmConfig(res["shieldedVmConfig"], d, config)
 	hclData["network_tags"] = flattenColabRuntimeTemplateNetworkTags(res["networkTags"], d, config)
+	hclData["reservation_affinity"] = flattenColabRuntimeTemplateReservationAffinity(res["reservationAffinity"], d, config)
 	hclData["encryption_spec"] = flattenColabRuntimeTemplateEncryptionSpec(res["encryptionSpec"], d, config)
 	hclData["software_config"] = flattenColabRuntimeTemplateSoftwareConfig(res["softwareConfig"], d, config)
 
@@ -200,6 +202,10 @@ func flattenColabRuntimeTemplateMachineSpec(v interface{}, d *schema.ResourceDat
 		flattenColabRuntimeTemplateMachineSpecAcceleratorType(original["acceleratorType"], d, config)
 	transformed["accelerator_count"] =
 		flattenColabRuntimeTemplateMachineSpecAcceleratorCount(original["acceleratorCount"], d, config)
+	transformed["gpu_partition_size"] =
+		flattenColabRuntimeTemplateMachineSpecGpuPartitionSize(original["gpuPartitionSize"], d, config)
+	transformed["tpu_topology"] =
+		flattenColabRuntimeTemplateMachineSpecTpuTopology(original["tpuTopology"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -235,6 +241,26 @@ func flattenColabRuntimeTemplateMachineSpecAcceleratorCount(v interface{}, d *sc
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenColabRuntimeTemplateMachineSpecGpuPartitionSize(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenColabRuntimeTemplateMachineSpecTpuTopology(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
 }
 
 func flattenColabRuntimeTemplateDataPersistentDiskSpec(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -309,6 +335,8 @@ func flattenColabRuntimeTemplateIdleShutdownConfig(v interface{}, d *schema.Reso
 	transformed := make(map[string]interface{})
 	transformed["idle_timeout"] =
 		flattenColabRuntimeTemplateIdleShutdownConfigIdleTimeout(original["idleTimeout"], d, config)
+	transformed["idle_shutdown_disabled"] =
+		flattenColabRuntimeTemplateIdleShutdownConfigIdleShutdownDisabled(original["idleShutdownDisabled"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -316,6 +344,10 @@ func flattenColabRuntimeTemplateIdleShutdownConfig(v interface{}, d *schema.Reso
 }
 
 func flattenColabRuntimeTemplateIdleShutdownConfigIdleTimeout(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenColabRuntimeTemplateIdleShutdownConfigIdleShutdownDisabled(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -334,6 +366,10 @@ func flattenColabRuntimeTemplateEucConfig(v interface{}, d *schema.ResourceData,
 }
 
 func flattenColabRuntimeTemplateEucConfigEucDisabled(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenColabRuntimeTemplateNotebookRuntimeType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -356,6 +392,42 @@ func flattenColabRuntimeTemplateShieldedVmConfigEnableSecureBoot(v interface{}, 
 }
 
 func flattenColabRuntimeTemplateNetworkTags(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenColabRuntimeTemplateReservationAffinity(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["consume_reservation_type"] =
+		flattenColabRuntimeTemplateReservationAffinityConsumeReservationType(original["consumeReservationType"], d, config)
+	transformed["key"] =
+		flattenColabRuntimeTemplateReservationAffinityKey(original["key"], d, config)
+	transformed["values"] =
+		flattenColabRuntimeTemplateReservationAffinityValues(original["values"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenColabRuntimeTemplateReservationAffinityConsumeReservationType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenColabRuntimeTemplateReservationAffinityKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenColabRuntimeTemplateReservationAffinityValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
