@@ -105,6 +105,29 @@ func computeReservationProjectsDiffSuppress(k, old, new string, d *schema.Resour
 	return computeReservationShareSettingsSuppress(d, false)
 }
 
+func computeReservationResourcePoliciesDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
+	if strings.HasSuffix(k, ".%") || old == "" || new == "" {
+		return false
+	}
+	// Compute Engine returns resourcePolicies values with the canonical project number
+	// (projects/<project_number>/regions/<region>/resourcePolicies/<name>), while users
+	// commonly supply a self_link or relative path using the project ID or partial path.
+	if tpgresource.CompareSelfLinkOrResourceName(k, old, new, d) {
+		return true
+	}
+	oldRel, err := tpgresource.GetRelativePath(old)
+	if err != nil {
+		return false
+	}
+	newRel, err := tpgresource.GetRelativePath(new)
+	if err != nil {
+		return false
+	}
+	oldProj, oldTail, ok1 := strings.Cut(strings.TrimPrefix(oldRel, "projects/"), "/")
+	newProj, newTail, ok2 := strings.Cut(strings.TrimPrefix(newRel, "projects/"), "/")
+	return ok1 && ok2 && oldTail != "" && oldTail == newTail && tpgresource.CompareProjectNames("", oldProj, newProj, nil)
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -226,6 +249,18 @@ func GetComputeReservationApiObject(d tpgresource.TerraformResourceData, config 
 		return nil, err
 	} else if v, ok := d.GetOkExists("enable_emergent_maintenance"); !tpgresource.IsEmptyValue(reflect.ValueOf(enableEmergentMaintenanceProp)) && (ok || !reflect.DeepEqual(v, enableEmergentMaintenanceProp)) {
 		obj["enableEmergentMaintenance"] = enableEmergentMaintenanceProp
+	}
+	schedulingTypeProp, err := expandComputeReservationSchedulingType(d.Get("scheduling_type"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("scheduling_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(schedulingTypeProp)) && (ok || !reflect.DeepEqual(v, schedulingTypeProp)) {
+		obj["schedulingType"] = schedulingTypeProp
+	}
+	resourcePoliciesProp, err := expandComputeReservationResourcePolicies(d.Get("resource_policies"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("resource_policies"); !tpgresource.IsEmptyValue(reflect.ValueOf(resourcePoliciesProp)) && (ok || !reflect.DeepEqual(v, resourcePoliciesProp)) {
+		obj["resourcePolicies"] = resourcePoliciesProp
 	}
 	paramsProp, err := expandComputeReservationParams(d.Get("params"), d, config)
 	if err != nil {
@@ -620,6 +655,21 @@ func expandComputeReservationEarlyAccessMaintenance(v interface{}, d tpgresource
 
 func expandComputeReservationEnableEmergentMaintenance(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandComputeReservationSchedulingType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeReservationResourcePolicies(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandComputeReservationParams(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
