@@ -185,16 +185,32 @@ func flattenNetworkManagementConnectivityTestSource(v interface{}, d *schema.Res
 		flattenNetworkManagementConnectivityTestSourcePort(original["port"], d, config)
 	transformed["instance"] =
 		flattenNetworkManagementConnectivityTestSourceInstance(original["instance"], d, config)
+	transformed["forwarding_rule"] =
+		flattenNetworkManagementConnectivityTestSourceForwardingRule(original["forwardingRule"], d, config)
 	transformed["gke_master_cluster"] =
 		flattenNetworkManagementConnectivityTestSourceGkeMasterCluster(original["gkeMasterCluster"], d, config)
+	transformed["fqdn"] =
+		flattenNetworkManagementConnectivityTestSourceFqdn(original["fqdn"], d, config)
 	transformed["cloud_sql_instance"] =
 		flattenNetworkManagementConnectivityTestSourceCloudSqlInstance(original["cloudSqlInstance"], d, config)
+	transformed["redis_instance"] =
+		flattenNetworkManagementConnectivityTestSourceRedisInstance(original["redisInstance"], d, config)
+	transformed["redis_cluster"] =
+		flattenNetworkManagementConnectivityTestSourceRedisCluster(original["redisCluster"], d, config)
+	transformed["gke_pod"] =
+		flattenNetworkManagementConnectivityTestSourceGkePod(original["gkePod"], d, config)
+	transformed["dms_private_connection"] =
+		flattenNetworkManagementConnectivityTestSourceDmsPrivateConnection(original["dmsPrivateConnection"], d, config)
+	transformed["datastream_private_connection"] =
+		flattenNetworkManagementConnectivityTestSourceDatastreamPrivateConnection(original["datastreamPrivateConnection"], d, config)
 	transformed["cloud_function"] =
 		flattenNetworkManagementConnectivityTestSourceCloudFunction(original["cloudFunction"], d, config)
 	transformed["app_engine_version"] =
 		flattenNetworkManagementConnectivityTestSourceAppEngineVersion(original["appEngineVersion"], d, config)
 	transformed["cloud_run_revision"] =
 		flattenNetworkManagementConnectivityTestSourceCloudRunRevision(original["cloudRunRevision"], d, config)
+	transformed["cloud_run_job"] =
+		flattenNetworkManagementConnectivityTestSourceCloudRunJob(original["cloudRunJob"], d, config)
 	transformed["network"] =
 		flattenNetworkManagementConnectivityTestSourceNetwork(original["network"], d, config)
 	transformed["network_type"] =
@@ -244,6 +260,16 @@ func flattenNetworkManagementConnectivityTestSourceInstance(v interface{}, d *sc
 	return v
 }
 
+func flattenNetworkManagementConnectivityTestSourceForwardingRule(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
 func flattenNetworkManagementConnectivityTestSourceGkeMasterCluster(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
@@ -254,7 +280,67 @@ func flattenNetworkManagementConnectivityTestSourceGkeMasterCluster(v interface{
 	return v
 }
 
+func flattenNetworkManagementConnectivityTestSourceFqdn(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
 func flattenNetworkManagementConnectivityTestSourceCloudSqlInstance(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestSourceRedisInstance(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestSourceRedisCluster(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestSourceGkePod(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestSourceDmsPrivateConnection(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestSourceDatastreamPrivateConnection(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
 	}
@@ -336,6 +422,16 @@ func flattenNetworkManagementConnectivityTestSourceCloudRunRevisionUri(v interfa
 	return v
 }
 
+func flattenNetworkManagementConnectivityTestSourceCloudRunJob(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
 func flattenNetworkManagementConnectivityTestSourceNetwork(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
@@ -392,6 +488,18 @@ func flattenNetworkManagementConnectivityTestDestination(v interface{}, d *schem
 		flattenNetworkManagementConnectivityTestDestinationGkePod(original["gkePod"], d, config)
 	transformed["network_type"] =
 		flattenNetworkManagementConnectivityTestDestinationNetworkType(original["networkType"], d, config)
+	transformed["dms_private_connection"] =
+		flattenNetworkManagementConnectivityTestDestinationDmsPrivateConnection(original["dmsPrivateConnection"], d, config)
+	transformed["datastream_private_connection"] =
+		flattenNetworkManagementConnectivityTestDestinationDatastreamPrivateConnection(original["datastreamPrivateConnection"], d, config)
+	transformed["cloud_function"] =
+		flattenNetworkManagementConnectivityTestDestinationCloudFunction(original["cloudFunction"], d, config)
+	transformed["app_engine_version"] =
+		flattenNetworkManagementConnectivityTestDestinationAppEngineVersion(original["appEngineVersion"], d, config)
+	transformed["cloud_run_revision"] =
+		flattenNetworkManagementConnectivityTestDestinationCloudRunRevision(original["cloudRunRevision"], d, config)
+	transformed["cloud_run_job"] =
+		flattenNetworkManagementConnectivityTestDestinationCloudRunJob(original["cloudRunJob"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -526,6 +634,108 @@ func flattenNetworkManagementConnectivityTestDestinationGkePod(v interface{}, d 
 }
 
 func flattenNetworkManagementConnectivityTestDestinationNetworkType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestDestinationDmsPrivateConnection(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestDestinationDatastreamPrivateConnection(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestDestinationCloudFunction(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["uri"] =
+		flattenNetworkManagementConnectivityTestDestinationCloudFunctionUri(original["uri"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenNetworkManagementConnectivityTestDestinationCloudFunctionUri(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestDestinationAppEngineVersion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["uri"] =
+		flattenNetworkManagementConnectivityTestDestinationAppEngineVersionUri(original["uri"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenNetworkManagementConnectivityTestDestinationAppEngineVersionUri(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestDestinationCloudRunRevision(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["uri"] =
+		flattenNetworkManagementConnectivityTestDestinationCloudRunRevisionUri(original["uri"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenNetworkManagementConnectivityTestDestinationCloudRunRevisionUri(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkManagementConnectivityTestDestinationCloudRunJob(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
 	return v
 }
 

@@ -37,25 +37,25 @@ func TestAccCloudTasksQueue(t *testing.T) {
 			Name: "TestAccCloudTasksQueue_cloudTasksQueueHttpTargetOauthExample",
 		},
 		{
-			Name: "TestAccCloudTasksQueue_update",
+			Name: "TestAccCloudTasksQueue_cloudTasksQueueUpdateExample",
 		},
 		{
-			Name: "TestAccCloudTasksQueue_update2Basic",
+			Name: "TestAccCloudTasksQueue_cloudTasksQueueUpdateToBasicExample",
 		},
 		{
-			Name: "TestAccCloudTasksQueue_MaxRetryDiffSuppress0s",
+			Name: "TestAccCloudTasksQueue_cloudTasksQueueMaxRetryDiffSuppress0sExample",
 		},
 		{
-			Name: "TestAccCloudTasksQueue_TimeUnitDiff",
+			Name: "TestAccCloudTasksQueue_cloudTasksQueueTimeUnitDiffExample",
+		},
+		{
+			Name: "TestAccCloudTasksQueue_cloudTasksQueuePausedExample",
 		},
 		{
 			Name: "TestAccCloudTasksQueue_HttpTargetOIDC_update",
 		},
 		{
 			Name: "TestAccCloudTasksQueue_HttpTargetOAuth_update",
-		},
-		{
-			Name: "TestAccCloudTasksQueue_paused",
 		},
 	}
 
