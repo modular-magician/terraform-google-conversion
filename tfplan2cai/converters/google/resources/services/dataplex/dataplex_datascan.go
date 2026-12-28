@@ -50,6 +50,13 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+// The API trims leading and trailing whitespace from custom instructions, so
+// compare trimmed values to avoid a permanent diff (for example, heredoc
+// strings always end in a newline).
+func dataplexDatascanCustomInstructionsDiffSuppress(_, old, new string, _ *schema.ResourceData) bool {
+	return strings.TrimSpace(old) == strings.TrimSpace(new)
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -1794,6 +1801,13 @@ func expandDataplexDatascanDataDocumentationSpec(v interface{}, d tpgresource.Te
 		transformed["generationScopes"] = transformedGenerationScopes
 	}
 
+	transformedCustomInstructions, err := expandDataplexDatascanDataDocumentationSpecCustomInstructions(original["custom_instructions"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCustomInstructions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["customInstructions"] = transformedCustomInstructions
+	}
+
 	return transformed, nil
 }
 
@@ -1806,6 +1820,10 @@ func expandDataplexDatascanDataDocumentationSpecSqlDialect(v interface{}, d tpgr
 }
 
 func expandDataplexDatascanDataDocumentationSpecGenerationScopes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataplexDatascanDataDocumentationSpecCustomInstructions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
