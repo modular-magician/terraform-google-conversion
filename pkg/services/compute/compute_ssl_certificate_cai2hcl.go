@@ -140,6 +140,7 @@ func (c *ComputeSslCertificateCai2hclConverter) convertResourceData(asset caiass
 	hclData["description"] = flattenComputeSslCertificateDescription(res["description"], d, config)
 	hclData["name"] = flattenComputeSslCertificateName(res["name"], d, config)
 	hclData["private_key"] = flattenComputeSslCertificatePrivateKey(res["privateKey"], d, config)
+	hclData["self_managed"] = flattenComputeSslCertificateSelfManaged(res["selfManaged"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -152,13 +153,6 @@ func (c *ComputeSslCertificateCai2hclConverter) convertResourceData(asset caiass
 }
 
 func flattenComputeSslCertificateCertificate(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
-	if v == nil {
-		return "unknown"
-	}
-	transformed := v.(string)
-	if transformed == "" {
-		return "unknown"
-	}
 	return v
 }
 
@@ -177,6 +171,43 @@ func flattenComputeSslCertificateName(v interface{}, d *schema.ResourceData, con
 }
 
 func flattenComputeSslCertificatePrivateKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenComputeSslCertificateSelfManaged(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["certificate"] =
+		flattenComputeSslCertificateSelfManagedCertificate(original["certificate"], d, config)
+	transformed["private_key"] =
+		flattenComputeSslCertificateSelfManagedPrivateKey(original["privateKey"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeSslCertificateSelfManagedCertificate(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenComputeSslCertificateSelfManagedPrivateKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return "unknown"
 	}

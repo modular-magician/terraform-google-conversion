@@ -150,6 +150,7 @@ func (c *GkeonpremVmwareClusterCai2hclConverter) convertResourceData(asset caias
 	hclData["auto_repair_config"] = flattenGkeonpremVmwareClusterAutoRepairConfig(res["autoRepairConfig"], d, config)
 	hclData["authorization"] = flattenGkeonpremVmwareClusterAuthorization(res["authorization"], d, config)
 	hclData["enable_control_plane_v2"] = flattenGkeonpremVmwareClusterEnableControlPlaneV2(res["enableControlPlaneV2"], d, config)
+	hclData["binary_authorization"] = flattenGkeonpremVmwareClusterBinaryAuthorization(res["binaryAuthorization"], d, config)
 	hclData["enable_advanced_cluster"] = flattenGkeonpremVmwareClusterEnableAdvancedCluster(res["enableAdvancedCluster"], d, config)
 	hclData["disable_bundled_ingress"] = flattenGkeonpremVmwareClusterDisableBundledIngress(res["disableBundledIngress"], d, config)
 	hclData["upgrade_policy"] = flattenGkeonpremVmwareClusterUpgradePolicy(res["upgradePolicy"], d, config)
@@ -859,6 +860,8 @@ func flattenGkeonpremVmwareClusterDataplaneV2(v interface{}, d *schema.ResourceD
 		flattenGkeonpremVmwareClusterDataplaneV2WindowsDataplaneV2Enabled(original["windowsDataplaneV2Enabled"], d, config)
 	transformed["advanced_networking"] =
 		flattenGkeonpremVmwareClusterDataplaneV2AdvancedNetworking(original["advancedNetworking"], d, config)
+	transformed["forward_mode"] =
+		flattenGkeonpremVmwareClusterDataplaneV2ForwardMode(original["forwardMode"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -874,6 +877,16 @@ func flattenGkeonpremVmwareClusterDataplaneV2WindowsDataplaneV2Enabled(v interfa
 }
 
 func flattenGkeonpremVmwareClusterDataplaneV2AdvancedNetworking(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenGkeonpremVmwareClusterDataplaneV2ForwardMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
 	return v
 }
 
@@ -947,6 +960,24 @@ func flattenGkeonpremVmwareClusterAuthorizationAdminUsersUsername(v interface{},
 }
 
 func flattenGkeonpremVmwareClusterEnableControlPlaneV2(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenGkeonpremVmwareClusterBinaryAuthorization(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["evaluation_mode"] =
+		flattenGkeonpremVmwareClusterBinaryAuthorizationEvaluationMode(original["evaluationMode"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenGkeonpremVmwareClusterBinaryAuthorizationEvaluationMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
