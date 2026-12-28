@@ -218,6 +218,41 @@ func expandSQLSourceRepresentationInstanceOnPremisesConfiguration(v interface{},
 		transformed["clientKey"] = transformedClientKey
 	}
 
+	transformedDmsManaged, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationDmsManaged(d.Get("dms_managed"), d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDmsManaged); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dmsManaged"] = transformedDmsManaged
+	}
+
+	transformedKind, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationKind(d.Get("kind"), d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKind); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kind"] = transformedKind
+	}
+
+	transformedSelectedObjects, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationSelectedObjects(d.Get("selected_objects"), d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSelectedObjects); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["selectedObjects"] = transformedSelectedObjects
+	}
+
+	transformedSourceInstance, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationSourceInstance(d.Get("source_instance"), d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSourceInstance); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sourceInstance"] = transformedSourceInstance
+	}
+
+	transformedSslOption, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationSslOption(d.Get("ssl_option"), d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSslOption); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sslOption"] = transformedSslOption
+	}
+
 	return transformed, nil
 }
 
@@ -250,5 +285,94 @@ func expandSQLSourceRepresentationInstanceOnPremisesConfigurationClientCertifica
 }
 
 func expandSQLSourceRepresentationInstanceOnPremisesConfigurationClientKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationDmsManaged(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationKind(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationSelectedObjects(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedDatabase, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationSelectedObjectsDatabase(original["database"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDatabase); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["database"] = transformedDatabase
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationSelectedObjectsDatabase(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationSourceInstance(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedName, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationSourceInstanceName(original["name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["name"] = transformedName
+	}
+
+	transformedRegion, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationSourceInstanceRegion(original["region"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRegion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["region"] = transformedRegion
+	}
+
+	transformedProject, err := expandSQLSourceRepresentationInstanceOnPremisesConfigurationSourceInstanceProject(original["project"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProject); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["project"] = transformedProject
+	}
+
+	return transformed, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationSourceInstanceName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationSourceInstanceRegion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationSourceInstanceProject(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandSQLSourceRepresentationInstanceOnPremisesConfigurationSslOption(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
