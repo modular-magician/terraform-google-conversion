@@ -426,6 +426,25 @@ and cannot be set if accelerator topology or accelerator topology mode is set. P
 					},
 				},
 			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
+			},
+			"resource_status": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The system status of the resource policy.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of resource policy creation. Possible values include 'INVALID', 'CREATING', 'READY', 'DELETING', and 'EXPIRED'.
+See the [API documentation](https://cloud.google.com/compute/docs/reference/rest/v1/resourcePolicies) for details.`,
+			},
 			"project": {
 				Type:     schema.TypeString,
 				Optional: true,

@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *SecurityCenterV2OrganizationMuteConfigCai2hclConverter) convertResource
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,12 +132,13 @@ func (c *SecurityCenterV2OrganizationMuteConfigCai2hclConverter) convertResource
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "most_recent_editor": struct{}{}, "name": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "crypto_key_name": struct{}{}, "most_recent_editor": struct{}{}, "name": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//securitycenter.googleapis.com/organizations/{{organization}}/locations/{{location}}/muteConfigs/{{mute_config_id}}", outputFields, hclData)
 
 	hclData["description"] = flattenSecurityCenterV2OrganizationMuteConfigDescription(res["description"], d, config)
 	hclData["filter"] = flattenSecurityCenterV2OrganizationMuteConfigFilter(res["filter"], d, config)
 	hclData["type"] = flattenSecurityCenterV2OrganizationMuteConfigType(res["type"], d, config)
+	hclData["expiry_time"] = flattenSecurityCenterV2OrganizationMuteConfigExpiryTime(res["expiryTime"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -178,6 +178,16 @@ func flattenSecurityCenterV2OrganizationMuteConfigType(v interface{}, d *schema.
 	transformed := v.(string)
 	if transformed == "" {
 		return "unknown"
+	}
+	return v
+}
+
+func flattenSecurityCenterV2OrganizationMuteConfigExpiryTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
 	}
 	return v
 }
