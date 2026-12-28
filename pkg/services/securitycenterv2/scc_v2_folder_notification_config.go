@@ -152,6 +152,13 @@ for information on how to write a filter.`,
 				Description: `Location ID of the parent organization. If not provided, 'global' will be used as the default location.`,
 				Default:     "global",
 			},
+			"crypto_key_name": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The resource name of the Cloud KMS 'CryptoKey' used to protect this
+configuration's data, if configured during Security Command Center
+activation.`,
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
@@ -163,6 +170,11 @@ for information on how to write a filter.`,
 				Computed: true,
 				Description: `The service account that needs "pubsub.topics.publish" permission to
 publish to the Pub/Sub topic.`,
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The timestamp of when the notification config was last updated.`,
 			},
 		},
 		UseJSONNumber: true,
