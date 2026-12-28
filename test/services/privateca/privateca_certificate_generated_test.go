@@ -46,6 +46,12 @@ func TestAccPrivatecaCertificate(t *testing.T) {
 			Name: "TestAccPrivatecaCertificate_privatecaCertificateWithRequestedNotBeforeTimeExample",
 		},
 		{
+			Name: "TestAccPrivatecaCertificate_privatecaCertificateRdnSequenceExample",
+		},
+		{
+			Name: "TestAccPrivatecaCertificate_privatecaCertificateRdnSequenceCustomOidExample",
+		},
+		{
 			Name: "TestAccPrivatecaCertificate_privatecaCertificateUpdate",
 		},
 	}
