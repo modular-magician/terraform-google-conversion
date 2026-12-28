@@ -28,34 +28,34 @@ func TestAccNetappStoragePool(t *testing.T) {
 			Name: "TestAccNetappStoragePool_storagePoolCreateExample",
 		},
 		{
-			Name: "TestAccNetappStoragePool_storagePoolCreateExample_update",
+			Name: "TestAccNetappStoragePool_storagePoolCreateUpdateExample",
 		},
 		{
-			Name: "TestAccNetappStoragePool_autoTieredStoragePoolCreateExample_update",
+			Name: "TestAccNetappStoragePool_autoTieredStoragePoolCreateUpdateExample",
 		},
 		{
-			Name: "TestAccNetappStoragePool_flexAutoTierStoragePoolCreateExample_update",
+			Name: "TestAccNetappStoragePool_flexAutoTierStoragePoolCreateUpdateExample",
+		},
+		{
+			Name: "TestAccNetappStoragePool_flexRegionalStoragePoolNoZoneExample",
+		},
+		{
+			Name: "TestAccNetappStoragePool_customPerformanceStoragePoolCreateUpdateExample",
+		},
+		{
+			Name: "TestAccNetappStoragePool_customPerformanceEnabledStoragePoolCreateUpdateExample",
+		},
+		{
+			Name: "TestAccNetappStoragePool_unifiedStoragePoolCreateExample",
+		},
+		{
+			Name: "TestAccNetappStoragePool_storagePoolOntapModeExample",
 		},
 		{
 			Name: "TestAccNetappStoragePool_FlexRegionalStoragePoolCreateExample_update",
 		},
 		{
-			Name: "TestAccNetappStoragePool_FlexRegionalStoragePoolNoZone",
-		},
-		{
-			Name: "TestAccNetappStoragePool_customPerformanceStoragePoolCreateExample_update",
-		},
-		{
-			Name: "TestAccNetappStoragePool_customPerformanceEnabledStoragePoolCreateExample_update",
-		},
-		{
 			Name: "TestAccNetappStoragePool_ManualQos",
-		},
-		{
-			Name: "TestAccNetappStoragePool_unifiedStoragePoolCreate",
-		},
-		{
-			Name: "TestAccNetappStoragePool_ontapMode",
 		},
 		{
 			Name: "TestAccNetappStoragePool_ScaleType",
