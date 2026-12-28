@@ -124,6 +124,24 @@ func GetVertexAIDeploymentResourcePoolApiObject(d tpgresource.TerraformResourceD
 	} else if v, ok := d.GetOkExists("dedicated_resources"); !tpgresource.IsEmptyValue(reflect.ValueOf(dedicatedResourcesProp)) && (ok || !reflect.DeepEqual(v, dedicatedResourcesProp)) {
 		obj["dedicatedResources"] = dedicatedResourcesProp
 	}
+	encryptionSpecProp, err := expandVertexAIDeploymentResourcePoolEncryptionSpec(d.Get("encryption_spec"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("encryption_spec"); !tpgresource.IsEmptyValue(reflect.ValueOf(encryptionSpecProp)) && (ok || !reflect.DeepEqual(v, encryptionSpecProp)) {
+		obj["encryptionSpec"] = encryptionSpecProp
+	}
+	serviceAccountProp, err := expandVertexAIDeploymentResourcePoolServiceAccount(d.Get("service_account"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("service_account"); !tpgresource.IsEmptyValue(reflect.ValueOf(serviceAccountProp)) && (ok || !reflect.DeepEqual(v, serviceAccountProp)) {
+		obj["serviceAccount"] = serviceAccountProp
+	}
+	disableContainerLoggingProp, err := expandVertexAIDeploymentResourcePoolDisableContainerLogging(d.Get("disable_container_logging"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("disable_container_logging"); !tpgresource.IsEmptyValue(reflect.ValueOf(disableContainerLoggingProp)) && (ok || !reflect.DeepEqual(v, disableContainerLoggingProp)) {
+		obj["disableContainerLogging"] = disableContainerLoggingProp
+	}
 
 	return resourceVertexAIDeploymentResourcePoolEncoder(d, config, obj)
 }
@@ -175,11 +193,25 @@ func expandVertexAIDeploymentResourcePoolDedicatedResources(v interface{}, d tpg
 		transformed["maxReplicaCount"] = transformedMaxReplicaCount
 	}
 
+	transformedRequiredReplicaCount, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesRequiredReplicaCount(original["required_replica_count"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRequiredReplicaCount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["requiredReplicaCount"] = transformedRequiredReplicaCount
+	}
+
 	transformedAutoscalingMetricSpecs, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesAutoscalingMetricSpecs(original["autoscaling_metric_specs"], d, config)
 	if err != nil {
 		return nil, err
 	} else if val := reflect.ValueOf(transformedAutoscalingMetricSpecs); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["autoscalingMetricSpecs"] = transformedAutoscalingMetricSpecs
+	}
+
+	transformedSpot, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesSpot(original["spot"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSpot); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["spot"] = transformedSpot
 	}
 
 	return transformed, nil
@@ -218,6 +250,27 @@ func expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpec(v interfa
 		transformed["acceleratorCount"] = transformedAcceleratorCount
 	}
 
+	transformedGpuPartitionSize, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecGpuPartitionSize(original["gpu_partition_size"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGpuPartitionSize); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gpuPartitionSize"] = transformedGpuPartitionSize
+	}
+
+	transformedTpuTopology, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecTpuTopology(original["tpu_topology"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTpuTopology); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tpuTopology"] = transformedTpuTopology
+	}
+
+	transformedReservationAffinity, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecReservationAffinity(original["reservation_affinity"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedReservationAffinity); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["reservationAffinity"] = transformedReservationAffinity
+	}
+
 	return transformed, nil
 }
 
@@ -233,11 +286,71 @@ func expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecAccelerato
 	return v, nil
 }
 
+func expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecGpuPartitionSize(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecTpuTopology(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecReservationAffinity(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedReservationAffinityType, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecReservationAffinityReservationAffinityType(original["reservation_affinity_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedReservationAffinityType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["reservationAffinityType"] = transformedReservationAffinityType
+	}
+
+	transformedKey, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecReservationAffinityKey(original["key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["key"] = transformedKey
+	}
+
+	transformedValues, err := expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecReservationAffinityValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecReservationAffinityReservationAffinityType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecReservationAffinityKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolDedicatedResourcesMachineSpecReservationAffinityValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandVertexAIDeploymentResourcePoolDedicatedResourcesMinReplicaCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
 func expandVertexAIDeploymentResourcePoolDedicatedResourcesMaxReplicaCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolDedicatedResourcesRequiredReplicaCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -278,5 +391,43 @@ func expandVertexAIDeploymentResourcePoolDedicatedResourcesAutoscalingMetricSpec
 }
 
 func expandVertexAIDeploymentResourcePoolDedicatedResourcesAutoscalingMetricSpecsTarget(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolDedicatedResourcesSpot(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolEncryptionSpec(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKmsKeyName, err := expandVertexAIDeploymentResourcePoolEncryptionSpecKmsKeyName(original["kms_key_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyName"] = transformedKmsKeyName
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIDeploymentResourcePoolEncryptionSpecKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolServiceAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIDeploymentResourcePoolDisableContainerLogging(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
