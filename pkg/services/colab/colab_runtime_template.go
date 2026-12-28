@@ -164,6 +164,12 @@ func ResourceColabRuntimeTemplate() *schema.Resource {
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
+						"idle_shutdown_disabled": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `Whether Idle Shutdown is disabled in this NotebookRuntimeTemplate.`,
+						},
 						"idle_timeout": {
 							Type:        schema.TypeString,
 							Computed:    true,
@@ -205,12 +211,28 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 							ForceNew:    true,
 							Description: `The type of hardware accelerator used by the runtime. If specified, acceleratorCount must also be specified.`,
 						},
+						"gpu_partition_size": {
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
+							Description: `The Nvidia GPU partition size. When specified, the requested accelerators will be partitioned into smaller GPU partitions.
+For example, if the request is for 8 units of NVIDIA A100 GPUs, and gpu_partition_size="1g.10gb", the service will create 8 * 7 = 56 partitioned MIG instances.
+The partition size must be a value supported by the requested accelerator.
+Refer to [Nvidia GPU Partitioning](https://cloud.google.com/kubernetes-engine/docs/how-to/gpus-multi#multi-instance_gpu_partitions) for the available partition sizes.
+If set, the accelerator_count should be set to 1.`,
+						},
 						"machine_type": {
 							Type:        schema.TypeString,
 							Computed:    true,
 							Optional:    true,
 							ForceNew:    true,
 							Description: `The Compute Engine machine type selected for the runtime.`,
+						},
+						"tpu_topology": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `The topology of the TPUs. Corresponds to the TPU topologies available from GKE. (Example: tpu_topology: "2x2x1").`,
 						},
 					},
 				},
@@ -262,6 +284,52 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Description: `Applies the given Compute Engine tags to the runtime.`,
 				Elem: &schema.Schema{
 					Type: schema.TypeString,
+				},
+			},
+			"notebook_runtime_type": {
+				Type:         schema.TypeString,
+				Computed:     true,
+				Optional:     true,
+				ForceNew:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"USER_DEFINED", "ONE_CLICK", ""}),
+				Description:  `The type of the notebook runtime template. Possible values: ["USER_DEFINED", "ONE_CLICK"]`,
+			},
+			"reservation_affinity": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Reservation Affinity of the notebook runtime template.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"consume_reservation_type": {
+							Type:         schema.TypeString,
+							Required:     true,
+							ForceNew:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"RESERVATION_NONE", "RESERVATION_ANY", "RESERVATION_SPECIFIC"}),
+							Description: `Specifies the type of reservation from which this instance can consume resources:
+RESERVATION_NONE, RESERVATION_ANY, or RESERVATION_SPECIFIC. Possible values: ["RESERVATION_NONE", "RESERVATION_ANY", "RESERVATION_SPECIFIC"]`,
+						},
+						"key": {
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
+							Description: `Corresponds to the label key of a reservation resource. To target a
+RESERVATION_SPECIFIC by name, use compute.googleapis.com/reservation-name
+as the key and specify the name of your reservation as its value.`,
+						},
+						"values": {
+							Type:     schema.TypeList,
+							Optional: true,
+							ForceNew: true,
+							Description: `Corresponds to the label values of a reservation resource. This must be the
+full path name of Reservation.`,
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+						},
+					},
 				},
 			},
 			"shielded_vm_config": {
@@ -357,6 +425,11 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 					},
 				},
 			},
+			"create_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Timestamp when this NotebookRuntimeTemplate was created.`,
+			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
 				Computed:    true,
@@ -370,6 +443,11 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Timestamp when this NotebookRuntimeTemplate was most recently updated.`,
 			},
 			"project": {
 				Type:     schema.TypeString,

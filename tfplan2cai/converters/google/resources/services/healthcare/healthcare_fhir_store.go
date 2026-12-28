@@ -475,6 +475,13 @@ func expandHealthcareFhirStoreStreamConfigs(v interface{}, d tpgresource.Terrafo
 			transformed["bigqueryDestination"] = transformedBigqueryDestination
 		}
 
+		transformedDeidentifiedStoreDestination, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestination(original["deidentified_store_destination"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDeidentifiedStoreDestination); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["deidentifiedStoreDestination"] = transformedDeidentifiedStoreDestination
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -596,6 +603,432 @@ func expandHealthcareFhirStoreStreamConfigsBigqueryDestinationSchemaConfigLastUp
 
 func expandHealthcareFhirStoreStreamConfigsBigqueryDestinationSchemaConfigLastUpdatedPartitionConfigExpirationMs(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestination(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedStore, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationStore(original["store"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStore); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["store"] = transformedStore
+	}
+
+	transformedConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfig(original["config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["config"] = transformedConfig
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationStore(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedFhir, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhir(original["fhir"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["fhir"] = transformedFhir
+	}
+
+	transformedText, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigText(original["text"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["text"] = transformedText
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhir(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDefaultKeepExtensions, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirDefaultKeepExtensions(original["default_keep_extensions"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["defaultKeepExtensions"] = transformedDefaultKeepExtensions
+	}
+
+	transformedFieldMetadataList, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataList(original["field_metadata_list"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFieldMetadataList); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["fieldMetadataList"] = transformedFieldMetadataList
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirDefaultKeepExtensions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataList(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedPaths, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListPaths(original["paths"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPaths); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["paths"] = transformedPaths
+		}
+
+		transformedAction, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListAction(original["action"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAction); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["action"] = transformedAction
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListPaths(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListAction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigText(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedTransformations, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformations(original["transformations"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTransformations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["transformations"] = transformedTransformations
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedInfoTypes, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsInfoTypes(original["info_types"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedInfoTypes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["infoTypes"] = transformedInfoTypes
+		}
+
+		transformedRedactConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsRedactConfig(original["redact_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["redactConfig"] = transformedRedactConfig
+		}
+
+		transformedCharacterMaskConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfig(original["character_mask_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["characterMaskConfig"] = transformedCharacterMaskConfig
+		}
+
+		transformedDateShiftConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfig(original["date_shift_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["dateShiftConfig"] = transformedDateShiftConfig
+		}
+
+		transformedCryptoHashConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfig(original["crypto_hash_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["cryptoHashConfig"] = transformedCryptoHashConfig
+		}
+
+		transformedReplaceWithInfoTypeConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsReplaceWithInfoTypeConfig(original["replace_with_info_type_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["replaceWithInfoTypeConfig"] = transformedReplaceWithInfoTypeConfig
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsInfoTypes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsRedactConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedMaskingCharacter, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfigMaskingCharacter(original["masking_character"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMaskingCharacter); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["maskingCharacter"] = transformedMaskingCharacter
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfigMaskingCharacter(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKmsWrapped, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrapped(original["kms_wrapped"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsWrapped); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsWrapped"] = transformedKmsWrapped
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrapped(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedWrappedKey, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedWrappedKey(original["wrapped_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedWrappedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["wrappedKey"] = transformedWrappedKey
+	}
+
+	transformedCryptoKey, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedCryptoKey(original["crypto_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCryptoKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cryptoKey"] = transformedCryptoKey
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedWrappedKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedCryptoKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKmsWrapped, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrapped(original["kms_wrapped"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsWrapped); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsWrapped"] = transformedKmsWrapped
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrapped(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedWrappedKey, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedWrappedKey(original["wrapped_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedWrappedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["wrappedKey"] = transformedWrappedKey
+	}
+
+	transformedCryptoKey, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedCryptoKey(original["crypto_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCryptoKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cryptoKey"] = transformedCryptoKey
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedWrappedKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedCryptoKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsReplaceWithInfoTypeConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
 }
 
 func expandHealthcareFhirStoreDefaultSearchHandlingStrict(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
