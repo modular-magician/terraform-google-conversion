@@ -148,7 +148,7 @@ func (c *IAMBetaWorkloadIdentityPoolProviderCai2hclConverter) convertResourceDat
 		return nil, nil
 	}
 
-	outputFields := map[string]struct{}{"name": struct{}{}, "state": struct{}{}}
+	outputFields := map[string]struct{}{"expire_time": struct{}{}, "name": struct{}{}, "state": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//iam.googleapis.com/projects/{{project}}/locations/global/workloadIdentityPools/{{workload_identity_pool_id}}/providers/{{workload_identity_pool_provider_id}}", outputFields, hclData)
 
 	hclData["display_name"] = flattenIAMBetaWorkloadIdentityPoolProviderDisplayName(res["displayName"], d, config)
