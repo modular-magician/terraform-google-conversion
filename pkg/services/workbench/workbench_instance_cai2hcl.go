@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *WorkbenchInstanceCai2hclConverter) convertResourceData(asset caiasset.A
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,7 +132,7 @@ func (c *WorkbenchInstanceCai2hclConverter) convertResourceData(asset caiasset.A
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "creator": struct{}{}, "effective_labels": struct{}{}, "health_info": struct{}{}, "health_state": struct{}{}, "proxy_uri": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}, "upgrade_history": struct{}{}}
+	outputFields := map[string]struct{}{"create_time": struct{}{}, "creator": struct{}{}, "effective_labels": struct{}{}, "health_info": struct{}{}, "health_state": struct{}{}, "proxy_uri": struct{}{}, "satisfies_pzi": struct{}{}, "satisfies_pzs": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "third_party_proxy_url": struct{}{}, "update_time": struct{}{}, "upgrade_history": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//notebooks.googleapis.com/projects/{{project}}/locations/{{location}}/instances/{{name}}", outputFields, hclData)
 
 	hclData["gce_setup"] = flattenWorkbenchInstanceGceSetup(res["gceSetup"], d, config)
@@ -186,6 +185,8 @@ func flattenWorkbenchInstanceGceSetup(v interface{}, d *schema.ResourceData, con
 		flattenWorkbenchInstanceGceSetupMetadata(original["metadata"], d, config)
 	transformed["enable_ip_forwarding"] =
 		flattenWorkbenchInstanceGceSetupEnableIpForwarding(original["enableIpForwarding"], d, config)
+	transformed["gpu_driver_config"] =
+		flattenWorkbenchInstanceGceSetupGpuDriverConfig(original["gpuDriverConfig"], d, config)
 	transformed["confidential_instance_config"] =
 		flattenWorkbenchInstanceGceSetupConfidentialInstanceConfig(original["confidentialInstanceConfig"], d, config)
 	transformed["reservation_affinity"] =
@@ -289,8 +290,39 @@ func flattenWorkbenchInstanceGceSetupServiceAccountsEmail(v interface{}, d *sche
 	return v
 }
 
+// Preserve configured project/name/family from state because GET resolves a
+// configured family to a concrete image name (which would trigger ForceNew drift),
+// while still refreshing output-only image_description and image_id. Guard d != nil
+// for callers without ResourceData (such as CAI conversion).
 func flattenWorkbenchInstanceGceSetupVmImage(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
-	return d.Get("gce_setup.0.vm_image")
+	original, ok := v.(map[string]interface{})
+	if !ok || len(original) == 0 {
+		if d != nil {
+			return d.Get("gce_setup.0.vm_image")
+		}
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	if d != nil {
+		if existing, ok := d.Get("gce_setup.0.vm_image").([]interface{}); ok && len(existing) > 0 {
+			if existingMap, ok := existing[0].(map[string]interface{}); ok {
+				for k, val := range existingMap {
+					transformed[k] = val
+				}
+			}
+		}
+	}
+	hasConfiguredImage := (transformed["project"] != nil && transformed["project"] != "") ||
+		(transformed["name"] != nil && transformed["name"] != "") ||
+		(transformed["family"] != nil && transformed["family"] != "")
+	if !hasConfiguredImage {
+		transformed["project"] = original["project"]
+		transformed["name"] = original["name"]
+		transformed["family"] = original["family"]
+	}
+	transformed["image_description"] = original["imageDescription"]
+	transformed["image_id"] = original["imageId"]
+	return []interface{}{transformed}
 }
 
 func flattenWorkbenchInstanceGceSetupContainerImage(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -438,6 +470,7 @@ func flattenWorkbenchInstanceGceSetupNetworkInterfaces(v interface{}, d *schema.
 			"subnet":         flattenWorkbenchInstanceGceSetupNetworkInterfacesSubnet(original["subnet"], d, config),
 			"nic_type":       flattenWorkbenchInstanceGceSetupNetworkInterfacesNicType(original["nicType"], d, config),
 			"access_configs": flattenWorkbenchInstanceGceSetupNetworkInterfacesAccessConfigs(original["accessConfigs"], d, config),
+			"internal_ip":    flattenWorkbenchInstanceGceSetupNetworkInterfacesInternalIp(original["internalIp"], d, config),
 		})
 	}
 	return transformed
@@ -485,6 +518,10 @@ func flattenWorkbenchInstanceGceSetupNetworkInterfacesAccessConfigsExternalIp(v 
 	return v
 }
 
+func flattenWorkbenchInstanceGceSetupNetworkInterfacesInternalIp(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenWorkbenchInstanceGceSetupDisablePublicIp(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
@@ -498,6 +535,33 @@ func flattenWorkbenchInstanceGceSetupMetadata(v interface{}, d *schema.ResourceD
 }
 
 func flattenWorkbenchInstanceGceSetupEnableIpForwarding(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenWorkbenchInstanceGceSetupGpuDriverConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["enable_gpu_driver"] =
+		flattenWorkbenchInstanceGceSetupGpuDriverConfigEnableGpuDriver(original["enableGpuDriver"], d, config)
+	transformed["custom_gpu_driver_path"] =
+		flattenWorkbenchInstanceGceSetupGpuDriverConfigCustomGpuDriverPath(original["customGpuDriverPath"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenWorkbenchInstanceGceSetupGpuDriverConfigEnableGpuDriver(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenWorkbenchInstanceGceSetupGpuDriverConfigCustomGpuDriverPath(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
 	return v
 }
 
