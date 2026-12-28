@@ -118,6 +118,12 @@ func GetDataprocSessionTemplateApiObject(d tpgresource.TerraformResourceData, co
 	} else if v, ok := d.GetOkExists("name"); !tpgresource.IsEmptyValue(reflect.ValueOf(nameProp)) && (ok || !reflect.DeepEqual(v, nameProp)) {
 		obj["name"] = nameProp
 	}
+	descriptionProp, err := expandDataprocSessionTemplateDescription(d.Get("description"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("description"); !tpgresource.IsEmptyValue(reflect.ValueOf(descriptionProp)) && (ok || !reflect.DeepEqual(v, descriptionProp)) {
+		obj["description"] = descriptionProp
+	}
 	runtimeConfigProp, err := expandDataprocSessionTemplateRuntimeConfig(d.Get("runtime_config"), d, config)
 	if err != nil {
 		return nil, err
@@ -153,6 +159,10 @@ func GetDataprocSessionTemplateApiObject(d tpgresource.TerraformResourceData, co
 }
 
 func expandDataprocSessionTemplateName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocSessionTemplateDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -196,6 +206,27 @@ func expandDataprocSessionTemplateRuntimeConfig(v interface{}, d tpgresource.Ter
 		transformed["effective_properties"] = transformedEffectiveProperties
 	}
 
+	transformedRepositoryConfig, err := expandDataprocSessionTemplateRuntimeConfigRepositoryConfig(original["repository_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRepositoryConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["repositoryConfig"] = transformedRepositoryConfig
+	}
+
+	transformedAutotuningConfig, err := expandDataprocSessionTemplateRuntimeConfigAutotuningConfig(original["autotuning_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAutotuningConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["autotuningConfig"] = transformedAutotuningConfig
+	}
+
+	transformedCohort, err := expandDataprocSessionTemplateRuntimeConfigCohort(original["cohort"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCohort); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cohort"] = transformedCohort
+	}
+
 	return transformed, nil
 }
 
@@ -227,6 +258,84 @@ func expandDataprocSessionTemplateRuntimeConfigEffectiveProperties(v interface{}
 		m[k] = val.(string)
 	}
 	return m, nil
+}
+
+func expandDataprocSessionTemplateRuntimeConfigRepositoryConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedPypiRepositoryConfig, err := expandDataprocSessionTemplateRuntimeConfigRepositoryConfigPypiRepositoryConfig(original["pypi_repository_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPypiRepositoryConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pypiRepositoryConfig"] = transformedPypiRepositoryConfig
+	}
+
+	return transformed, nil
+}
+
+func expandDataprocSessionTemplateRuntimeConfigRepositoryConfigPypiRepositoryConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedPypiRepository, err := expandDataprocSessionTemplateRuntimeConfigRepositoryConfigPypiRepositoryConfigPypiRepository(original["pypi_repository"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPypiRepository); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pypiRepository"] = transformedPypiRepository
+	}
+
+	return transformed, nil
+}
+
+func expandDataprocSessionTemplateRuntimeConfigRepositoryConfigPypiRepositoryConfigPypiRepository(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocSessionTemplateRuntimeConfigAutotuningConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedScenarios, err := expandDataprocSessionTemplateRuntimeConfigAutotuningConfigScenarios(original["scenarios"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedScenarios); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["scenarios"] = transformedScenarios
+	}
+
+	return transformed, nil
+}
+
+func expandDataprocSessionTemplateRuntimeConfigAutotuningConfigScenarios(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataprocSessionTemplateRuntimeConfigCohort(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandDataprocSessionTemplateEnvironmentConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -312,11 +421,25 @@ func expandDataprocSessionTemplateEnvironmentConfigExecutionConfig(v interface{}
 		transformed["stagingBucket"] = transformedStagingBucket
 	}
 
+	transformedNetworkUri, err := expandDataprocSessionTemplateEnvironmentConfigExecutionConfigNetworkUri(original["network_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNetworkUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["networkUri"] = transformedNetworkUri
+	}
+
 	transformedSubnetworkUri, err := expandDataprocSessionTemplateEnvironmentConfigExecutionConfigSubnetworkUri(original["subnetwork_uri"], d, config)
 	if err != nil {
 		return nil, err
 	} else if val := reflect.ValueOf(transformedSubnetworkUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["subnetworkUri"] = transformedSubnetworkUri
+	}
+
+	transformedResourceManagerTags, err := expandDataprocSessionTemplateEnvironmentConfigExecutionConfigResourceManagerTags(original["resource_manager_tags"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResourceManagerTags); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resourceManagerTags"] = transformedResourceManagerTags
 	}
 
 	transformedAuthenticationConfig, err := expandDataprocSessionTemplateEnvironmentConfigExecutionConfigAuthenticationConfig(original["authentication_config"], d, config)
@@ -353,8 +476,23 @@ func expandDataprocSessionTemplateEnvironmentConfigExecutionConfigStagingBucket(
 	return v, nil
 }
 
+func expandDataprocSessionTemplateEnvironmentConfigExecutionConfigNetworkUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandDataprocSessionTemplateEnvironmentConfigExecutionConfigSubnetworkUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandDataprocSessionTemplateEnvironmentConfigExecutionConfigResourceManagerTags(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandDataprocSessionTemplateEnvironmentConfigExecutionConfigAuthenticationConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
