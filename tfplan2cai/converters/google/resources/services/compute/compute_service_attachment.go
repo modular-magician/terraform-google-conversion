@@ -240,6 +240,12 @@ func GetComputeServiceAttachmentApiObject(d tpgresource.TerraformResourceData, c
 	} else if v, ok := d.GetOkExists("propagated_connection_limit"); !tpgresource.IsEmptyValue(reflect.ValueOf(propagatedConnectionLimitProp)) && (ok || !reflect.DeepEqual(v, propagatedConnectionLimitProp)) {
 		obj["propagatedConnectionLimit"] = propagatedConnectionLimitProp
 	}
+	metadataProp, err := expandComputeServiceAttachmentMetadata(d.Get("metadata"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("metadata"); ok || (v != nil && !reflect.DeepEqual(v, metadataProp)) {
+		obj["metadata"] = metadataProp
+	}
 	regionProp, err := expandComputeServiceAttachmentRegion(d.Get("region"), d, config)
 	if err != nil {
 		return nil, err
@@ -426,6 +432,17 @@ func expandComputeServiceAttachmentReconcileConnections(v interface{}, d tpgreso
 
 func expandComputeServiceAttachmentPropagatedConnectionLimit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandComputeServiceAttachmentMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
 }
 
 func expandComputeServiceAttachmentRegion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
