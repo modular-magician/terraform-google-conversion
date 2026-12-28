@@ -130,6 +130,18 @@ func GetBigqueryReservationReservationAssignmentApiObject(d tpgresource.Terrafor
 	} else if v, ok := d.GetOkExists("principal"); !tpgresource.IsEmptyValue(reflect.ValueOf(principalProp)) && (ok || !reflect.DeepEqual(v, principalProp)) {
 		obj["principal"] = principalProp
 	}
+	precedenceProp, err := expandBigqueryReservationReservationAssignmentPrecedence(d.Get("precedence"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("precedence"); !tpgresource.IsEmptyValue(reflect.ValueOf(precedenceProp)) && (ok || !reflect.DeepEqual(v, precedenceProp)) {
+		obj["precedence"] = precedenceProp
+	}
+	conditionProp, err := expandBigqueryReservationReservationAssignmentCondition(d.Get("condition"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("condition"); !tpgresource.IsEmptyValue(reflect.ValueOf(conditionProp)) && (ok || !reflect.DeepEqual(v, conditionProp)) {
+		obj["condition"] = conditionProp
+	}
 	schedulingPolicyProp, err := expandBigqueryReservationReservationAssignmentSchedulingPolicy(d.Get("scheduling_policy"), d, config)
 	if err != nil {
 		return nil, err
@@ -149,6 +161,58 @@ func expandBigqueryReservationReservationAssignmentJobType(v interface{}, d tpgr
 }
 
 func expandBigqueryReservationReservationAssignmentPrincipal(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryReservationReservationAssignmentPrecedence(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryReservationReservationAssignmentCondition(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedExpression, err := expandBigqueryReservationReservationAssignmentConditionExpression(original["expression"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedExpression); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["expression"] = transformedExpression
+	}
+
+	transformedTitle, err := expandBigqueryReservationReservationAssignmentConditionTitle(original["title"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTitle); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["title"] = transformedTitle
+	}
+
+	transformedDescription, err := expandBigqueryReservationReservationAssignmentConditionDescription(original["description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["description"] = transformedDescription
+	}
+
+	return transformed, nil
+}
+
+func expandBigqueryReservationReservationAssignmentConditionExpression(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryReservationReservationAssignmentConditionTitle(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryReservationReservationAssignmentConditionDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
