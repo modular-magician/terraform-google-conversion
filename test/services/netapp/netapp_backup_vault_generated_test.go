@@ -25,7 +25,7 @@ func TestAccNetappBackupVault(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccNetappBackupVault_NetappBackupVaultExample_update",
+			Name: "TestAccNetappBackupVault_netappBackupVaultUpdateExample",
 		},
 		{
 			Name: "TestAccNetappBackupVault_withKmsConfig",

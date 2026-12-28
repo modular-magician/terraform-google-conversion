@@ -169,6 +169,7 @@ func (c *ComputeRegionBackendServiceCai2hclConverter) convertResourceData(asset 
 	hclData["ip_address_selection_policy"] = flattenComputeRegionBackendServiceIpAddressSelectionPolicy(res["ipAddressSelectionPolicy"], d, config)
 	hclData["load_balancing_scheme"] = flattenComputeRegionBackendServiceLoadBalancingScheme(res["loadBalancingScheme"], d, config)
 	hclData["locality_lb_policy"] = flattenComputeRegionBackendServiceLocalityLbPolicy(res["localityLbPolicy"], d, config)
+	hclData["locality_lb_policies"] = flattenComputeRegionBackendServiceLocalityLbPolicies(res["localityLbPolicies"], d, config)
 	hclData["name"] = flattenComputeRegionBackendServiceName(res["name"], d, config)
 	hclData["custom_metrics"] = flattenComputeRegionBackendServiceCustomMetrics(res["customMetrics"], d, config)
 	hclData["network_pass_through_lb_traffic_policy"] = flattenComputeRegionBackendServiceNetworkPassThroughLbTrafficPolicy(res["networkPassThroughLbTrafficPolicy"], d, config)
@@ -188,6 +189,9 @@ func (c *ComputeRegionBackendServiceCai2hclConverter) convertResourceData(asset 
 	hclData["params"] = flattenComputeRegionBackendServiceParams(res["params"], d, config)
 	hclData["service_lb_policy"] = flattenComputeRegionBackendServiceServiceLbPolicy(res["serviceLbPolicy"], d, config)
 	hclData["tls_settings"] = flattenComputeRegionBackendServiceTlsSettings(res["tlsSettings"], d, config)
+	hclData["max_stream_duration"] = flattenComputeRegionBackendServiceMaxStreamDuration(res["maxStreamDuration"], d, config)
+	hclData["security_settings"] = flattenComputeRegionBackendServiceSecuritySettings(res["securitySettings"], d, config)
+	hclData["metadatas"] = flattenComputeRegionBackendServiceMetadatas(res["metadatas"], d, config)
 	hclData["region"] = flattenComputeRegionBackendServiceRegion(res["region"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
@@ -232,6 +236,7 @@ func flattenComputeRegionBackendServiceBackend(v interface{}, d *schema.Resource
 		transformed.Add(map[string]interface{}{
 			"balancing_mode":                      flattenComputeRegionBackendServiceBackendBalancingMode(original["balancingMode"], d, config),
 			"capacity_scaler":                     flattenComputeRegionBackendServiceBackendCapacityScaler(original["capacityScaler"], d, config),
+			"preference":                          flattenComputeRegionBackendServiceBackendPreference(original["preference"], d, config),
 			"description":                         flattenComputeRegionBackendServiceBackendDescription(original["description"], d, config),
 			"failover":                            flattenComputeRegionBackendServiceBackendFailover(original["failover"], d, config),
 			"group":                               flattenComputeRegionBackendServiceBackendGroup(original["group"], d, config),
@@ -257,6 +262,10 @@ func flattenComputeRegionBackendServiceBackendBalancingMode(v interface{}, d *sc
 }
 
 func flattenComputeRegionBackendServiceBackendCapacityScaler(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeRegionBackendServiceBackendPreference(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -1039,6 +1048,82 @@ func flattenComputeRegionBackendServiceLoadBalancingScheme(v interface{}, d *sch
 }
 
 func flattenComputeRegionBackendServiceLocalityLbPolicy(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeRegionBackendServiceLocalityLbPolicies(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"policy":        flattenComputeRegionBackendServiceLocalityLbPoliciesPolicy(original["policy"], d, config),
+			"custom_policy": flattenComputeRegionBackendServiceLocalityLbPoliciesCustomPolicy(original["customPolicy"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenComputeRegionBackendServiceLocalityLbPoliciesPolicy(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["name"] =
+		flattenComputeRegionBackendServiceLocalityLbPoliciesPolicyName(original["name"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeRegionBackendServiceLocalityLbPoliciesPolicyName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeRegionBackendServiceLocalityLbPoliciesCustomPolicy(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["name"] =
+		flattenComputeRegionBackendServiceLocalityLbPoliciesCustomPolicyName(original["name"], d, config)
+	transformed["data"] =
+		flattenComputeRegionBackendServiceLocalityLbPoliciesCustomPolicyData(original["data"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeRegionBackendServiceLocalityLbPoliciesCustomPolicyName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenComputeRegionBackendServiceLocalityLbPoliciesCustomPolicyData(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
 	return v
 }
 
@@ -1977,6 +2062,85 @@ func flattenComputeRegionBackendServiceTlsSettingsIdentity(v interface{}, d *sch
 	if strVal, ok := v.(string); ok && strVal == "" {
 		return nil
 	}
+	return v
+}
+
+func flattenComputeRegionBackendServiceMaxStreamDuration(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["seconds"] =
+		flattenComputeRegionBackendServiceMaxStreamDurationSeconds(original["seconds"], d, config)
+	transformed["nanos"] =
+		flattenComputeRegionBackendServiceMaxStreamDurationNanos(original["nanos"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeRegionBackendServiceMaxStreamDurationSeconds(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenComputeRegionBackendServiceMaxStreamDurationNanos(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenComputeRegionBackendServiceSecuritySettings(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["client_tls_policy"] =
+		flattenComputeRegionBackendServiceSecuritySettingsClientTlsPolicy(original["clientTlsPolicy"], d, config)
+	transformed["subject_alt_names"] =
+		flattenComputeRegionBackendServiceSecuritySettingsSubjectAltNames(original["subjectAltNames"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeRegionBackendServiceSecuritySettingsClientTlsPolicy(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	relative, err := tpgresource.GetRelativePath(v.(string))
+	if err != nil {
+		return v
+	}
+	return relative
+}
+
+func flattenComputeRegionBackendServiceSecuritySettingsSubjectAltNames(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeRegionBackendServiceMetadatas(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
