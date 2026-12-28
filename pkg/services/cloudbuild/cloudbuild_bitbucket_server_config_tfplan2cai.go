@@ -153,6 +153,12 @@ func GetCloudBuildBitbucketServerConfigCaiObject(d tpgresource.TerraformResource
 	} else if v, ok := d.GetOkExists("peered_network"); !tpgresource.IsEmptyValue(reflect.ValueOf(peeredNetworkProp)) && (ok || !reflect.DeepEqual(v, peeredNetworkProp)) {
 		obj["peeredNetwork"] = peeredNetworkProp
 	}
+	peeredNetworkIpRangeProp, err := expandCloudBuildBitbucketServerConfigPeeredNetworkIpRange(d.Get("peered_network_ip_range"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("peered_network_ip_range"); !tpgresource.IsEmptyValue(reflect.ValueOf(peeredNetworkIpRangeProp)) && (ok || !reflect.DeepEqual(v, peeredNetworkIpRangeProp)) {
+		obj["peeredNetworkIpRange"] = peeredNetworkIpRangeProp
+	}
 	sslCaProp, err := expandCloudBuildBitbucketServerConfigSslCa(d.Get("ssl_ca"), d, config)
 	if err != nil {
 		return nil, err
@@ -278,6 +284,10 @@ func expandCloudBuildBitbucketServerConfigConnectedRepositoriesRepoSlug(v interf
 }
 
 func expandCloudBuildBitbucketServerConfigPeeredNetwork(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudBuildBitbucketServerConfigPeeredNetworkIpRange(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

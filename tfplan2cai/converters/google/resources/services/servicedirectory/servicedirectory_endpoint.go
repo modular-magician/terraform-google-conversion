@@ -226,11 +226,6 @@ func GetServiceDirectoryEndpointApiObject(d tpgresource.TerraformResourceData, c
 		obj["network"] = networkProp
 	}
 
-	return resourceServiceDirectoryEndpointEncoder(d, config, obj)
-}
-
-func resourceServiceDirectoryEndpointEncoder(d tpgresource.TerraformResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
-
 	return obj, nil
 }
 
