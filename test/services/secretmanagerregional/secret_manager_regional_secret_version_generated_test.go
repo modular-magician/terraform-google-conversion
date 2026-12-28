@@ -47,10 +47,10 @@ func TestAccSecretManagerRegionalRegionalSecretVersion(t *testing.T) {
 			Name: "TestAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionDeletionPolicyDisableExample",
 		},
 		{
-			Name: "TestAccSecretManagerRegionalRegionalSecretVersion_update",
+			Name: "TestAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionUpdateExample",
 		},
 		{
-			Name: "TestAccSecretManagerRegionalRegionalSecretVersion_cmekOutputOnly",
+			Name: "TestAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionCmekOutputOnlyExample",
 		},
 		{
 			Name: "TestAccSecretManagerRegionalRegionalSecretVersion_neitherSecretDataSet",

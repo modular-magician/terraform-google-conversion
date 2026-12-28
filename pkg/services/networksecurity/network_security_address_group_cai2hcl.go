@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *NetworkSecurityAddressGroupCai2hclConverter) convertResourceData(asset 
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -141,6 +140,7 @@ func (c *NetworkSecurityAddressGroupCai2hclConverter) convertResourceData(asset 
 	hclData["type"] = flattenNetworkSecurityAddressGroupType(res["type"], d, config)
 	hclData["items"] = flattenNetworkSecurityAddressGroupItems(res["items"], d, config)
 	hclData["capacity"] = flattenNetworkSecurityAddressGroupCapacity(res["capacity"], d, config)
+	hclData["purpose"] = flattenNetworkSecurityAddressGroupPurpose(res["purpose"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -192,4 +192,8 @@ func flattenNetworkSecurityAddressGroupCapacity(v interface{}, d *schema.Resourc
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenNetworkSecurityAddressGroupPurpose(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
