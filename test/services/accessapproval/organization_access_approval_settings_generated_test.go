@@ -25,7 +25,7 @@ func TestAccAccessApprovalOrganizationSettings(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccAccessApprovalSettings/organization",
+			Name: "TestAccAccessApprovalSettings/OrganizationSettings_updateExample",
 		},
 	}
 
