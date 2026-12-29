@@ -342,6 +342,43 @@ organize and group your datasets.
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
+			"linked_dataset_source": {
+				Type:     schema.TypeList,
+				Optional: true,
+				ForceNew: true,
+				Description: `The source dataset reference when the dataset is of type 'LINKED'. For all other dataset
+types it is not set. This field cannot be updated once it is set.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"source_dataset": {
+							Type:        schema.TypeList,
+							Required:    true,
+							ForceNew:    true,
+							Description: `The source dataset reference.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"dataset_id": {
+										Type:        schema.TypeString,
+										Required:    true,
+										ForceNew:    true,
+										Description: `The ID of the source dataset, without the project name.`,
+									},
+									"project_id": {
+										Type:             schema.TypeString,
+										Required:         true,
+										ForceNew:         true,
+										DiffSuppressFunc: tpgresource.CompareProjectNames,
+										Description: `The project ID or project number of the project containing the source dataset.
+The BigQuery API always returns the project number in responses.`,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 			"location": {
 				Type:             schema.TypeString,
 				Optional:         true,
@@ -394,6 +431,12 @@ or to PHYSICAL to use physical bytes instead.
 
 LOGICAL is the default if this flag isn't specified.`,
 			},
+			"catalog_source": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The origin of the dataset. Possible values include 'BIGLAKE' (dataset is backed by a
+namespace stored natively in BigLake). If unset, the dataset is a native BigQuery dataset.`,
+			},
 			"creation_time": {
 				Type:     schema.TypeInt,
 				Computed: true,
@@ -417,12 +460,49 @@ epoch.`,
 				Description: `The date when this dataset or any of its tables was last modified, in
 milliseconds since the epoch.`,
 			},
+			"linked_dataset_metadata": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Metadata about the LinkedDataset. Filled out when the dataset type is 'LINKED'.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"restrictions": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Restriction config for all tables and dataset. If set, restrict certain accesses on the
+dataset and all its tables based on the config. See
+[Data egress](https://cloud.google.com/bigquery/docs/analytics-hub-introduction#data_egress)
+for more details.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
 				Computed: true,
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"type": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The type of the dataset. Possible values include 'DEFAULT', 'PUBLIC', 'LINKED',
+'EXTERNAL', 'BIGLAKE_ICEBERG', and 'BIGLAKE_HIVE'.
+See the [API documentation](https://cloud.google.com/bigquery/docs/reference/rest/v2/datasets#resource:-dataset)
+for more information.`,
 			},
 			"delete_contents_on_destroy": {
 				Type:     schema.TypeBool,
