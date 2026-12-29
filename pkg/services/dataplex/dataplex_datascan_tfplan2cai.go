@@ -1799,6 +1799,13 @@ func expandDataplexDatascanDataDocumentationSpec(v interface{}, d tpgresource.Te
 		transformed["generationScopes"] = transformedGenerationScopes
 	}
 
+	transformedCustomInstructions, err := expandDataplexDatascanDataDocumentationSpecCustomInstructions(original["custom_instructions"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCustomInstructions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["customInstructions"] = transformedCustomInstructions
+	}
+
 	return transformed, nil
 }
 
@@ -1811,6 +1818,10 @@ func expandDataplexDatascanDataDocumentationSpecSqlDialect(v interface{}, d tpgr
 }
 
 func expandDataplexDatascanDataDocumentationSpecGenerationScopes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDataplexDatascanDataDocumentationSpecCustomInstructions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
