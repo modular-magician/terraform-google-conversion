@@ -275,6 +275,13 @@ func expandVertexAIPersistentResourceResourcePoolsMachineSpec(v interface{}, d t
 		transformed["acceleratorCount"] = transformedAcceleratorCount
 	}
 
+	transformedTpuTopology, err := expandVertexAIPersistentResourceResourcePoolsMachineSpecTpuTopology(original["tpu_topology"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTpuTopology); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tpuTopology"] = transformedTpuTopology
+	}
+
 	return transformed, nil
 }
 
@@ -287,6 +294,10 @@ func expandVertexAIPersistentResourceResourcePoolsMachineSpecAcceleratorType(v i
 }
 
 func expandVertexAIPersistentResourceResourcePoolsMachineSpecAcceleratorCount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIPersistentResourceResourcePoolsMachineSpecTpuTopology(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -534,10 +545,21 @@ func expandVertexAIPersistentResourceResourceRuntimeSpecServiceAccountSpec(v int
 		transformed["enableCustomServiceAccount"] = transformedEnableCustomServiceAccount
 	}
 
+	transformedServiceAccount, err := expandVertexAIPersistentResourceResourceRuntimeSpecServiceAccountSpecServiceAccount(original["service_account"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedServiceAccount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["serviceAccount"] = transformedServiceAccount
+	}
+
 	return transformed, nil
 }
 
 func expandVertexAIPersistentResourceResourceRuntimeSpecServiceAccountSpecEnableCustomServiceAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecServiceAccountSpecServiceAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -560,10 +582,170 @@ func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpec(v interface{}, d
 		transformed["imageUri"] = transformedImageUri
 	}
 
+	transformedResourcePoolImages, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecResourcePoolImages(original["resource_pool_images"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedResourcePoolImages); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["resourcePoolImages"] = transformedResourcePoolImages
+	}
+
+	transformedHeadNodeResourcePoolId, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecHeadNodeResourcePoolId(original["head_node_resource_pool_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedHeadNodeResourcePoolId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["headNodeResourcePoolId"] = transformedHeadNodeResourcePoolId
+	}
+
+	transformedRayMetricSpec, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayMetricSpec(original["ray_metric_spec"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRayMetricSpec); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["rayMetricSpec"] = transformedRayMetricSpec
+	}
+
+	transformedRayClusterAutoscalingSpec, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayClusterAutoscalingSpec(original["ray_cluster_autoscaling_spec"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRayClusterAutoscalingSpec); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["rayClusterAutoscalingSpec"] = transformedRayClusterAutoscalingSpec
+	}
+
+	transformedRayLogsSpec, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayLogsSpec(original["ray_logs_spec"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRayLogsSpec); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["rayLogsSpec"] = transformedRayLogsSpec
+	}
+
 	return transformed, nil
 }
 
 func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecImageUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecResourcePoolImages(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecHeadNodeResourcePoolId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayMetricSpec(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDisabled, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayMetricSpecDisabled(original["disabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["disabled"] = transformedDisabled
+	}
+
+	transformedEnableUsageStatsCollection, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayMetricSpecEnableUsageStatsCollection(original["enable_usage_stats_collection"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enableUsageStatsCollection"] = transformedEnableUsageStatsCollection
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayMetricSpecDisabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayMetricSpecEnableUsageStatsCollection(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayClusterAutoscalingSpec(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUpscalingSpeed, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayClusterAutoscalingSpecUpscalingSpeed(original["upscaling_speed"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUpscalingSpeed); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["upscalingSpeed"] = transformedUpscalingSpeed
+	}
+
+	transformedIdleTimeoutMinutes, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayClusterAutoscalingSpecIdleTimeoutMinutes(original["idle_timeout_minutes"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIdleTimeoutMinutes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["idleTimeoutMinutes"] = transformedIdleTimeoutMinutes
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayClusterAutoscalingSpecUpscalingSpeed(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayClusterAutoscalingSpecIdleTimeoutMinutes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayLogsSpec(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDisabled, err := expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayLogsSpecDisabled(original["disabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["disabled"] = transformedDisabled
+	}
+
+	return transformed, nil
+}
+
+func expandVertexAIPersistentResourceResourceRuntimeSpecRaySpecRayLogsSpecDisabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
