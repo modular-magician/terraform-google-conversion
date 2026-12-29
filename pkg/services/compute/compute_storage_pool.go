@@ -216,6 +216,21 @@ Used internally during updates.`,
 					Schema: map[string]*schema.Schema{},
 				},
 			},
+			"self_link_with_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Server-defined URL for this resource's resource id.`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of storage pool creation.
+
+* 'CREATING': Storage pool is provisioning.
+* 'FAILED': Storage pool creation failed.
+* 'READY': Storage pool is ready for use.
+* 'DELETING': Storage pool is deleting.`,
+			},
 			"status": {
 				Type:        schema.TypeList,
 				Computed:    true,
