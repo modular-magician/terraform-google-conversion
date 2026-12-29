@@ -25,15 +25,7 @@ func TestAccDataFusionInstance(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccDatafusionInstance_tags",
-			Skip: "fix it after patch_revision is released in v7.18.0",
-		},
-		{
 			Name: "TestAccDataFusionInstance_update",
-			Skip: "fix it after patch_revision is released in v7.18.0",
-		},
-		{
-			Name: "TestAccDataFusionInstanceEnterprise_update",
 			Skip: "fix it after patch_revision is released in v7.18.0",
 		},
 		{
@@ -66,6 +58,14 @@ func TestAccDataFusionInstance(t *testing.T) {
 		},
 		{
 			Name: "TestAccDataFusionInstance_dataFusionInstancePatchRevisionExample",
+			Skip: "fix it after patch_revision is released in v7.18.0",
+		},
+		{
+			Name: "TestAccDataFusionInstance_dataFusionInstanceEnterpriseUpdateExample",
+			Skip: "fix it after patch_revision is released in v7.18.0",
+		},
+		{
+			Name: "TestAccDataFusionInstance_dataFusionInstanceTagsExample",
 			Skip: "fix it after patch_revision is released in v7.18.0",
 		},
 	}
