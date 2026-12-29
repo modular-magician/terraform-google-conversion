@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *KMSCryptoKeyCai2hclConverter) convertResourceData(asset caiasset.Asset,
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -153,6 +152,7 @@ func (c *KMSCryptoKeyCai2hclConverter) convertResourceData(asset caiasset.Asset,
 	hclData["destroy_scheduled_duration"] = flattenKMSCryptoKeyDestroyScheduledDuration(res["destroyScheduledDuration"], d, config)
 	hclData["import_only"] = flattenKMSCryptoKeyImportOnly(res["importOnly"], d, config)
 	hclData["crypto_key_backend"] = flattenKMSCryptoKeyCryptoKeyBackend(res["cryptoKeyBackend"], d, config)
+	hclData["key_access_justifications_policy"] = flattenKMSCryptoKeyKeyAccessJustificationsPolicy(res["keyAccessJustificationsPolicy"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -222,6 +222,21 @@ func flattenKMSCryptoKeyImportOnly(v interface{}, d *schema.ResourceData, config
 }
 
 func flattenKMSCryptoKeyCryptoKeyBackend(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenKMSCryptoKeyKeyAccessJustificationsPolicy(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["allowed_access_reasons"] =
+		flattenKMSCryptoKeyKeyAccessJustificationsPolicyAllowedAccessReasons(original["allowedAccessReasons"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenKMSCryptoKeyKeyAccessJustificationsPolicyAllowedAccessReasons(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 

@@ -28,7 +28,7 @@ func TestAccSecurityCenterV2OrganizationNotificationConfig(t *testing.T) {
 			Name: "TestAccSecurityCenterV2OrganizationNotificationConfig_sccV2OrganizationNotificationConfigBasicExample",
 		},
 		{
-			Name: "TestAccSecurityCenterV2OrganizationNotificationConfig_basic",
+			Name: "TestAccSecurityCenterV2OrganizationNotificationConfig_sccV2OrganizationNotificationConfigUpdateExample",
 		},
 	}
 
