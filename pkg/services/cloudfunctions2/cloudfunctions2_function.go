@@ -278,6 +278,13 @@ response to a condition in another service.`,
 							Required:    true,
 							Description: `Required. The type of event to observe.`,
 						},
+						"channel": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `The name of the channel associated with the trigger in
+'projects/{project}/locations/{location}/channels/{channel}' format.
+You must provide a channel to receive events from Eventarc SaaS partners.`,
+						},
 						"event_filters": {
 							Type:        schema.TypeSet,
 							Optional:    true,

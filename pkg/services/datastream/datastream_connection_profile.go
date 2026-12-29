@@ -113,7 +113,7 @@ func ResourceDatastreamConnectionProfile() *schema.Resource {
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{},
 				},
-				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "sql_server_profile"},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
 			},
 			"create_without_validation": {
 				Type:             schema.TypeBool,
@@ -184,7 +184,7 @@ func ResourceDatastreamConnectionProfile() *schema.Resource {
 						},
 					},
 				},
-				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "sql_server_profile"},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
 			},
 			"labels": {
 				Type:     schema.TypeMap,
@@ -329,7 +329,7 @@ host[:port] in the connection URI.`,
 						},
 					},
 				},
-				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "sql_server_profile"},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
 			},
 			"mysql_profile": {
 				Type:        schema.TypeList,
@@ -404,7 +404,7 @@ If this field is used then the 'client_certificate' and the
 						},
 					},
 				},
-				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "sql_server_profile"},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
 			},
 			"oracle_profile": {
 				Type:        schema.TypeList,
@@ -434,6 +434,105 @@ If this field is used then the 'client_certificate' and the
 							Description: `Connection string attributes`,
 							Elem:        &schema.Schema{Type: schema.TypeString},
 						},
+						"oracle_asm_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `Configuration for Oracle Automatic Storage Management (ASM) connection.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"asm_service": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `ASM service name for the Oracle ASM connection.`,
+									},
+									"hostname": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Hostname for the Oracle ASM connection.`,
+									},
+									"port": {
+										Type:        schema.TypeInt,
+										Required:    true,
+										Description: `Port for the Oracle ASM connection.`,
+									},
+									"username": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Username for the Oracle ASM connection.`,
+									},
+									"connection_attributes": {
+										Type:        schema.TypeMap,
+										Optional:    true,
+										Description: `Connection string attributes.`,
+										Elem:        &schema.Schema{Type: schema.TypeString},
+									},
+									"oracle_ssl_config": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Description: `SSL configuration for the Oracle ASM connection.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"ca_certificate": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `PEM-encoded certificate of the CA that signed the source database
+server's certificate.`,
+													Sensitive: true,
+												},
+												"server_certificate_distinguished_name": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `The distinguished name (DN) mentioned in the server certificate.
+This corresponds to SSL_SERVER_CERT_DN sqlnet parameter.
+If this field is not provided, the DN matching is not enforced.`,
+												},
+											},
+										},
+									},
+									"password": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `Password for the Oracle ASM connection. Mutually exclusive with the
+'secret_manager_stored_password' field.`,
+										Sensitive:     true,
+										ConflictsWith: []string{"oracle_profile.0.oracle_asm_config.0.secret_manager_stored_password"},
+									},
+									"secret_manager_stored_password": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `A reference to a Secret Manager resource name storing the Oracle ASM
+connection password. Mutually exclusive with the 'password' field.`,
+										ConflictsWith: []string{"oracle_profile.0.oracle_asm_config.0.password"},
+									},
+								},
+							},
+						},
+						"oracle_ssl_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `SSL configuration for the Oracle connection.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"ca_certificate": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `PEM-encoded certificate of the CA that signed the source database
+server's certificate.`,
+										Sensitive: true,
+									},
+									"server_certificate_distinguished_name": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `The distinguished name (DN) mentioned in the server certificate.
+This corresponds to SSL_SERVER_CERT_DN sqlnet parameter.
+If this field is not provided, the DN matching is not enforced.`,
+									},
+								},
+							},
+						},
 						"password": {
 							Type:        schema.TypeString,
 							Optional:    true,
@@ -453,7 +552,7 @@ If this field is used then the 'client_certificate' and the
 						},
 					},
 				},
-				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "sql_server_profile"},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
 			},
 			"postgresql_profile": {
 				Type:        schema.TypeList,
@@ -537,6 +636,12 @@ the PostgreSQL server to authenticate the client's identity,
 i.e. identity of the stream.`,
 													Sensitive: true,
 												},
+												"server_certificate_hostname": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `The hostname mentioned in the Subject or SAN extension of the server certificate.
+If this field is not provided, the hostname in the server certificate is not validated.`,
+												},
 											},
 										},
 									},
@@ -555,6 +660,12 @@ and the server identity will be authenticated.`,
 													Description: `PEM-encoded server root CA certificate.`,
 													Sensitive:   true,
 												},
+												"server_certificate_hostname": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `The hostname mentioned in the Subject or SAN extension of the server certificate.
+If this field is not provided, the hostname in the server certificate is not validated.`,
+												},
 											},
 										},
 									},
@@ -563,7 +674,7 @@ and the server identity will be authenticated.`,
 						},
 					},
 				},
-				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "sql_server_profile"},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
 			},
 			"private_connectivity": {
 				Type:        schema.TypeList,
@@ -580,6 +691,107 @@ and the server identity will be authenticated.`,
 					},
 				},
 				ConflictsWith: []string{"forward_ssh_connectivity"},
+			},
+			"service_now_profile": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Profile for connecting to a ServiceNow source.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"instance": {
+							Type:     schema.TypeString,
+							Required: true,
+							Description: `The instance of the ServiceNow account. This is the '<instance>' part of
+the URL 'https://<instance>.service-now.com'.`,
+						},
+						"oauth_client_credentials": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `Credentials for authenticating with the ServiceNow API.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"client_id": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Client ID for OAuth Client Credentials.`,
+									},
+									"client_secret": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `Client secret for OAuth Client Credentials.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"raw_value": {
+													Type:         schema.TypeString,
+													Optional:     true,
+													Description:  `The actual raw value of the secret as plain text.`,
+													Sensitive:    true,
+													ExactlyOneOf: []string{"service_now_profile.0.oauth_client_credentials.0.client_secret.0.raw_value", "service_now_profile.0.oauth_client_credentials.0.client_secret.0.secret_version"},
+												},
+												"secret_version": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `A Secret Manager resource name storing the actual value of the secret.
+Supported formats:
+* 'projects/{project}/locations/{location}/secrets/{secret}/versions/{version}'
+* 'projects/{project}/secrets/{secret}/versions/{version}'`,
+													ExactlyOneOf: []string{"service_now_profile.0.oauth_client_credentials.0.client_secret.0.raw_value", "service_now_profile.0.oauth_client_credentials.0.client_secret.0.secret_version"},
+												},
+											},
+										},
+									},
+								},
+							},
+							ConflictsWith: []string{"service_now_profile.0.user_password_credentials"},
+						},
+						"user_password_credentials": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `User-password authentication.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"password": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `Password for the connection.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"raw_value": {
+													Type:         schema.TypeString,
+													Optional:     true,
+													Description:  `The actual raw value of the secret as plain text.`,
+													Sensitive:    true,
+													ExactlyOneOf: []string{"service_now_profile.0.user_password_credentials.0.password.0.raw_value", "service_now_profile.0.user_password_credentials.0.password.0.secret_version"},
+												},
+												"secret_version": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `A Secret Manager resource name storing the actual value of the secret.
+Supported formats:
+* 'projects/{project}/locations/{location}/secrets/{secret}/versions/{version}'
+* 'projects/{project}/secrets/{secret}/versions/{version}'`,
+													ExactlyOneOf: []string{"service_now_profile.0.user_password_credentials.0.password.0.raw_value", "service_now_profile.0.user_password_credentials.0.password.0.secret_version"},
+												},
+											},
+										},
+									},
+									"username": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Username for the connection.`,
+									},
+								},
+							},
+							ConflictsWith: []string{"service_now_profile.0.oauth_client_credentials"},
+						},
+					},
+				},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
 			},
 			"sql_server_profile": {
 				Type:        schema.TypeList,
@@ -622,7 +834,106 @@ and the server identity will be authenticated.`,
 						},
 					},
 				},
-				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "sql_server_profile"},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
+			},
+			"workday_profile": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Profile for connecting to a Workday source.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"host": {
+							Type:     schema.TypeString,
+							Required: true,
+							Description: `Host for the Workday connection. Must be a valid hostname (e.g.,
+'wd3-impl-services1.workday.com').`,
+						},
+						"oauth_refresh_token_credentials": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `OAuth Refresh Token credentials for authenticating with the Workday API.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"oauth_client_credentials": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `Specifies the OAuth Client Credentials.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"client_id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `Client ID for OAuth Client Credentials.`,
+												},
+												"client_secret": {
+													Type:        schema.TypeList,
+													Required:    true,
+													Description: `Client secret for OAuth Client Credentials.`,
+													MaxItems:    1,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"raw_value": {
+																Type:         schema.TypeString,
+																Optional:     true,
+																Description:  `The actual raw value of the secret as plain text.`,
+																Sensitive:    true,
+																ExactlyOneOf: []string{"workday_profile.0.oauth_refresh_token_credentials.0.oauth_client_credentials.0.client_secret.0.raw_value", "workday_profile.0.oauth_refresh_token_credentials.0.oauth_client_credentials.0.client_secret.0.secret_version"},
+															},
+															"secret_version": {
+																Type:     schema.TypeString,
+																Optional: true,
+																Description: `A Secret Manager resource name storing the actual value of the secret.
+Supported formats:
+* 'projects/{project}/locations/{location}/secrets/{secret}/versions/{version}'
+* 'projects/{project}/secrets/{secret}/versions/{version}'`,
+																ExactlyOneOf: []string{"workday_profile.0.oauth_refresh_token_credentials.0.oauth_client_credentials.0.client_secret.0.raw_value", "workday_profile.0.oauth_refresh_token_credentials.0.oauth_client_credentials.0.client_secret.0.secret_version"},
+															},
+														},
+													},
+												},
+											},
+										},
+									},
+									"refresh_token": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `Specifies the OAuth Refresh Token.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"raw_value": {
+													Type:         schema.TypeString,
+													Optional:     true,
+													Description:  `The actual raw value of the secret as plain text.`,
+													Sensitive:    true,
+													ExactlyOneOf: []string{"workday_profile.0.oauth_refresh_token_credentials.0.refresh_token.0.raw_value", "workday_profile.0.oauth_refresh_token_credentials.0.refresh_token.0.secret_version"},
+												},
+												"secret_version": {
+													Type:     schema.TypeString,
+													Optional: true,
+													Description: `A Secret Manager resource name storing the actual value of the secret.
+Supported formats:
+* 'projects/{project}/locations/{location}/secrets/{secret}/versions/{version}'
+* 'projects/{project}/secrets/{secret}/versions/{version}'`,
+													ExactlyOneOf: []string{"workday_profile.0.oauth_refresh_token_credentials.0.refresh_token.0.raw_value", "workday_profile.0.oauth_refresh_token_credentials.0.refresh_token.0.secret_version"},
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"tenant": {
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: `Tenant for the Workday connection (e.g., 'google12').`,
+						},
+					},
+				},
+				ExactlyOneOf: []string{"bigquery_profile", "gcs_profile", "mongodb_profile", "mysql_profile", "oracle_profile", "postgresql_profile", "service_now_profile", "sql_server_profile", "workday_profile"},
 			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
