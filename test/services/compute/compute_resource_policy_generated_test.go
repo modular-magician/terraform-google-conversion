@@ -34,6 +34,9 @@ func TestAccComputeResourcePolicy(t *testing.T) {
 			Name: "TestAccComputeResourcePolicy_resourcePolicyFullExample",
 		},
 		{
+			Name: "TestAccComputeResourcePolicy_resourcePolicyWeeklyScheduleExample",
+		},
+		{
 			Name: "TestAccComputeResourcePolicy_resourcePolicyPlacementPolicyExample",
 		},
 		{
@@ -61,13 +64,10 @@ func TestAccComputeResourcePolicy(t *testing.T) {
 			Name: "TestAccComputeResourcePolicy_resourcePolicyPlacementPolicyGpuTopologyExample",
 		},
 		{
-			Name: "TestAccComputeResourcePolicy_attached",
+			Name: "TestAccComputeResourcePolicy_resourcePolicyAttachedExample",
 		},
 		{
 			Name: "TestAccComputeResourcePolicy_guestFlushEmptyValue",
-		},
-		{
-			Name: "TestAccComputeResourcePolicy_withTopologyMode",
 		},
 	}
 
