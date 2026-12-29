@@ -31,6 +31,21 @@ func TestAccComputeFirewall(t *testing.T) {
 			Name: "TestAccComputeFirewall_firewallWithTargetTagsExample",
 		},
 		{
+			Name: "TestAccComputeFirewall_firewallDeniedExample",
+		},
+		{
+			Name: "TestAccComputeFirewall_firewallEgressExample",
+		},
+		{
+			Name: "TestAccComputeFirewall_firewallModuleOutputExample",
+		},
+		{
+			Name: "TestAccComputeFirewall_firewallPriorityExample",
+		},
+		{
+			Name: "TestAccComputeFirewall_firewallServiceAccountsExample",
+		},
+		{
 			Name: "TestAccComputeFirewall_update",
 		},
 		{
@@ -40,28 +55,13 @@ func TestAccComputeFirewall(t *testing.T) {
 			Name: "TestAccComputeFirewall_sourceRangesReplaceDefault",
 		},
 		{
-			Name: "TestAccComputeFirewall_priority",
-		},
-		{
 			Name: "TestAccComputeFirewall_noSource",
-		},
-		{
-			Name: "TestAccComputeFirewall_denied",
-		},
-		{
-			Name: "TestAccComputeFirewall_egress",
-		},
-		{
-			Name: "TestAccComputeFirewall_serviceAccounts",
 		},
 		{
 			Name: "TestAccComputeFirewall_disabled",
 		},
 		{
 			Name: "TestAccComputeFirewall_enableLogging",
-		},
-		{
-			Name: "TestAccComputeFirewall_moduleOutput",
 		},
 		{
 			Name: "TestAccComputeFirewall_resourceManagerTags",

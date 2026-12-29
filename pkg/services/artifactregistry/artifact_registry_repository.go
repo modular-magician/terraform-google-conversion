@@ -447,12 +447,14 @@ snapshot versions.`,
 				},
 			},
 			"mode": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidateEnum([]string{"STANDARD_REPOSITORY", "VIRTUAL_REPOSITORY", "REMOTE_REPOSITORY", ""}),
-				Description:  `The mode configures the repository to serve artifacts from different sources. Default value: "STANDARD_REPOSITORY" Possible values: ["STANDARD_REPOSITORY", "VIRTUAL_REPOSITORY", "REMOTE_REPOSITORY"]`,
-				Default:      "STANDARD_REPOSITORY",
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
+				Description: `The mode configures the repository to serve artifacts from different sources.
+Default value is 'STANDARD_REPOSITORY'.
+Possible values include 'STANDARD_REPOSITORY', 'VIRTUAL_REPOSITORY', 'REMOTE_REPOSITORY', and 'ASSURED_OSS_REPOSITORY' ('AOSS_REPOSITORY').
+See the [Artifact Registry REST API documentation](https://cloud.google.com/artifact-registry/docs/reference/rest/v1/projects.locations.repositories#Mode) for all supported values.`,
+				Default: "STANDARD_REPOSITORY",
 			},
 			"platform_logs_config": {
 				Type:        schema.TypeList,
@@ -493,6 +495,25 @@ severity level is >= than the value of the severity level mentioned here. Possib
 							MaxItems:    1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
+									"custom_repository": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `Customer-specified remote repository.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"uri": {
+													Type:         schema.TypeString,
+													Required:     true,
+													ForceNew:     true,
+													ValidateFunc: validation.StringMatch(regexp.MustCompile("^https?://.*[^/]$"), "must start with http:// or https:// and must not end with /"),
+													Description:  `An http/https uri reference to the custom remote repository, e.g. '"https://deb.debian.org/debian/dists/bookworm"'.`,
+												},
+											},
+										},
+										ConflictsWith: []string{"remote_repository_config.0.apt_repository.0.public_repository"},
+									},
 									"public_repository": {
 										Type:        schema.TypeList,
 										Optional:    true,
@@ -516,6 +537,7 @@ severity level is >= than the value of the severity level mentioned here. Possib
 												},
 											},
 										},
+										ConflictsWith: []string{"remote_repository_config.0.apt_repository.0.custom_repository"},
 									},
 								},
 							},
@@ -756,6 +778,25 @@ remote repository. Must be in the format of
 							MaxItems:    1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
+									"custom_repository": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										ForceNew:    true,
+										Description: `Customer-specified remote repository.`,
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"uri": {
+													Type:         schema.TypeString,
+													Required:     true,
+													ForceNew:     true,
+													ValidateFunc: validation.StringMatch(regexp.MustCompile("^https?://.*[^/]$"), "must start with http:// or https:// and must not end with /"),
+													Description:  `An http/https uri reference to the custom remote repository, e.g. '"https://dl.rockylinux.org/pub/rocky/9/BaseOS/x86_64/os"'.`,
+												},
+											},
+										},
+										ConflictsWith: []string{"remote_repository_config.0.yum_repository.0.public_repository"},
+									},
 									"public_repository": {
 										Type:        schema.TypeList,
 										Optional:    true,
@@ -779,6 +820,7 @@ remote repository. Must be in the format of
 												},
 											},
 										},
+										ConflictsWith: []string{"remote_repository_config.0.yum_repository.0.custom_repository"},
 									},
 								},
 							},
@@ -864,6 +906,22 @@ Repository. Upstream policies cannot be set on a standard repository.`,
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The repository endpoint, for example: us-docker.pkg.dev/my-proj/my-repo.`,
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Whether or not this repository satisfies PZI.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Whether or not this repository satisfies PZS.`,
+			},
+			"size_bytes": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The size, in bytes, of all artifact storage in this repository.
+Repositories that are generally available or in public preview use this to calculate storage costs.`,
 			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
