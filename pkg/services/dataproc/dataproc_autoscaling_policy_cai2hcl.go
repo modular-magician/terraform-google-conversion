@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *DataprocAutoscalingPolicyCai2hclConverter) convertResourceData(asset ca
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,13 +132,15 @@ func (c *DataprocAutoscalingPolicyCai2hclConverter) convertResourceData(asset ca
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"name": struct{}{}}
+	outputFields := map[string]struct{}{"effective_labels": struct{}{}, "name": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//dataproc.googleapis.com/projects/{{project}}/regions/{{location}}/autoscalingPolicies/{{policy_id}}", outputFields, hclData)
 
 	hclData["policy_id"] = flattenDataprocAutoscalingPolicyPolicyId(res["id"], d, config)
 	hclData["worker_config"] = flattenDataprocAutoscalingPolicyWorkerConfig(res["workerConfig"], d, config)
 	hclData["secondary_worker_config"] = flattenDataprocAutoscalingPolicySecondaryWorkerConfig(res["secondaryWorkerConfig"], d, config)
 	hclData["basic_algorithm"] = flattenDataprocAutoscalingPolicyBasicAlgorithm(res["basicAlgorithm"], d, config)
+	hclData["labels"] = flattenDataprocAutoscalingPolicyLabels(res["labels"], d, config)
+	hclData["cluster_type"] = flattenDataprocAutoscalingPolicyClusterType(res["clusterType"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -313,6 +314,8 @@ func flattenDataprocAutoscalingPolicyBasicAlgorithm(v interface{}, d *schema.Res
 		flattenDataprocAutoscalingPolicyBasicAlgorithmCooldownPeriod(original["cooldownPeriod"], d, config)
 	transformed["yarn_config"] =
 		flattenDataprocAutoscalingPolicyBasicAlgorithmYarnConfig(original["yarnConfig"], d, config)
+	transformed["spark_standalone_config"] =
+		flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfig(original["sparkStandaloneConfig"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -369,5 +372,68 @@ func flattenDataprocAutoscalingPolicyBasicAlgorithmYarnConfigScaleUpMinWorkerFra
 }
 
 func flattenDataprocAutoscalingPolicyBasicAlgorithmYarnConfigScaleDownMinWorkerFraction(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["graceful_decommission_timeout"] =
+		flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigGracefulDecommissionTimeout(original["gracefulDecommissionTimeout"], d, config)
+	transformed["scale_up_factor"] =
+		flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleUpFactor(original["scaleUpFactor"], d, config)
+	transformed["scale_down_factor"] =
+		flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleDownFactor(original["scaleDownFactor"], d, config)
+	transformed["scale_up_min_worker_fraction"] =
+		flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleUpMinWorkerFraction(original["scaleUpMinWorkerFraction"], d, config)
+	transformed["scale_down_min_worker_fraction"] =
+		flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleDownMinWorkerFraction(original["scaleDownMinWorkerFraction"], d, config)
+	transformed["remove_only_idle_workers"] =
+		flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigRemoveOnlyIdleWorkers(original["removeOnlyIdleWorkers"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigGracefulDecommissionTimeout(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleUpFactor(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleDownFactor(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleUpMinWorkerFraction(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigScaleDownMinWorkerFraction(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDataprocAutoscalingPolicyBasicAlgorithmSparkStandaloneConfigRemoveOnlyIdleWorkers(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDataprocAutoscalingPolicyLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return tgcresource.RemoveTerraformAttributionLabel(v)
+}
+
+func flattenDataprocAutoscalingPolicyClusterType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
