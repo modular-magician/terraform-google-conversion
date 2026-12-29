@@ -166,7 +166,7 @@ should be set to 'my-ca'.`,
 											Schema: map[string]*schema.Schema{
 												"common_name": {
 													Type:        schema.TypeString,
-													Required:    true,
+													Optional:    true,
 													ForceNew:    true,
 													Description: `The common name of the distinguished name.`,
 												},
@@ -206,6 +206,63 @@ should be set to 'my-ca'.`,
 													ForceNew:    true,
 													Description: `The province, territory, or regional state of the subject.`,
 												},
+												"rdn_sequence": {
+													Type:     schema.TypeList,
+													Optional: true,
+													ForceNew: true,
+													Description: `This field can be used in place of the named subject fields.
+Note: 'rdn_sequence' is not supported with CEL expressions in
+'CertificateIdentityConstraints' or conditional IAM policies that
+inspect the certificate subject; requests that combine them will be
+rejected.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"attributes": {
+																Type:        schema.TypeList,
+																Required:    true,
+																ForceNew:    true,
+																Description: `Attributes describes the attribute value assertions in the RDN.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"value": {
+																			Type:        schema.TypeString,
+																			Required:    true,
+																			ForceNew:    true,
+																			Description: `The value for the attribute type.`,
+																		},
+																		"object_id": {
+																			Type:        schema.TypeList,
+																			Optional:    true,
+																			ForceNew:    true,
+																			Description: `Object ID for an attribute type of an attribute and value pair.`,
+																			MaxItems:    1,
+																			Elem: &schema.Resource{
+																				Schema: map[string]*schema.Schema{
+																					"object_id_path": {
+																						Type:        schema.TypeList,
+																						Required:    true,
+																						ForceNew:    true,
+																						Description: `An ObjectId specifies an object identifier (OID). These provide context and describe types in ASN.1 messages.`,
+																						Elem: &schema.Schema{
+																							Type: schema.TypeInt,
+																						},
+																					},
+																				},
+																			},
+																		},
+																		"type": {
+																			Type:         schema.TypeString,
+																			Optional:     true,
+																			ForceNew:     true,
+																			ValidateFunc: verify.ValidateEnum([]string{"COMMON_NAME", "COUNTRY_CODE", "ORGANIZATION", "ORGANIZATIONAL_UNIT", "LOCALITY", "PROVINCE", "STREET_ADDRESS", "POSTAL_CODE", ""}),
+																			Description:  `The attribute type of the attribute and value pair. Possible values: ["COMMON_NAME", "COUNTRY_CODE", "ORGANIZATION", "ORGANIZATIONAL_UNIT", "LOCALITY", "PROVINCE", "STREET_ADDRESS", "POSTAL_CODE"]`,
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
 												"street_address": {
 													Type:        schema.TypeString,
 													Optional:    true,
@@ -223,6 +280,51 @@ should be set to 'my-ca'.`,
 										MaxItems:    1,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
+												"custom_sans": {
+													Type:     schema.TypeList,
+													Optional: true,
+													ForceNew: true,
+													Description: `Contains additional subject alternative name values.
+For each custom_san, the 'value' field must contain an ASN.1 encoded UTF8String.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"object_id": {
+																Type:        schema.TypeList,
+																Required:    true,
+																ForceNew:    true,
+																Description: `The OID for this X.509 extension.`,
+																MaxItems:    1,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"object_id_path": {
+																			Type:        schema.TypeList,
+																			Required:    true,
+																			ForceNew:    true,
+																			Description: `An ObjectId specifies an object identifier (OID). These provide context and describe types in ASN.1 messages.`,
+																			Elem: &schema.Schema{
+																				Type: schema.TypeInt,
+																			},
+																		},
+																	},
+																},
+															},
+															"value": {
+																Type:        schema.TypeString,
+																Required:    true,
+																ForceNew:    true,
+																Description: `The value of this X.509 extension. A base64-encoded string.`,
+															},
+															"critical": {
+																Type:     schema.TypeBool,
+																Optional: true,
+																ForceNew: true,
+																Description: `Indicates whether or not this extension is critical (i.e., if the client does not know how to
+handle this extension, the client should consider this to be an error).`,
+															},
+														},
+													},
+													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.custom_sans", "config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
+												},
 												"dns_names": {
 													Type:        schema.TypeList,
 													Optional:    true,
@@ -231,7 +333,7 @@ should be set to 'my-ca'.`,
 													Elem: &schema.Schema{
 														Type: schema.TypeString,
 													},
-													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
+													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.custom_sans", "config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
 												},
 												"email_addresses": {
 													Type:        schema.TypeList,
@@ -241,7 +343,7 @@ should be set to 'my-ca'.`,
 													Elem: &schema.Schema{
 														Type: schema.TypeString,
 													},
-													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
+													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.custom_sans", "config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
 												},
 												"ip_addresses": {
 													Type:        schema.TypeList,
@@ -251,7 +353,7 @@ should be set to 'my-ca'.`,
 													Elem: &schema.Schema{
 														Type: schema.TypeString,
 													},
-													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
+													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.custom_sans", "config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
 												},
 												"uris": {
 													Type:        schema.TypeList,
@@ -261,7 +363,7 @@ should be set to 'my-ca'.`,
 													Elem: &schema.Schema{
 														Type: schema.TypeString,
 													},
-													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
+													AtLeastOneOf: []string{"config.0.subject_config.0.subject_alt_name.0.custom_sans", "config.0.subject_config.0.subject_alt_name.0.dns_names", "config.0.subject_config.0.subject_alt_name.0.email_addresses", "config.0.subject_config.0.subject_alt_name.0.ip_addresses", "config.0.subject_config.0.subject_alt_name.0.uris"},
 												},
 											},
 										},
@@ -700,6 +802,14 @@ fractional digits, terminated by 's'. Example: "3.5s".`,
 				Description: `The requested not_before_time of this Certificate. This field may only be set
 if the allow_requester_specified_not_before_time field is set to true for the
 issuing CaPool.`,
+			},
+			"subject_mode": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				ForceNew:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"DEFAULT", "RDN_SEQUENCE", "REFLECTED_SPIFFE", ""}),
+				Description: `Specifies how the Certificate's identity fields are to be decided.
+If this is omitted, the 'DEFAULT' subject mode will be used. Possible values: ["DEFAULT", "RDN_SEQUENCE", "REFLECTED_SPIFFE"]`,
 			},
 			"certificate_description": {
 				Type:        schema.TypeList,

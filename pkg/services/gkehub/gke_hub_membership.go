@@ -116,7 +116,7 @@ with length <2000 characters. For example: 'https://container.googleapis.com/v1/
 				Type:        schema.TypeList,
 				Optional:    true,
 				ForceNew:    true,
-				Description: `If this Membership is a Kubernetes API server hosted on GKE, this is a self link to its GCP resource.`,
+				Description: `Endpoint information to reach this member.`,
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
