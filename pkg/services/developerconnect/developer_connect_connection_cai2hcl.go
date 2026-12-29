@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *DeveloperConnectConnectionCai2hclConverter) convertResourceData(asset c
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -148,6 +147,8 @@ func (c *DeveloperConnectConnectionCai2hclConverter) convertResourceData(asset c
 	hclData["gitlab_config"] = flattenDeveloperConnectConnectionGitlabConfig(res["gitlabConfig"], d, config)
 	hclData["http_config"] = flattenDeveloperConnectConnectionHttpConfig(res["httpConfig"], d, config)
 	hclData["crypto_key_config"] = flattenDeveloperConnectConnectionCryptoKeyConfig(res["cryptoKeyConfig"], d, config)
+	hclData["git_proxy_config"] = flattenDeveloperConnectConnectionGitProxyConfig(res["gitProxyConfig"], d, config)
+	hclData["secure_source_manager_instance_config"] = flattenDeveloperConnectConnectionSecureSourceManagerInstanceConfig(res["secureSourceManagerInstanceConfig"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -237,6 +238,8 @@ func flattenDeveloperConnectConnectionGithubEnterpriseConfig(v interface{}, d *s
 		flattenDeveloperConnectConnectionGithubEnterpriseConfigWebhookSecretSecretVersion(original["webhookSecretSecretVersion"], d, config)
 	transformed["app_installation_id"] =
 		flattenDeveloperConnectConnectionGithubEnterpriseConfigAppInstallationId(original["appInstallationId"], d, config)
+	transformed["organization"] =
+		flattenDeveloperConnectConnectionGithubEnterpriseConfigOrganization(original["organization"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -320,6 +323,16 @@ func flattenDeveloperConnectConnectionGithubEnterpriseConfigWebhookSecretSecretV
 }
 
 func flattenDeveloperConnectConnectionGithubEnterpriseConfigAppInstallationId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenDeveloperConnectConnectionGithubEnterpriseConfigOrganization(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
 	}
@@ -928,6 +941,46 @@ func flattenDeveloperConnectConnectionCryptoKeyConfig(v interface{}, d *schema.R
 }
 
 func flattenDeveloperConnectConnectionCryptoKeyConfigKeyReference(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenDeveloperConnectConnectionGitProxyConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["enabled"] =
+		flattenDeveloperConnectConnectionGitProxyConfigEnabled(original["enabled"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenDeveloperConnectConnectionGitProxyConfigEnabled(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDeveloperConnectConnectionSecureSourceManagerInstanceConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["instance"] =
+		flattenDeveloperConnectConnectionSecureSourceManagerInstanceConfigInstance(original["instance"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenDeveloperConnectConnectionSecureSourceManagerInstanceConfigInstance(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return "unknown"
 	}
