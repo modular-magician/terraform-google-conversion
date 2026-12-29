@@ -2287,6 +2287,13 @@ func expandCESToolWidgetToolDataMappingPythonFunction(v interface{}, d tpgresour
 		transformed["description"] = transformedDescription
 	}
 
+	transformedServiceDirectoryConfig, err := expandCESToolWidgetToolDataMappingPythonFunctionServiceDirectoryConfig(original["service_directory_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedServiceDirectoryConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["serviceDirectoryConfig"] = transformedServiceDirectoryConfig
+	}
+
 	return transformed, nil
 }
 
@@ -2299,6 +2306,32 @@ func expandCESToolWidgetToolDataMappingPythonFunctionPythonCode(v interface{}, d
 }
 
 func expandCESToolWidgetToolDataMappingPythonFunctionDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCESToolWidgetToolDataMappingPythonFunctionServiceDirectoryConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedService, err := expandCESToolWidgetToolDataMappingPythonFunctionServiceDirectoryConfigService(original["service"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedService); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["service"] = transformedService
+	}
+
+	return transformed, nil
+}
+
+func expandCESToolWidgetToolDataMappingPythonFunctionServiceDirectoryConfigService(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
