@@ -196,6 +196,12 @@ supported is 1.`,
 					Type: schema.TypeString,
 				},
 			},
+			"metadata": {
+				Type:        schema.TypeMap,
+				Optional:    true,
+				Description: `Metadata of the service attachment.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
 			"nat_ips_per_endpoint": {
 				Type:        schema.TypeInt,
 				Optional:    true,
@@ -246,6 +252,11 @@ attachment.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{},
 				},
+			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
 			},
 			"fingerprint": {
 				Type:     schema.TypeString,
