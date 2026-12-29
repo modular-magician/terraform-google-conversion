@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *ComputeNetworkEndpointGroupCai2hclConverter) convertResourceData(asset 
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,7 +132,7 @@ func (c *ComputeNetworkEndpointGroupCai2hclConverter) convertResourceData(asset 
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"generated_id": struct{}{}, "size": struct{}{}}
+	outputFields := map[string]struct{}{"creation_timestamp": struct{}{}, "effective_annotations": struct{}{}, "generated_id": struct{}{}, "size": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/zones/{{zone}}/networkEndpointGroups/{{name}}", outputFields, hclData)
 
 	hclData["name"] = flattenComputeNetworkEndpointGroupName(res["name"], d, config)
@@ -142,6 +141,7 @@ func (c *ComputeNetworkEndpointGroupCai2hclConverter) convertResourceData(asset 
 	hclData["network"] = flattenComputeNetworkEndpointGroupNetwork(res["network"], d, config)
 	hclData["subnetwork"] = flattenComputeNetworkEndpointGroupSubnetwork(res["subnetwork"], d, config)
 	hclData["default_port"] = flattenComputeNetworkEndpointGroupDefaultPort(res["defaultPort"], d, config)
+	hclData["annotations"] = flattenComputeNetworkEndpointGroupAnnotations(res["annotations"], d, config)
 	hclData["zone"] = flattenComputeNetworkEndpointGroupZone(res["zone"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
@@ -216,6 +216,10 @@ func flattenComputeNetworkEndpointGroupDefaultPort(v interface{}, d *schema.Reso
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenComputeNetworkEndpointGroupAnnotations(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeNetworkEndpointGroupZone(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {

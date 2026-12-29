@@ -154,6 +154,12 @@ func GetAppEngineStandardAppVersionApiObject(d tpgresource.TerraformResourceData
 	} else if v, ok := d.GetOkExists("handlers"); !tpgresource.IsEmptyValue(reflect.ValueOf(handlersProp)) && (ok || !reflect.DeepEqual(v, handlersProp)) {
 		obj["handlers"] = handlersProp
 	}
+	errorHandlersProp, err := expandAppEngineStandardAppVersionErrorHandlers(d.Get("error_handlers"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("error_handlers"); !tpgresource.IsEmptyValue(reflect.ValueOf(errorHandlersProp)) && (ok || !reflect.DeepEqual(v, errorHandlersProp)) {
+		obj["errorHandlers"] = errorHandlersProp
+	}
 	librariesProp, err := expandAppEngineStandardAppVersionLibraries(d.Get("libraries"), d, config)
 	if err != nil {
 		return nil, err
@@ -463,6 +469,57 @@ func expandAppEngineStandardAppVersionHandlersStaticFilesRequireMatchingFile(v i
 }
 
 func expandAppEngineStandardAppVersionHandlersStaticFilesApplicationReadable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandAppEngineStandardAppVersionErrorHandlers(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedErrorCode, err := expandAppEngineStandardAppVersionErrorHandlersErrorCode(original["error_code"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedErrorCode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["errorCode"] = transformedErrorCode
+		}
+
+		transformedMimeType, err := expandAppEngineStandardAppVersionErrorHandlersMimeType(original["mime_type"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedMimeType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["mimeType"] = transformedMimeType
+		}
+
+		transformedStaticFile, err := expandAppEngineStandardAppVersionErrorHandlersStaticFile(original["static_file"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedStaticFile); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["staticFile"] = transformedStaticFile
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandAppEngineStandardAppVersionErrorHandlersErrorCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandAppEngineStandardAppVersionErrorHandlersMimeType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandAppEngineStandardAppVersionErrorHandlersStaticFile(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
