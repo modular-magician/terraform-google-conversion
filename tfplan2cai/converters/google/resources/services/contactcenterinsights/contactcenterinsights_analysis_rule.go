@@ -330,6 +330,13 @@ func expandContactCenterInsightsAnalysisRuleAnnotatorSelectorSummarizationConfig
 		transformed["summarizationModel"] = transformedSummarizationModel
 	}
 
+	transformedGenerator, err := expandContactCenterInsightsAnalysisRuleAnnotatorSelectorSummarizationConfigGenerator(original["generator"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGenerator); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["generator"] = transformedGenerator
+	}
+
 	return transformed, nil
 }
 
@@ -338,6 +345,10 @@ func expandContactCenterInsightsAnalysisRuleAnnotatorSelectorSummarizationConfig
 }
 
 func expandContactCenterInsightsAnalysisRuleAnnotatorSelectorSummarizationConfigSummarizationModel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandContactCenterInsightsAnalysisRuleAnnotatorSelectorSummarizationConfigGenerator(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

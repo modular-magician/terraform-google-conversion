@@ -972,6 +972,13 @@ func expandCloudfunctions2functionEventTrigger(v interface{}, d tpgresource.Terr
 		transformed["retryPolicy"] = transformedRetryPolicy
 	}
 
+	transformedChannel, err := expandCloudfunctions2functionEventTriggerChannel(original["channel"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedChannel); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["channel"] = transformedChannel
+	}
+
 	return transformed, nil
 }
 
@@ -1044,6 +1051,10 @@ func expandCloudfunctions2functionEventTriggerServiceAccountEmail(v interface{},
 }
 
 func expandCloudfunctions2functionEventTriggerRetryPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudfunctions2functionEventTriggerChannel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
