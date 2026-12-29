@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *NetworkSecurityAuthzPolicyCai2hclConverter) convertResourceData(asset c
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -912,6 +911,7 @@ func flattenNetworkSecurityAuthzPolicyHttpRulesToOperations(v interface{}, d *sc
 			"paths":      flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsPaths(original["paths"], d, config),
 			"methods":    flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsMethods(original["methods"], d, config),
 			"mcp":        flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsMcp(original["mcp"], d, config),
+			"snis":       flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnis(original["snis"], d, config),
 		})
 	}
 	return transformed
@@ -1283,6 +1283,73 @@ func flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsMcpMethodsParamsIgnor
 	return v
 }
 
+func flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnis(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"ignore_case": flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisIgnoreCase(original["ignoreCase"], d, config),
+			"exact":       flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisExact(original["exact"], d, config),
+			"prefix":      flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisPrefix(original["prefix"], d, config),
+			"suffix":      flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisSuffix(original["suffix"], d, config),
+			"contains":    flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisContains(original["contains"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisIgnoreCase(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisExact(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisPrefix(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisSuffix(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToOperationsSnisContains(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
 func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperations(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return v
@@ -1300,6 +1367,8 @@ func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperations(v interface{}, d 
 			"hosts":      flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsHosts(original["hosts"], d, config),
 			"paths":      flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsPaths(original["paths"], d, config),
 			"methods":    flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMethods(original["methods"], d, config),
+			"mcp":        flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcp(original["mcp"], d, config),
+			"snis":       flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnis(original["snis"], d, config),
 		})
 	}
 	return transformed
@@ -1550,6 +1619,191 @@ func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsPathsContains(v in
 }
 
 func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMethods(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcp(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["base_protocol_methods_option"] =
+		flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpBaseProtocolMethodsOption(original["baseProtocolMethodsOption"], d, config)
+	transformed["methods"] =
+		flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethods(original["methods"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpBaseProtocolMethodsOption(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethods(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"name":   flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsName(original["name"], d, config),
+			"params": flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParams(original["params"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParams(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"exact":       flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsExact(original["exact"], d, config),
+			"prefix":      flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsPrefix(original["prefix"], d, config),
+			"suffix":      flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsSuffix(original["suffix"], d, config),
+			"contains":    flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsContains(original["contains"], d, config),
+			"ignore_case": flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsIgnoreCase(original["ignoreCase"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsExact(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsPrefix(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsSuffix(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsContains(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsMcpMethodsParamsIgnoreCase(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnis(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"ignore_case": flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisIgnoreCase(original["ignoreCase"], d, config),
+			"exact":       flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisExact(original["exact"], d, config),
+			"prefix":      flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisPrefix(original["prefix"], d, config),
+			"suffix":      flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisSuffix(original["suffix"], d, config),
+			"contains":    flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisContains(original["contains"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisIgnoreCase(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisExact(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisPrefix(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisSuffix(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenNetworkSecurityAuthzPolicyHttpRulesToNotOperationsSnisContains(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
 	return v
 }
 
