@@ -49,7 +49,7 @@ func TestAccGKEBackupBackupPlan(t *testing.T) {
 			Name: "TestAccGKEBackupBackupPlan_gkebackupBackupplanRpoWeeklyWindowExample",
 		},
 		{
-			Name: "TestAccGKEBackupBackupPlan_update",
+			Name: "TestAccGKEBackupBackupPlan_gkebackupBackupplanUpdateExample",
 		},
 	}
 
