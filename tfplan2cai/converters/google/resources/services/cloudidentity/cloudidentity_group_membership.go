@@ -236,6 +236,13 @@ func expandCloudIdentityGroupMembershipRoles(v interface{}, d tpgresource.Terraf
 			transformed["expiryDetail"] = transformedExpiryDetail
 		}
 
+		transformedRestrictionEvaluations, err := expandCloudIdentityGroupMembershipRolesRestrictionEvaluations(original["restriction_evaluations"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedRestrictionEvaluations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["restrictionEvaluations"] = transformedRestrictionEvaluations
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -268,5 +275,53 @@ func expandCloudIdentityGroupMembershipRolesExpiryDetail(v interface{}, d tpgres
 }
 
 func expandCloudIdentityGroupMembershipRolesExpiryDetailExpireTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandCloudIdentityGroupMembershipRolesRestrictionEvaluations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedMemberRestrictionEvaluation, err := expandCloudIdentityGroupMembershipRolesRestrictionEvaluationsMemberRestrictionEvaluation(original["member_restriction_evaluation"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMemberRestrictionEvaluation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["memberRestrictionEvaluation"] = transformedMemberRestrictionEvaluation
+	}
+
+	return transformed, nil
+}
+
+func expandCloudIdentityGroupMembershipRolesRestrictionEvaluationsMemberRestrictionEvaluation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedState, err := expandCloudIdentityGroupMembershipRolesRestrictionEvaluationsMemberRestrictionEvaluationState(original["state"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedState); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["state"] = transformedState
+	}
+
+	return transformed, nil
+}
+
+func expandCloudIdentityGroupMembershipRolesRestrictionEvaluationsMemberRestrictionEvaluationState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
