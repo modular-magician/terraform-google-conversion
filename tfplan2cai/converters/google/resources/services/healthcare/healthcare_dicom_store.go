@@ -260,11 +260,72 @@ func expandHealthcareDicomStoreStreamConfigsBigqueryDestination(v interface{}, d
 		transformed["tableUri"] = transformedTableUri
 	}
 
+	transformedIncludeSourceStore, err := expandHealthcareDicomStoreStreamConfigsBigqueryDestinationIncludeSourceStore(original["include_source_store"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedIncludeSourceStore); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["includeSourceStore"] = transformedIncludeSourceStore
+	}
+
+	transformedSchemaFlattened, err := expandHealthcareDicomStoreStreamConfigsBigqueryDestinationSchemaFlattened(original["schema_flattened"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["schemaFlattened"] = transformedSchemaFlattened
+	}
+
+	transformedSchemaJson, err := expandHealthcareDicomStoreStreamConfigsBigqueryDestinationSchemaJson(original["schema_json"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["schemaJson"] = transformedSchemaJson
+	}
+
 	return transformed, nil
 }
 
 func expandHealthcareDicomStoreStreamConfigsBigqueryDestinationTableUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandHealthcareDicomStoreStreamConfigsBigqueryDestinationIncludeSourceStore(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareDicomStoreStreamConfigsBigqueryDestinationSchemaFlattened(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandHealthcareDicomStoreStreamConfigsBigqueryDestinationSchemaJson(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
 }
 
 func expandHealthcareDicomStoreEffectiveLabels(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
