@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *ComputeRegionUrlMapCai2hclConverter) convertResourceData(asset caiasset
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -3061,10 +3060,13 @@ func flattenComputeRegionUrlMapTest(v interface{}, d *schema.ResourceData, confi
 			continue
 		}
 		transformed = append(transformed, map[string]interface{}{
-			"description": flattenComputeRegionUrlMapTestDescription(original["description"], d, config),
-			"host":        flattenComputeRegionUrlMapTestHost(original["host"], d, config),
-			"path":        flattenComputeRegionUrlMapTestPath(original["path"], d, config),
-			"service":     flattenComputeRegionUrlMapTestService(original["service"], d, config),
+			"description":                     flattenComputeRegionUrlMapTestDescription(original["description"], d, config),
+			"host":                            flattenComputeRegionUrlMapTestHost(original["host"], d, config),
+			"path":                            flattenComputeRegionUrlMapTestPath(original["path"], d, config),
+			"headers":                         flattenComputeRegionUrlMapTestHeaders(original["headers"], d, config),
+			"service":                         flattenComputeRegionUrlMapTestService(original["service"], d, config),
+			"expected_output_url":             flattenComputeRegionUrlMapTestExpectedOutputUrl(original["expectedOutputUrl"], d, config),
+			"expected_redirect_response_code": flattenComputeRegionUrlMapTestExpectedRedirectResponseCode(original["expectedRedirectResponseCode"], d, config),
 		})
 	}
 	return transformed
@@ -3102,6 +3104,48 @@ func flattenComputeRegionUrlMapTestPath(v interface{}, d *schema.ResourceData, c
 	return v
 }
 
+func flattenComputeRegionUrlMapTestHeaders(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"name":  flattenComputeRegionUrlMapTestHeadersName(original["name"], d, config),
+			"value": flattenComputeRegionUrlMapTestHeadersValue(original["value"], d, config),
+		})
+	}
+	return transformed
+}
+
+func flattenComputeRegionUrlMapTestHeadersName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenComputeRegionUrlMapTestHeadersValue(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
 func flattenComputeRegionUrlMapTestService(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return v
@@ -3111,6 +3155,33 @@ func flattenComputeRegionUrlMapTestService(v interface{}, d *schema.ResourceData
 		return v
 	}
 	return relative
+}
+
+func flattenComputeRegionUrlMapTestExpectedOutputUrl(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenComputeRegionUrlMapTestExpectedRedirectResponseCode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
 }
 
 func flattenComputeRegionUrlMapDefaultUrlRedirect(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
