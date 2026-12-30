@@ -28,7 +28,7 @@ func TestAccNetappActiveDirectory(t *testing.T) {
 			Name: "TestAccNetappActiveDirectory_netappActiveDirectoryFullExample",
 		},
 		{
-			Name: "TestAccNetappActiveDirectory_activeDirectory_FullUpdate",
+			Name: "TestAccNetappActiveDirectory_netappActiveDirectoryFullUpdateExample",
 		},
 	}
 

@@ -153,6 +153,12 @@ func GetKMSCryptoKeyCaiObject(d tpgresource.TerraformResourceData, config *trans
 	} else if v, ok := d.GetOkExists("crypto_key_backend"); !tpgresource.IsEmptyValue(reflect.ValueOf(cryptoKeyBackendProp)) && (ok || !reflect.DeepEqual(v, cryptoKeyBackendProp)) {
 		obj["cryptoKeyBackend"] = cryptoKeyBackendProp
 	}
+	keyAccessJustificationsPolicyProp, err := expandKMSCryptoKeyKeyAccessJustificationsPolicy(d.Get("key_access_justifications_policy"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("key_access_justifications_policy"); !tpgresource.IsEmptyValue(reflect.ValueOf(keyAccessJustificationsPolicyProp)) && (ok || !reflect.DeepEqual(v, keyAccessJustificationsPolicyProp)) {
+		obj["keyAccessJustificationsPolicy"] = keyAccessJustificationsPolicyProp
+	}
 	effectiveLabelsProp, err := expandKMSCryptoKeyEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return nil, err
@@ -181,6 +187,14 @@ func resourceKMSCryptoKeyEncoder(d tpgresource.TerraformResourceData, meta inter
 		}
 
 		obj["nextRotationTime"] = nextRotation
+	}
+
+	// Preserve an explicitly configured empty key_access_justifications_policy {} block (deny-all)
+	// on Create, because omitting it allows all access (or uses the default policy).
+	if v, ok := d.Get("key_access_justifications_policy").([]interface{}); ok && len(v) > 0 {
+		if _, exists := obj["keyAccessJustificationsPolicy"]; !exists {
+			obj["keyAccessJustificationsPolicy"] = map[string]interface{}{}
+		}
 	}
 
 	// set to false if it is not true explicitly
@@ -247,6 +261,37 @@ func expandKMSCryptoKeyImportOnly(v interface{}, d tpgresource.TerraformResource
 }
 
 func expandKMSCryptoKeyCryptoKeyBackend(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandKMSCryptoKeyKeyAccessJustificationsPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAllowedAccessReasons, err := expandKMSCryptoKeyKeyAccessJustificationsPolicyAllowedAccessReasons(original["allowed_access_reasons"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["allowedAccessReasons"] = transformedAllowedAccessReasons
+	}
+
+	return transformed, nil
+}
+
+func expandKMSCryptoKeyKeyAccessJustificationsPolicyAllowedAccessReasons(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
