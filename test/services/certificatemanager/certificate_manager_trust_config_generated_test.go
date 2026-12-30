@@ -31,7 +31,10 @@ func TestAccCertificateManagerTrustConfig(t *testing.T) {
 			Name: "TestAccCertificateManagerTrustConfig_certificateManagerTrustConfigAllowlistedCertificatesExample",
 		},
 		{
-			Name: "TestAccCertificateManagerTrustConfig_update",
+			Name: "TestAccCertificateManagerTrustConfig_certificateManagerTrustConfigTagsExample",
+		},
+		{
+			Name: "TestAccCertificateManagerTrustConfig_certificateManagerTrustConfigUpdateExample",
 		},
 	}
 
@@ -57,6 +60,7 @@ func TestAccCertificateManagerTrustConfig(t *testing.T) {
 					"location",
 					"name",
 					"provider",
+					"tags",
 					"timeouts",
 				},
 				"google_certificate_manager_trust_config",

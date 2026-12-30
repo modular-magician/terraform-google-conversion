@@ -55,13 +55,13 @@ func TestAccIAMBetaWorkloadIdentityPoolProvider(t *testing.T) {
 			Name: "TestAccIAMBetaWorkloadIdentityPoolProvider_iamWorkloadIdentityPoolProviderX509FullExample",
 		},
 		{
-			Name: "TestAccIAMBetaWorkloadIdentityPoolProvider_aws",
+			Name: "TestAccIAMBetaWorkloadIdentityPoolProvider_iamWorkloadIdentityPoolProviderAwsUpdateExample",
 		},
 		{
-			Name: "TestAccIAMBetaWorkloadIdentityPoolProvider_oidc",
+			Name: "TestAccIAMBetaWorkloadIdentityPoolProvider_iamWorkloadIdentityPoolProviderOidcUpdateExample",
 		},
 		{
-			Name: "TestAccIAMBetaWorkloadIdentityPoolProvider_x509",
+			Name: "TestAccIAMBetaWorkloadIdentityPoolProvider_iamWorkloadIdentityPoolProviderX509UpdateExample",
 		},
 	}
 
