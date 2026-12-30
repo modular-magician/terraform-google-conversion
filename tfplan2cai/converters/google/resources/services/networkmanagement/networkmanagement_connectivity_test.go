@@ -216,6 +216,34 @@ func expandNetworkManagementConnectivityTestSource(v interface{}, d tpgresource.
 		transformed["instance"] = transformedInstance
 	}
 
+	transformedForwardingRule, err := expandNetworkManagementConnectivityTestSourceForwardingRule(original["forwarding_rule"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedForwardingRule); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["forwardingRule"] = transformedForwardingRule
+	}
+
+	transformedForwardingRuleTarget, err := expandNetworkManagementConnectivityTestSourceForwardingRuleTarget(original["forwarding_rule_target"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedForwardingRuleTarget); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["forwardingRuleTarget"] = transformedForwardingRuleTarget
+	}
+
+	transformedLoadBalancerId, err := expandNetworkManagementConnectivityTestSourceLoadBalancerId(original["load_balancer_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLoadBalancerId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["loadBalancerId"] = transformedLoadBalancerId
+	}
+
+	transformedLoadBalancerType, err := expandNetworkManagementConnectivityTestSourceLoadBalancerType(original["load_balancer_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLoadBalancerType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["loadBalancerType"] = transformedLoadBalancerType
+	}
+
 	transformedGkeMasterCluster, err := expandNetworkManagementConnectivityTestSourceGkeMasterCluster(original["gke_master_cluster"], d, config)
 	if err != nil {
 		return nil, err
@@ -223,11 +251,53 @@ func expandNetworkManagementConnectivityTestSource(v interface{}, d tpgresource.
 		transformed["gkeMasterCluster"] = transformedGkeMasterCluster
 	}
 
+	transformedFqdn, err := expandNetworkManagementConnectivityTestSourceFqdn(original["fqdn"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFqdn); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["fqdn"] = transformedFqdn
+	}
+
 	transformedCloudSqlInstance, err := expandNetworkManagementConnectivityTestSourceCloudSqlInstance(original["cloud_sql_instance"], d, config)
 	if err != nil {
 		return nil, err
 	} else if val := reflect.ValueOf(transformedCloudSqlInstance); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["cloudSqlInstance"] = transformedCloudSqlInstance
+	}
+
+	transformedRedisInstance, err := expandNetworkManagementConnectivityTestSourceRedisInstance(original["redis_instance"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRedisInstance); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["redisInstance"] = transformedRedisInstance
+	}
+
+	transformedRedisCluster, err := expandNetworkManagementConnectivityTestSourceRedisCluster(original["redis_cluster"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRedisCluster); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["redisCluster"] = transformedRedisCluster
+	}
+
+	transformedGkePod, err := expandNetworkManagementConnectivityTestSourceGkePod(original["gke_pod"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGkePod); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gkePod"] = transformedGkePod
+	}
+
+	transformedDmsPrivateConnection, err := expandNetworkManagementConnectivityTestSourceDmsPrivateConnection(original["dms_private_connection"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDmsPrivateConnection); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dmsPrivateConnection"] = transformedDmsPrivateConnection
+	}
+
+	transformedDatastreamPrivateConnection, err := expandNetworkManagementConnectivityTestSourceDatastreamPrivateConnection(original["datastream_private_connection"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDatastreamPrivateConnection); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["datastreamPrivateConnection"] = transformedDatastreamPrivateConnection
 	}
 
 	transformedCloudFunction, err := expandNetworkManagementConnectivityTestSourceCloudFunction(original["cloud_function"], d, config)
@@ -249,6 +319,13 @@ func expandNetworkManagementConnectivityTestSource(v interface{}, d tpgresource.
 		return nil, err
 	} else if val := reflect.ValueOf(transformedCloudRunRevision); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["cloudRunRevision"] = transformedCloudRunRevision
+	}
+
+	transformedCloudRunJob, err := expandNetworkManagementConnectivityTestSourceCloudRunJob(original["cloud_run_job"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCloudRunJob); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cloudRunJob"] = transformedCloudRunJob
 	}
 
 	transformedNetwork, err := expandNetworkManagementConnectivityTestSourceNetwork(original["network"], d, config)
@@ -287,11 +364,51 @@ func expandNetworkManagementConnectivityTestSourceInstance(v interface{}, d tpgr
 	return v, nil
 }
 
+func expandNetworkManagementConnectivityTestSourceForwardingRule(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceForwardingRuleTarget(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceLoadBalancerId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceLoadBalancerType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandNetworkManagementConnectivityTestSourceGkeMasterCluster(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
+func expandNetworkManagementConnectivityTestSourceFqdn(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandNetworkManagementConnectivityTestSourceCloudSqlInstance(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceRedisInstance(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceRedisCluster(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceGkePod(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceDmsPrivateConnection(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceDatastreamPrivateConnection(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -366,10 +483,25 @@ func expandNetworkManagementConnectivityTestSourceCloudRunRevision(v interface{}
 		transformed["uri"] = transformedUri
 	}
 
+	transformedServiceUri, err := expandNetworkManagementConnectivityTestSourceCloudRunRevisionServiceUri(original["service_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedServiceUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["serviceUri"] = transformedServiceUri
+	}
+
 	return transformed, nil
 }
 
 func expandNetworkManagementConnectivityTestSourceCloudRunRevisionUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceCloudRunRevisionServiceUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestSourceCloudRunJob(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -423,6 +555,27 @@ func expandNetworkManagementConnectivityTestDestination(v interface{}, d tpgreso
 		return nil, err
 	} else if val := reflect.ValueOf(transformedForwardingRule); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["forwardingRule"] = transformedForwardingRule
+	}
+
+	transformedForwardingRuleTarget, err := expandNetworkManagementConnectivityTestDestinationForwardingRuleTarget(original["forwarding_rule_target"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedForwardingRuleTarget); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["forwardingRuleTarget"] = transformedForwardingRuleTarget
+	}
+
+	transformedLoadBalancerId, err := expandNetworkManagementConnectivityTestDestinationLoadBalancerId(original["load_balancer_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLoadBalancerId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["loadBalancerId"] = transformedLoadBalancerId
+	}
+
+	transformedLoadBalancerType, err := expandNetworkManagementConnectivityTestDestinationLoadBalancerType(original["load_balancer_type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLoadBalancerType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["loadBalancerType"] = transformedLoadBalancerType
 	}
 
 	transformedGkeMasterCluster, err := expandNetworkManagementConnectivityTestDestinationGkeMasterCluster(original["gke_master_cluster"], d, config)
@@ -488,6 +641,48 @@ func expandNetworkManagementConnectivityTestDestination(v interface{}, d tpgreso
 		transformed["networkType"] = transformedNetworkType
 	}
 
+	transformedDmsPrivateConnection, err := expandNetworkManagementConnectivityTestDestinationDmsPrivateConnection(original["dms_private_connection"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDmsPrivateConnection); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dmsPrivateConnection"] = transformedDmsPrivateConnection
+	}
+
+	transformedDatastreamPrivateConnection, err := expandNetworkManagementConnectivityTestDestinationDatastreamPrivateConnection(original["datastream_private_connection"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDatastreamPrivateConnection); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["datastreamPrivateConnection"] = transformedDatastreamPrivateConnection
+	}
+
+	transformedCloudFunction, err := expandNetworkManagementConnectivityTestDestinationCloudFunction(original["cloud_function"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCloudFunction); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cloudFunction"] = transformedCloudFunction
+	}
+
+	transformedAppEngineVersion, err := expandNetworkManagementConnectivityTestDestinationAppEngineVersion(original["app_engine_version"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAppEngineVersion); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["appEngineVersion"] = transformedAppEngineVersion
+	}
+
+	transformedCloudRunRevision, err := expandNetworkManagementConnectivityTestDestinationCloudRunRevision(original["cloud_run_revision"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCloudRunRevision); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cloudRunRevision"] = transformedCloudRunRevision
+	}
+
+	transformedCloudRunJob, err := expandNetworkManagementConnectivityTestDestinationCloudRunJob(original["cloud_run_job"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCloudRunJob); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cloudRunJob"] = transformedCloudRunJob
+	}
+
 	return transformed, nil
 }
 
@@ -504,6 +699,18 @@ func expandNetworkManagementConnectivityTestDestinationInstance(v interface{}, d
 }
 
 func expandNetworkManagementConnectivityTestDestinationForwardingRule(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationForwardingRuleTarget(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationLoadBalancerId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationLoadBalancerType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -540,6 +747,107 @@ func expandNetworkManagementConnectivityTestDestinationGkePod(v interface{}, d t
 }
 
 func expandNetworkManagementConnectivityTestDestinationNetworkType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationDmsPrivateConnection(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationDatastreamPrivateConnection(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationCloudFunction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUri, err := expandNetworkManagementConnectivityTestDestinationCloudFunctionUri(original["uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["uri"] = transformedUri
+	}
+
+	return transformed, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationCloudFunctionUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationAppEngineVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUri, err := expandNetworkManagementConnectivityTestDestinationAppEngineVersionUri(original["uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["uri"] = transformedUri
+	}
+
+	return transformed, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationAppEngineVersionUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationCloudRunRevision(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedUri, err := expandNetworkManagementConnectivityTestDestinationCloudRunRevisionUri(original["uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["uri"] = transformedUri
+	}
+
+	transformedServiceUri, err := expandNetworkManagementConnectivityTestDestinationCloudRunRevisionServiceUri(original["service_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedServiceUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["serviceUri"] = transformedServiceUri
+	}
+
+	return transformed, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationCloudRunRevisionUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationCloudRunRevisionServiceUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandNetworkManagementConnectivityTestDestinationCloudRunJob(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
