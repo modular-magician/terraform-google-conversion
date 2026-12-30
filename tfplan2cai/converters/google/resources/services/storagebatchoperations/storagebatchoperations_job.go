@@ -118,6 +118,12 @@ func GetStorageBatchOperationsJobApiObject(d tpgresource.TerraformResourceData, 
 	} else if v, ok := d.GetOkExists("bucket_list"); !tpgresource.IsEmptyValue(reflect.ValueOf(bucketListProp)) && (ok || !reflect.DeepEqual(v, bucketListProp)) {
 		obj["bucketList"] = bucketListProp
 	}
+	projectSourceProp, err := expandStorageBatchOperationsJobProjectSource(d.Get("project_source"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("project_source"); !tpgresource.IsEmptyValue(reflect.ValueOf(projectSourceProp)) && (ok || !reflect.DeepEqual(v, projectSourceProp)) {
+		obj["projectSource"] = projectSourceProp
+	}
 	deleteObjectProp, err := expandStorageBatchOperationsJobDeleteObject(d.Get("delete_object"), d, config)
 	if err != nil {
 		return nil, err
@@ -278,6 +284,230 @@ func expandStorageBatchOperationsJobBucketListBucketsManifest(v interface{}, d t
 }
 
 func expandStorageBatchOperationsJobBucketListBucketsManifestManifestLocation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSource(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedProject, err := expandStorageBatchOperationsJobProjectSourceProject(original["project"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProject); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["project"] = transformedProject
+	}
+
+	transformedInsightsDatasetConfig, err := expandStorageBatchOperationsJobProjectSourceInsightsDatasetConfig(original["insights_dataset_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInsightsDatasetConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["insightsDatasetConfig"] = transformedInsightsDatasetConfig
+	}
+
+	transformedBucketFilters, err := expandStorageBatchOperationsJobProjectSourceBucketFilters(original["bucket_filters"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBucketFilters); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bucketFilters"] = transformedBucketFilters
+	}
+
+	transformedObjectFilters, err := expandStorageBatchOperationsJobProjectSourceObjectFilters(original["object_filters"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedObjectFilters); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["objectFilters"] = transformedObjectFilters
+	}
+
+	transformedTargetLocations, err := expandStorageBatchOperationsJobProjectSourceTargetLocations(original["target_locations"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTargetLocations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["targetLocations"] = transformedTargetLocations
+	}
+
+	transformedSnapshotTime, err := expandStorageBatchOperationsJobProjectSourceSnapshotTime(original["snapshot_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSnapshotTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["snapshotTime"] = transformedSnapshotTime
+	}
+
+	return transformed, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceProject(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceInsightsDatasetConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceBucketFilters(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedExpression, err := expandStorageBatchOperationsJobProjectSourceBucketFiltersExpression(original["expression"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedExpression); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["expression"] = transformedExpression
+	}
+
+	transformedTitle, err := expandStorageBatchOperationsJobProjectSourceBucketFiltersTitle(original["title"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTitle); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["title"] = transformedTitle
+	}
+
+	transformedDescription, err := expandStorageBatchOperationsJobProjectSourceBucketFiltersDescription(original["description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["description"] = transformedDescription
+	}
+
+	transformedLocation, err := expandStorageBatchOperationsJobProjectSourceBucketFiltersLocation(original["location"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLocation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["location"] = transformedLocation
+	}
+
+	return transformed, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceBucketFiltersExpression(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceBucketFiltersTitle(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceBucketFiltersDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceBucketFiltersLocation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceObjectFilters(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedExpression, err := expandStorageBatchOperationsJobProjectSourceObjectFiltersExpression(original["expression"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedExpression); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["expression"] = transformedExpression
+	}
+
+	transformedTitle, err := expandStorageBatchOperationsJobProjectSourceObjectFiltersTitle(original["title"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTitle); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["title"] = transformedTitle
+	}
+
+	transformedDescription, err := expandStorageBatchOperationsJobProjectSourceObjectFiltersDescription(original["description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["description"] = transformedDescription
+	}
+
+	transformedLocation, err := expandStorageBatchOperationsJobProjectSourceObjectFiltersLocation(original["location"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLocation); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["location"] = transformedLocation
+	}
+
+	return transformed, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceObjectFiltersExpression(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceObjectFiltersTitle(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceObjectFiltersDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceObjectFiltersLocation(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceTargetLocations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedLocations, err := expandStorageBatchOperationsJobProjectSourceTargetLocationsLocations(original["locations"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLocations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["locations"] = transformedLocations
+	}
+
+	transformedSnapshotTime, err := expandStorageBatchOperationsJobProjectSourceTargetLocationsSnapshotTime(original["snapshot_time"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSnapshotTime); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["snapshotTime"] = transformedSnapshotTime
+	}
+
+	return transformed, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceTargetLocationsLocations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceTargetLocationsSnapshotTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandStorageBatchOperationsJobProjectSourceSnapshotTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
