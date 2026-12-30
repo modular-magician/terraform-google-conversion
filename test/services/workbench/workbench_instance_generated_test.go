@@ -46,6 +46,12 @@ func TestAccWorkbenchInstance(t *testing.T) {
 			Name: "TestAccWorkbenchInstance_workbenchInstanceEucExample",
 		},
 		{
+			Name: "TestAccWorkbenchInstance_workbenchInstanceGpuDriverConfigExample",
+		},
+		{
+			Name: "TestAccWorkbenchInstance_workbenchInstanceInternalIpExample",
+		},
+		{
 			Name: "TestAccWorkbenchInstance_update",
 		},
 		{
