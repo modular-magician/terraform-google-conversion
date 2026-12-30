@@ -135,6 +135,12 @@ func GetPrivatecaCertificateCaiObject(d tpgresource.TerraformResourceData, confi
 	} else if v, ok := d.GetOkExists("certificate_template"); !tpgresource.IsEmptyValue(reflect.ValueOf(certificateTemplateProp)) && (ok || !reflect.DeepEqual(v, certificateTemplateProp)) {
 		obj["certificateTemplate"] = certificateTemplateProp
 	}
+	subjectModeProp, err := expandPrivatecaCertificateSubjectMode(d.Get("subject_mode"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("subject_mode"); !tpgresource.IsEmptyValue(reflect.ValueOf(subjectModeProp)) && (ok || !reflect.DeepEqual(v, subjectModeProp)) {
+		obj["subjectMode"] = subjectModeProp
+	}
 	pemCsrProp, err := expandPrivatecaCertificatePemCsr(d.Get("pem_csr"), d, config)
 	if err != nil {
 		return nil, err
@@ -166,6 +172,10 @@ func expandPrivatecaCertificateRequestedNotBeforeTime(v interface{}, d tpgresour
 }
 
 func expandPrivatecaCertificateCertificateTemplate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandPrivatecaCertificateSubjectMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -366,6 +376,13 @@ func expandPrivatecaCertificateConfigSubjectConfigSubject(v interface{}, d tpgre
 		transformed["commonName"] = transformedCommonName
 	}
 
+	transformedRdnSequence, err := expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequence(original["rdn_sequence"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedRdnSequence); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["rdnSequence"] = transformedRdnSequence
+	}
+
 	return transformed, nil
 }
 
@@ -398,6 +415,104 @@ func expandPrivatecaCertificateConfigSubjectConfigSubjectPostalCode(v interface{
 }
 
 func expandPrivatecaCertificateConfigSubjectConfigSubjectCommonName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequence(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedAttributes, err := expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributes(original["attributes"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedAttributes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["attributes"] = transformedAttributes
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedType, err := expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesType(original["type"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["type"] = transformedType
+		}
+
+		transformedObjectId, err := expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesObjectId(original["object_id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedObjectId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["objectId"] = transformedObjectId
+		}
+
+		transformedValue, err := expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesValue(original["value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["value"] = transformedValue
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesObjectId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedObjectIdPath, err := expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesObjectIdObjectIdPath(original["object_id_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedObjectIdPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["objectIdPath"] = transformedObjectIdPath
+	}
+
+	return transformed, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesObjectIdObjectIdPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectRdnSequenceAttributesValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -441,6 +556,13 @@ func expandPrivatecaCertificateConfigSubjectConfigSubjectAltName(v interface{}, 
 		transformed["ipAddresses"] = transformedIpAddresses
 	}
 
+	transformedCustomSans, err := expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSans(original["custom_sans"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCustomSans); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["customSans"] = transformedCustomSans
+	}
+
 	return transformed, nil
 }
 
@@ -457,6 +579,79 @@ func expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameEmailAddresses(v
 }
 
 func expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameIpAddresses(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSans(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedObjectId, err := expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansObjectId(original["object_id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedObjectId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["objectId"] = transformedObjectId
+		}
+
+		transformedCritical, err := expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansCritical(original["critical"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedCritical); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["critical"] = transformedCritical
+		}
+
+		transformedValue, err := expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansValue(original["value"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedValue); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["value"] = transformedValue
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansObjectId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedObjectIdPath, err := expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansObjectIdObjectIdPath(original["object_id_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedObjectIdPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["objectIdPath"] = transformedObjectIdPath
+	}
+
+	return transformed, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansObjectIdObjectIdPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansCritical(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandPrivatecaCertificateConfigSubjectConfigSubjectAltNameCustomSansValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
