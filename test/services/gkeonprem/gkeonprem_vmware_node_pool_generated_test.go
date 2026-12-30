@@ -31,7 +31,7 @@ func TestAccGkeonpremVmwareNodePool(t *testing.T) {
 			Name: "TestAccGkeonpremVmwareNodePool_gkeonpremVmwareNodePoolFullExample",
 		},
 		{
-			Name: "TestAccGkeonpremVmwareNodePool_vmwareNodePoolUpdate",
+			Name: "TestAccGkeonpremVmwareNodePool_gkeonpremVmwareNodePoolUpdateExample",
 		},
 	}
 
