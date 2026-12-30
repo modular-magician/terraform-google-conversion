@@ -376,6 +376,15 @@ func TestAccContainerCluster(t *testing.T) {
 			Name: "TestAccContainerCluster_withAutopilotDefaultComputeClassEnabled",
 		},
 		{
+			Name: "TestAccContainerCluster_withDefaultComputeClass",
+		},
+		{
+			Name: "TestAccContainerCluster_withScaleToZeroConfig",
+		},
+		{
+			Name: "TestAccContainerCluster_withAutopilotScaleToZeroConfig",
+		},
+		{
 			Name: "TestAccContainerCluster_withAutopilotClusterPolicy",
 		},
 		{
@@ -737,6 +746,12 @@ func TestAccContainerCluster(t *testing.T) {
 		},
 		{
 			Name: "TestAccContainerCluster_withWizSensorConfigEnableSecretSyncInPlace",
+		},
+		{
+			Name: "TestAccContainerCluster_withLinuxNodeConfigFields",
+		},
+		{
+			Name: "TestAccContainerCluster_withNodePoolLinuxNodeConfigFields",
 		},
 	}
 

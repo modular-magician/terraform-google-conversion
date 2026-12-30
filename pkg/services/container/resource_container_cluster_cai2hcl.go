@@ -1308,6 +1308,35 @@ func flattenClusterAutoscaling(v interface{}, enableAutopilot bool) []map[string
 	}
 	if dccc, ok := a["defaultComputeClassConfig"].(map[string]interface{}); ok {
 		transformed["default_compute_class_enabled"] = dccc["enabled"]
+		if cc, ok := dccc["computeClass"].(string); ok && cc != "" {
+			transformed["default_compute_class"] = cc
+		}
+	}
+	if stz := flattenScaleToZeroConfig(a["scaleToZeroConfig"]); stz != nil {
+		transformed["scale_to_zero_config"] = stz
+	}
+
+	if len(transformed) == 0 {
+		return nil
+	}
+	return []map[string]interface{}{transformed}
+}
+
+func flattenScaleToZeroConfig(v interface{}) []map[string]interface{} {
+	if v == nil {
+		return nil
+	}
+	a, ok := v.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	transformed := make(map[string]interface{})
+	if val := a["enabled"]; val != nil {
+		transformed["enabled"] = val
+	}
+	if val := a["delay"]; val != nil {
+		transformed["delay"] = val
 	}
 
 	if len(transformed) == 0 {
