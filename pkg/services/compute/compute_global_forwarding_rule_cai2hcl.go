@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *ComputeGlobalForwardingRuleCai2hclConverter) convertResourceData(asset 
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,9 +132,11 @@ func (c *ComputeGlobalForwardingRuleCai2hclConverter) convertResourceData(asset 
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"base_forwarding_rule": struct{}{}, "effective_labels": struct{}{}, "forwarding_rule_id": struct{}{}, "label_fingerprint": struct{}{}, "psc_connection_id": struct{}{}, "psc_connection_status": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"attached_extensions": struct{}{}, "base_forwarding_rule": struct{}{}, "creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "forwarding_rule_id": struct{}{}, "label_fingerprint": struct{}{}, "psc_connection_id": struct{}{}, "psc_connection_status": struct{}{}, "self_link_with_id": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/global/forwardingRules/{{name}}", outputFields, hclData)
 
+	hclData["all_ports"] = flattenComputeGlobalForwardingRuleAllPorts(res["allPorts"], d, config)
+	hclData["ports"] = flattenComputeGlobalForwardingRulePorts(res["ports"], d, config)
 	hclData["backend_service"] = flattenComputeGlobalForwardingRuleBackendService(res["backendService"], d, config)
 	hclData["description"] = flattenComputeGlobalForwardingRuleDescription(res["description"], d, config)
 	hclData["ip_address"] = flattenComputeGlobalForwardingRuleIPAddress(res["IPAddress"], d, config)
@@ -165,6 +166,17 @@ func (c *ComputeGlobalForwardingRuleCai2hclConverter) convertResourceData(asset 
 		Labels: []string{c.name, hclBlockName},
 		Value:  ctyVal,
 	}, nil
+}
+
+func flattenComputeGlobalForwardingRuleAllPorts(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeGlobalForwardingRulePorts(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	return schema.NewSet(schema.HashString, v.([]interface{}))
 }
 
 func flattenComputeGlobalForwardingRuleBackendService(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
