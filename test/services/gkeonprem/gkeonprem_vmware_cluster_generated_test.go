@@ -34,10 +34,10 @@ func TestAccGkeonpremVmwareCluster(t *testing.T) {
 			Name: "TestAccGkeonpremVmwareCluster_gkeonpremVmwareClusterManuallbExample",
 		},
 		{
-			Name: "TestAccGkeonpremVmwareCluster_vmwareClusterUpdateBasic",
+			Name: "TestAccGkeonpremVmwareCluster_gkeonpremVmwareClusterUpdateBasicExample",
 		},
 		{
-			Name: "TestAccGkeonpremVmwareCluster_vmwareClusterUpdateF5Lb",
+			Name: "TestAccGkeonpremVmwareCluster_gkeonpremVmwareClusterUpdateF5lbExample",
 		},
 		{
 			Name: "TestAccGkeonpremVmwareCluster_vmwareClusterUpdateManualLb",
