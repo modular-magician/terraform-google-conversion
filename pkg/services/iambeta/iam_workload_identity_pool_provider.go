@@ -438,6 +438,12 @@ ca certificate(either root or intermediate cert).`,
 				},
 				ExactlyOneOf: []string{"aws", "oidc", "saml", "x509"},
 			},
+			"expire_time": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `Time after which the workload identity pool provider will be permanently purged and cannot
+be recovered.`,
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,

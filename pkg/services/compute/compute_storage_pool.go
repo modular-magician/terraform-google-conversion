@@ -192,11 +192,6 @@ Only relevant if the storage pool type is 'hyperdisk-balanced'.`,
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
-			"id": {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: `The unique identifier for the resource. This identifier is defined by the server.`,
-			},
 			"kind": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -215,6 +210,21 @@ Used internally during updates.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{},
 				},
+			},
+			"self_link_with_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Server-defined URL for this resource's resource id.`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of storage pool creation.
+
+* 'CREATING': Storage pool is provisioning.
+* 'FAILED': Storage pool creation failed.
+* 'READY': Storage pool is ready for use.
+* 'DELETING': Storage pool is deleting.`,
 			},
 			"status": {
 				Type:        schema.TypeList,
