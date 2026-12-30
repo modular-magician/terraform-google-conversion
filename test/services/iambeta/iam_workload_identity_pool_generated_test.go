@@ -37,13 +37,13 @@ func TestAccIAMBetaWorkloadIdentityPool(t *testing.T) {
 			Name: "TestAccIAMBetaWorkloadIdentityPool_iamWorkloadIdentityPoolFullTrustDomainModeWithDefaultSharedCaExample",
 		},
 		{
-			Name: "TestAccIAMBetaWorkloadIdentityPool_full",
+			Name: "TestAccIAMBetaWorkloadIdentityPool_iamWorkloadIdentityPoolFullUpdateExample",
 		},
 		{
-			Name: "TestAccIAMBetaWorkloadIdentityPool_minimal",
+			Name: "TestAccIAMBetaWorkloadIdentityPool_iamWorkloadIdentityPoolMinimalUpdateExample",
 		},
 		{
-			Name: "TestAccIAMBetaWorkloadIdentityPool_update",
+			Name: "TestAccIAMBetaWorkloadIdentityPool_iamWorkloadIdentityPoolUpdateExample",
 		},
 	}
 
