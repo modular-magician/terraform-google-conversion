@@ -365,6 +365,9 @@ func TestAccComputeInstance(t *testing.T) {
 			Name: "TestAccComputeInstance_flexStart",
 		},
 		{
+			Name: "TestAccComputeInstance_flexStartRequestValidForDuration",
+		},
+		{
 			Name: "TestAccComputeInstance_reservationBound",
 		},
 		{
@@ -434,7 +437,10 @@ func TestAccComputeInstance(t *testing.T) {
 			Name: "TestAccComputeInstance_keyRevocationActionType",
 		},
 		{
-			Name: "TestAccComputeInstanceNetworkIntefaceWithSecurityPolicy",
+			Name: "TestAccComputeInstance_localSsdEncryptionModeAndPrivateIpv6GoogleAccess",
+		},
+		{
+			Name: "TestAccComputeInstanceSecurityPolicy",
 		},
 		{
 			Name: "TestAccComputeInstance_GracefulShutdownWithResetUpdate",
@@ -486,6 +492,15 @@ func TestAccComputeInstance(t *testing.T) {
 		},
 		{
 			Name: "TestAccComputeInstance_bootAndAttachedDisk_interface",
+		},
+		{
+			Name: "TestAccComputeInstance_bootDiskInitializeParamsAndDiskOutputs",
+		},
+		{
+			Name: "TestAccComputeInstance_bootDiskShieldedInstanceInitialState",
+		},
+		{
+			Name: "TestAccComputeInstance_workloadIdentity_agentIdentity",
 		},
 	}
 
@@ -554,6 +569,7 @@ func TestAccComputeInstance(t *testing.T) {
 					"scheduling.graceful_shutdown.max_duration.nanos",
 					"service_account.scopes",
 					"timeouts",
+					"workload_identity_config.identity_type",
 				},
 				"google_compute_instance",
 			)
