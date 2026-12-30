@@ -154,6 +154,12 @@ func GetDatabaseMigrationServiceMigrationJobApiObject(d tpgresource.TerraformRes
 	} else if v, ok := d.GetOkExists("postgres_homogeneous_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(postgresHomogeneousConfigProp)) && (ok || !reflect.DeepEqual(v, postgresHomogeneousConfigProp)) {
 		obj["postgresHomogeneousConfig"] = postgresHomogeneousConfigProp
 	}
+	sqlserverHomogeneousMigrationJobConfigProp, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(d.Get("sqlserver_homogeneous_migration_job_config"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("sqlserver_homogeneous_migration_job_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(sqlserverHomogeneousMigrationJobConfigProp)) && (ok || !reflect.DeepEqual(v, sqlserverHomogeneousMigrationJobConfigProp)) {
+		obj["sqlserverHomogeneousMigrationJobConfig"] = sqlserverHomogeneousMigrationJobConfigProp
+	}
 	dumpPathProp, err := expandDatabaseMigrationServiceMigrationJobDumpPath(d.Get("dump_path"), d, config)
 	if err != nil {
 		return nil, err
@@ -341,6 +347,189 @@ func expandDatabaseMigrationServiceMigrationJobPostgresHomogeneousConfigMaxAddit
 	return v, nil
 }
 
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedBackupFilePattern, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigBackupFilePattern(original["backup_file_pattern"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBackupFilePattern); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["backupFilePattern"] = transformedBackupFilePattern
+	}
+
+	transformedDatabaseBackups, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackups(original["database_backups"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDatabaseBackups); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["databaseBackups"] = transformedDatabaseBackups
+	}
+
+	transformedUseDiffBackup, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigUseDiffBackup(original["use_diff_backup"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUseDiffBackup); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["useDiffBackup"] = transformedUseDiffBackup
+	}
+
+	transformedPromoteWhenReady, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigPromoteWhenReady(original["promote_when_ready"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPromoteWhenReady); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["promoteWhenReady"] = transformedPromoteWhenReady
+	}
+
+	transformedDagConfig, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfig(original["dag_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDagConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dagConfig"] = transformedDagConfig
+	}
+
+	return transformed, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigBackupFilePattern(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackups(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedDatabase, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsDatabase(original["database"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDatabase); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["database"] = transformedDatabase
+		}
+
+		transformedEncryptionOptions, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptions(original["encryption_options"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedEncryptionOptions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["encryptionOptions"] = transformedEncryptionOptions
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsDatabase(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedCertPath, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsCertPath(original["cert_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCertPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["certPath"] = transformedCertPath
+	}
+
+	transformedPvkPath, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsPvkPath(original["pvk_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPvkPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pvkPath"] = transformedPvkPath
+	}
+
+	transformedPvkPassword, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsPvkPassword(original["pvk_password"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPvkPassword); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pvkPassword"] = transformedPvkPassword
+	}
+
+	return transformed, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsCertPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsPvkPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsPvkPassword(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigUseDiffBackup(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigPromoteWhenReady(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSourceAg, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigSourceAg(original["source_ag"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSourceAg); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sourceAg"] = transformedSourceAg
+	}
+
+	transformedLinkedServer, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigLinkedServer(original["linked_server"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLinkedServer); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["linkedServer"] = transformedLinkedServer
+	}
+
+	return transformed, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigSourceAg(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigLinkedServer(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandDatabaseMigrationServiceMigrationJobDumpPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -500,6 +689,13 @@ func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfig(
 		transformed["objectConfigs"] = transformedObjectConfigs
 	}
 
+	transformedExcludedObjectConfigs, err := expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigs(original["excluded_object_configs"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedExcludedObjectConfigs); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["excludedObjectConfigs"] = transformedExcludedObjectConfigs
+	}
+
 	return transformed, nil
 }
 
@@ -588,6 +784,90 @@ func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigO
 }
 
 func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigObjectConfigsObjectIdentifierTable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigs(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedObjectIdentifier, err := expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifier(original["object_identifier"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedObjectIdentifier); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["objectIdentifier"] = transformedObjectIdentifier
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifier(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedType, err := expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierType(original["type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["type"] = transformedType
+	}
+
+	transformedDatabase, err := expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierDatabase(original["database"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDatabase); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["database"] = transformedDatabase
+	}
+
+	transformedSchema, err := expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierSchema(original["schema"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["schema"] = transformedSchema
+	}
+
+	transformedTable, err := expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierTable(original["table"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["table"] = transformedTable
+	}
+
+	return transformed, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierDatabase(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobObjectsConfigSourceObjectsConfigExcludedObjectConfigsObjectIdentifierTable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
