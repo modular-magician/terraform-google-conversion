@@ -50,6 +50,27 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+func bigqueryDatapolicyv2DataPolicyMatchingConditionCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, _ interface{}) error {
+	if diff.Id() == "" || !diff.HasChange("matching_condition") {
+		return nil
+	}
+	// If the value is unknown until apply, replace now: a planned update can't
+	// become a replacement during apply.
+	if !diff.NewValueKnown("matching_condition") {
+		return diff.ForceNew("matching_condition")
+	}
+	oldVal, newVal := diff.GetChange("matching_condition")
+	oldStr, _ := oldVal.(string)
+	newStr, _ := newVal.(string)
+	// The API can change one non-empty matching_condition to another in place, but it rejects
+	// adding matching_condition to an existing DataPolicy created without one, and removing it
+	// from a DataPolicy that has one.
+	if oldStr == "" || newStr == "" {
+		return diff.ForceNew("matching_condition")
+	}
+	return nil
+}
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -147,6 +168,12 @@ func GetBigqueryDatapolicyv2DataPolicyApiObject(d tpgresource.TerraformResourceD
 		return nil, err
 	} else if v, ok := d.GetOkExists("data_governance_tag"); !tpgresource.IsEmptyValue(reflect.ValueOf(dataGovernanceTagProp)) && (ok || !reflect.DeepEqual(v, dataGovernanceTagProp)) {
 		obj["dataGovernanceTag"] = dataGovernanceTagProp
+	}
+	matchingConditionProp, err := expandBigqueryDatapolicyv2DataPolicyMatchingCondition(d.Get("matching_condition"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("matching_condition"); !tpgresource.IsEmptyValue(reflect.ValueOf(matchingConditionProp)) && (ok || !reflect.DeepEqual(v, matchingConditionProp)) {
+		obj["matchingCondition"] = matchingConditionProp
 	}
 
 	return resourceBigqueryDatapolicyv2DataPolicyEncoder(d, config, obj)
@@ -248,5 +275,9 @@ func expandBigqueryDatapolicyv2DataPolicyDataGovernanceTagKey(v interface{}, d t
 }
 
 func expandBigqueryDatapolicyv2DataPolicyDataGovernanceTagValue(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryDatapolicyv2DataPolicyMatchingCondition(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
