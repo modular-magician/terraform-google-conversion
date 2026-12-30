@@ -241,6 +241,16 @@ fully configured. Format: projects/{project}/global/networks/{name}.`,
 					Type: schema.TypeString,
 				},
 			},
+			"associations": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `List of firewall endpoint association resources that are associated with
+this endpoint. An association only appears in this list after traffic
+routing is fully configured.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"create_time": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -256,6 +266,16 @@ fully configured. Format: projects/{project}/global/networks/{name}.`,
 				Type:        schema.TypeBool,
 				Computed:    true,
 				Description: `Whether reconciling is in progress, recommended per https://google.aip.dev/128.`,
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
 			},
 			"self_link": {
 				Type:        schema.TypeString,
