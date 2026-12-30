@@ -235,11 +235,18 @@ func expandComputeInstance(project string, d tpgresource.TerraformResourceData, 
 		}
 	}
 
-	if wicMap := expandWorkloadIdentityConfig(d); wicMap != nil {
-		instance.WorkloadIdentityConfig = &compute.WorkloadIdentityConfig{
-			Identity:                   wicMap["identity"].(string),
-			IdentityCertificateEnabled: wicMap["identityCertificateEnabled"].(bool),
-			ForceSendFields:            []string{"Identity", "IdentityCertificateEnabled"},
+	if wicMap := expandWorkloadIdentityConfig(d); len(wicMap) > 0 {
+		wic := &compute.WorkloadIdentityConfig{}
+		if v, ok := wicMap["identity"].(string); ok && v != "" {
+			wic.Identity = v
+			wic.ForceSendFields = append(wic.ForceSendFields, "Identity")
+		}
+		if v, ok := wicMap["identityCertificateEnabled"].(bool); ok {
+			wic.IdentityCertificateEnabled = v
+			wic.ForceSendFields = append(wic.ForceSendFields, "IdentityCertificateEnabled")
+		}
+		if len(wic.ForceSendFields) > 0 {
+			instance.WorkloadIdentityConfig = wic
 		}
 	}
 	return instance, nil
@@ -668,6 +675,10 @@ func expandSchedulingTgc(v interface{}) (*compute.Scheduling, error) {
 	}
 	if v, ok := original["host_error_timeout_seconds"].(int); ok && v != 0 {
 		scheduling.HostErrorTimeoutSeconds = int64(v)
+	}
+	if v, ok := original["skip_guest_os_shutdown"].(bool); ok && v {
+		scheduling.SkipGuestOsShutdown = v
+		scheduling.ForceSendFields = append(scheduling.ForceSendFields, "SkipGuestOsShutdown")
 	}
 	if v, ok := original["termination_time"]; ok {
 		scheduling.TerminationTime = v.(string)

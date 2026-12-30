@@ -116,6 +116,12 @@ For example:
   * READ_ONLY_SINGLE: The AccessMode means the disk can be attached to multiple instances in RO mode.
 The AccessMode is only valid for Hyperdisk disk types.`,
 			},
+			"architecture": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The architecture of the disk. Values include 'X86_64', 'ARM64'.`,
+			},
 			"async_primary_disk": {
 				Type:             schema.TypeList,
 				Optional:         true,
@@ -157,8 +163,9 @@ If you do not provide an encryption key when creating the disk, then
 the disk will be encrypted using an automatically generated key and
 you do not need to provide a key to use the disk later.
 
-~>**NOTE** 'kms_key_name' can be added or changed in place. Removing it
-fails at plan time. Other changes to this block recreate the disk.`,
+~>**NOTE** 'kms_key_name' can be added or changed in place. Removing it,
+or changing it while 'kms_key_service_account' is set, fails at plan
+time. Other changes to this block recreate the disk.`,
 				MaxItems: 1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
@@ -169,6 +176,13 @@ fails at plan time. Other changes to this block recreate the disk.`,
 							Description: `The name of the encryption key that is stored in Google Cloud KMS.
 
 Specify the key without a '/cryptoKeyVersions/' suffix.`,
+						},
+						"kms_key_service_account": {
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
+							Description: `The service account used for the encryption request for the given KMS key.
+If absent, the Compute Engine Service Agent service account is used.`,
 						},
 						"raw_key": {
 							Type:     schema.TypeString,
@@ -225,6 +239,16 @@ These images can be referred by family name here.`,
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
+			"license_codes": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Integer license codes indicating which licenses are attached to this disk.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
+			},
 			"licenses": {
 				Type:        schema.TypeList,
 				Computed:    true,
@@ -234,6 +258,26 @@ Please refer to the field 'effective_labels' for all of the labels present on th
 				Elem: &schema.Schema{
 					Type:             schema.TypeString,
 					DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
+				},
+			},
+			"params": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Additional params passed with the request, but not persisted as part of resource payload.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"resource_manager_tags": {
+							Type:     schema.TypeMap,
+							Optional: true,
+							ForceNew: true,
+							Description: `Resource manager tags to be bound to the disk. Tag keys and values have the
+same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id},
+and values are in the format tagValues/456.`,
+							Elem: &schema.Schema{Type: schema.TypeString},
+						},
+					},
 				},
 			},
 			"physical_block_size_bytes": {
@@ -269,6 +313,23 @@ mb per second that the disk can handle. Values must be greater than or equal to 
 				ForceNew:         true,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description:      `A reference to the region where the disk resides.`,
+			},
+			"resource_policies": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Optional: true,
+				ForceNew: true,
+				Description: `Resource policies applied to this disk for automatic snapshot creations.
+
+~>**NOTE** This value does not support updating the
+resource policy, as resource policies can not be updated more than
+one at a time. Use
+['google_compute_region_disk_resource_policy_attachment'](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_region_disk_resource_policy_attachment)
+to allow for updating the resource policy attached to the disk.`,
+				Elem: &schema.Schema{
+					Type:             schema.TypeString,
+					DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
+				},
 			},
 			"size": {
 				Type:     schema.TypeInt,
@@ -354,6 +415,18 @@ this resource. You can provide either the rawKey or the rsaEncryptedKey.`,
 					},
 				},
 			},
+			"source_instant_snapshot": {
+				Type:             schema.TypeString,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
+				Description: `The source instant snapshot used to create this disk. You can provide this as a partial or full URL to the resource.
+For example, the following are valid values:
+
+* 'https://www.googleapis.com/compute/v1/projects/project/regions/region/instantSnapshots/instantSnapshot'
+* 'projects/project/regions/region/instantSnapshots/instantSnapshot'
+* 'regions/region/instantSnapshots/instantSnapshot'`,
+			},
 			"source_machine_image": {
 				Type:             schema.TypeString,
 				Optional:         true,
@@ -418,6 +491,13 @@ key.`,
 							Optional:    true,
 							ForceNew:    true,
 							Description: `The name of the encryption key that is stored in Google Cloud KMS.`,
+						},
+						"kms_key_service_account": {
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
+							Description: `The service account used for the encryption request for the given KMS key.
+If absent, the Compute Engine Service Agent service account is used.`,
 						},
 						"raw_key": {
 							Type:     schema.TypeString,
@@ -486,6 +566,15 @@ identifies the exact image that was used to create this persistent
 disk. For example, if you created the persistent disk from an image
 that was later deleted and recreated under the same name, the source
 image ID would identify the exact version of the image that was used.`,
+			},
+			"source_instant_snapshot_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The unique ID of the instant snapshot used to create this disk. This value identifies
+the exact instant snapshot that was used to create this persistent disk.
+For example, if you created the persistent disk from an instant snapshot that was later
+deleted and recreated under the same name, the source instant snapshot ID would identify
+the exact version of the instant snapshot that was used.`,
 			},
 			"source_machine_image_id": {
 				Type:     schema.TypeString,
