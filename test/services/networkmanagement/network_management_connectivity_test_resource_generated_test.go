@@ -37,7 +37,7 @@ func TestAccNetworkManagementConnectivityTest(t *testing.T) {
 			Name: "TestAccNetworkManagementConnectivityTest_networkManagementConnectivityTestGkePodExample",
 		},
 		{
-			Name: "TestAccNetworkManagementConnectivityTest_update",
+			Name: "TestAccNetworkManagementConnectivityTest_networkManagementConnectivityTestUpdateExample",
 		},
 		{
 			Name: "TestAccNetworkManagementConnectivityTests_basic",
