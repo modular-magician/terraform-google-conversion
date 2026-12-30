@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *EventarcGoogleChannelConfigCai2hclConverter) convertResourceData(asset 
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,11 +132,12 @@ func (c *EventarcGoogleChannelConfigCai2hclConverter) convertResourceData(asset 
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"update_time": struct{}{}}
+	outputFields := map[string]struct{}{"effective_labels": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//eventarc.googleapis.com/projects/{{project}}/locations/{{location}}/googleChannelConfig", outputFields, hclData)
 
 	hclData["name"] = flattenEventarcGoogleChannelConfigName(res["name"], d, config)
 	hclData["crypto_key_name"] = flattenEventarcGoogleChannelConfigCryptoKeyName(res["cryptoKeyName"], d, config)
+	hclData["labels"] = flattenEventarcGoogleChannelConfigLabels(res["labels"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -168,4 +168,8 @@ func flattenEventarcGoogleChannelConfigCryptoKeyName(v interface{}, d *schema.Re
 		return nil
 	}
 	return v
+}
+
+func flattenEventarcGoogleChannelConfigLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return tgcresource.RemoveTerraformAttributionLabel(v)
 }
