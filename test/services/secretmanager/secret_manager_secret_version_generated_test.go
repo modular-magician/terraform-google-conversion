@@ -25,10 +25,6 @@ func TestAccSecretManagerSecretVersion(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccSecretManagerSecretVersion_update",
-			Skip: "fix later",
-		},
-		{
 			Name: "TestAccSecretManagerSecretVersion_byName",
 			Skip: "fix later",
 		},
@@ -50,6 +46,10 @@ func TestAccSecretManagerSecretVersion(t *testing.T) {
 		},
 		{
 			Name: "TestAccSecretManagerSecretVersion_secretVersionWithBase64StringSecretDataWriteOnlyExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecretVersion_secretVersionUpdateExample",
+			Skip: "fix later",
 		},
 		{
 			Name: "TestAccSecretManagerSecretVersion_createDisabled",
@@ -84,6 +84,7 @@ func TestAccSecretManagerSecretVersion(t *testing.T) {
 					"provider",
 					"secret",
 					"secret_data",
+					"secret_data_wo_version",
 					"timeouts",
 				},
 				"google_secret_manager_secret_version",
