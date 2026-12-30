@@ -31,7 +31,7 @@ func TestAccNetworkSecurityUrlLists(t *testing.T) {
 			Name: "TestAccNetworkSecurityUrlLists_networkSecurityUrlListsAdvancedExample",
 		},
 		{
-			Name: "TestAccNetworkSecurityUrlLists_update",
+			Name: "TestAccNetworkSecurityUrlLists_networkSecurityUrlListsUpdateExample",
 		},
 	}
 
