@@ -25,7 +25,7 @@ func TestAccAccessApprovalProjectSettings(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccAccessApprovalSettings/project",
+			Name: "TestAccAccessApprovalSettings/ProjectSettings_updateExample",
 		},
 	}
 
