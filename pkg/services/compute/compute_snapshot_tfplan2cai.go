@@ -129,6 +129,12 @@ func GetComputeSnapshotCaiObject(d tpgresource.TerraformResourceData, config *tr
 	} else if v, ok := d.GetOkExists("source_instant_snapshot"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceInstantSnapshotProp)) && (ok || !reflect.DeepEqual(v, sourceInstantSnapshotProp)) {
 		obj["sourceInstantSnapshot"] = sourceInstantSnapshotProp
 	}
+	sourceInstantSnapshotEncryptionKeyProp, err := expandComputeSnapshotSourceInstantSnapshotEncryptionKey(d.Get("source_instant_snapshot_encryption_key"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("source_instant_snapshot_encryption_key"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceInstantSnapshotEncryptionKeyProp)) && (ok || !reflect.DeepEqual(v, sourceInstantSnapshotEncryptionKeyProp)) {
+		obj["sourceInstantSnapshotEncryptionKey"] = sourceInstantSnapshotEncryptionKeyProp
+	}
 	chainNameProp, err := expandComputeSnapshotChainName(d.Get("chain_name"), d, config)
 	if err != nil {
 		return nil, err
@@ -221,6 +227,43 @@ func expandComputeSnapshotSourceInstantSnapshot(v interface{}, d tpgresource.Ter
 	}
 	url := tgcresource.GetFullUrl(config, f.RelativeLink(), "https://www.googleapis.com/compute/v1/")
 	return url, nil
+}
+
+func expandComputeSnapshotSourceInstantSnapshotEncryptionKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKmsKeyName, err := expandComputeSnapshotSourceInstantSnapshotEncryptionKeyKmsKeyName(original["kms_key_name"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyName"] = transformedKmsKeyName
+	}
+
+	transformedKmsKeyServiceAccount, err := expandComputeSnapshotSourceInstantSnapshotEncryptionKeyKmsKeyServiceAccount(original["kms_key_service_account"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsKeyServiceAccount); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsKeyServiceAccount"] = transformedKmsKeyServiceAccount
+	}
+
+	return transformed, nil
+}
+
+func expandComputeSnapshotSourceInstantSnapshotEncryptionKeyKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeSnapshotSourceInstantSnapshotEncryptionKeyKmsKeyServiceAccount(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandComputeSnapshotChainName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
