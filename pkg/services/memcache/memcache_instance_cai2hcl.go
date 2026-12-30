@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *MemcacheInstanceCai2hclConverter) convertResourceData(asset caiasset.As
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,7 +132,7 @@ func (c *MemcacheInstanceCai2hclConverter) convertResourceData(asset caiasset.As
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "discovery_endpoint": struct{}{}, "effective_labels": struct{}{}, "maintenance_schedule": struct{}{}, "memcache_full_version": struct{}{}, "memcache_nodes": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"available_maintenance_versions": struct{}{}, "create_time": struct{}{}, "discovery_endpoint": struct{}{}, "effective_labels": struct{}{}, "effective_maintenance_version": struct{}{}, "instance_messages": struct{}{}, "maintenance_schedule": struct{}{}, "memcache_full_version": struct{}{}, "memcache_nodes": struct{}{}, "satisfies_pzi": struct{}{}, "satisfies_pzs": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//memcache.googleapis.com/projects/{{project}}/locations/{{region}}/instances/{{name}}", outputFields, hclData)
 
 	hclData["display_name"] = flattenMemcacheInstanceDisplayName(res["displayName"], d, config)
@@ -145,6 +144,7 @@ func (c *MemcacheInstanceCai2hclConverter) convertResourceData(asset caiasset.As
 	hclData["node_config"] = flattenMemcacheInstanceNodeConfig(res["nodeConfig"], d, config)
 	hclData["memcache_parameters"] = flattenMemcacheInstanceMemcacheParameters(res["parameters"], d, config)
 	hclData["maintenance_policy"] = flattenMemcacheInstanceMaintenancePolicy(res["maintenancePolicy"], d, config)
+	hclData["maintenance_version"] = flattenMemcacheInstanceMaintenanceVersion(res["maintenanceVersion"], d, config)
 	hclData["reserved_ip_range_id"] = flattenMemcacheInstanceReservedIpRangeId(res["reservedIpRangeId"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
@@ -419,6 +419,16 @@ func flattenMemcacheInstanceMaintenancePolicyWeeklyMaintenanceWindowStartTimeNan
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenMemcacheInstanceMaintenanceVersion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
 }
 
 func flattenMemcacheInstanceReservedIpRangeId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
