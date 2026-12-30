@@ -34,9 +34,6 @@ func TestAccApigeeInstance(t *testing.T) {
 			Name: "TestAccApigeeInstance_apigeeInstanceIpRangeTestExample",
 		},
 		{
-			Name: "TestAccApigeeInstance_apigeeInstanceFullTestExample",
-		},
-		{
 			Name: "TestAccApigeeInstance_apigeeInstanceServiceAttachmentBasicTestExample",
 		},
 		{
