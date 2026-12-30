@@ -2,7 +2,6 @@ package test
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"testing"
@@ -17,6 +16,7 @@ func TestCLI(t *testing.T) {
 		t.Skip("skipping integration test in short mode.")
 		return
 	}
+	t.Parallel()
 
 	// Test cases for each type of resource is defined here.
 	cases := []struct {
@@ -44,7 +44,7 @@ func TestCLI(t *testing.T) {
 				// Create a temporary directory for running terraform.
 				dir, err := os.MkdirTemp(tmpDir, "terraform")
 				if err != nil {
-					log.Fatal(err)
+					t.Fatal(err)
 				}
 				defer os.RemoveAll(dir)
 

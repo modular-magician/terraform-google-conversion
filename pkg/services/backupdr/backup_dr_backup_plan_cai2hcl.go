@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *BackupDRBackupPlanCai2hclConverter) convertResourceData(asset caiasset.
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -477,7 +476,7 @@ func resourceBackupDRBackupPlanTgcDecoder(d *schema.ResourceData, meta interface
 					if ss, ok := raw.(map[string]interface{}); ok {
 						if raw, ok := ss["backupWindow"]; ok {
 							if bw, ok := raw.(map[string]interface{}); ok {
-								if _, ok := ss["startHourOfDay"]; !ok {
+								if _, ok := bw["startHourOfDay"]; !ok {
 									bw["startHourOfDay"] = 0
 								}
 							}
