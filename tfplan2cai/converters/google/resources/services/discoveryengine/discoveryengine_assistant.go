@@ -148,6 +148,12 @@ func GetDiscoveryEngineAssistantApiObject(d tpgresource.TerraformResourceData, c
 	} else if v, ok := d.GetOkExists("default_web_grounding_toggle_off"); ok || (v != nil && !reflect.DeepEqual(v, defaultWebGroundingToggleOffProp)) {
 		obj["defaultWebGroundingToggleOff"] = defaultWebGroundingToggleOffProp
 	}
+	enabledToolsProp, err := expandDiscoveryEngineAssistantEnabledTools(d.Get("enabled_tools"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("enabled_tools"); !tpgresource.IsEmptyValue(reflect.ValueOf(enabledToolsProp)) && (ok || !reflect.DeepEqual(v, enabledToolsProp)) {
+		obj["enabledTools"] = enabledToolsProp
+	}
 
 	return obj, nil
 }
@@ -172,6 +178,20 @@ func expandDiscoveryEngineAssistantGenerationConfig(v interface{}, d tpgresource
 	original := raw.(map[string]interface{})
 	transformed := make(map[string]interface{})
 
+	transformedDefaultModelId, err := expandDiscoveryEngineAssistantGenerationConfigDefaultModelId(original["default_model_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDefaultModelId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["defaultModelId"] = transformedDefaultModelId
+	}
+
+	transformedAllowedModelIds, err := expandDiscoveryEngineAssistantGenerationConfigAllowedModelIds(original["allowed_model_ids"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAllowedModelIds); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["allowedModelIds"] = transformedAllowedModelIds
+	}
+
 	transformedSystemInstruction, err := expandDiscoveryEngineAssistantGenerationConfigSystemInstruction(original["system_instruction"], d, config)
 	if err != nil {
 		return nil, err
@@ -187,6 +207,14 @@ func expandDiscoveryEngineAssistantGenerationConfig(v interface{}, d tpgresource
 	}
 
 	return transformed, nil
+}
+
+func expandDiscoveryEngineAssistantGenerationConfigDefaultModelId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDiscoveryEngineAssistantGenerationConfigAllowedModelIds(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandDiscoveryEngineAssistantGenerationConfigSystemInstruction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -407,5 +435,70 @@ func expandDiscoveryEngineAssistantWebGroundingType(v interface{}, d tpgresource
 }
 
 func expandDiscoveryEngineAssistantDefaultWebGroundingToggleOff(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDiscoveryEngineAssistantEnabledTools(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
+	if v == nil {
+		return map[string]interface{}{}, nil
+	}
+	m := make(map[string]interface{})
+	for _, raw := range v.(*schema.Set).List() {
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedToolInfo, err := expandDiscoveryEngineAssistantEnabledToolsToolInfo(original["tool_info"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedToolInfo); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["toolInfo"] = transformedToolInfo
+		}
+
+		transformedDataConnector, err := tpgresource.ExpandString(original["data_connector"], d, config)
+		if err != nil {
+			return nil, err
+		}
+		m[transformedDataConnector] = transformed
+	}
+	return m, nil
+}
+
+func expandDiscoveryEngineAssistantEnabledToolsToolInfo(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedToolName, err := expandDiscoveryEngineAssistantEnabledToolsToolInfoToolName(original["tool_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedToolName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["toolName"] = transformedToolName
+		}
+
+		transformedToolDisplayName, err := expandDiscoveryEngineAssistantEnabledToolsToolInfoToolDisplayName(original["tool_display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedToolDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["toolDisplayName"] = transformedToolDisplayName
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandDiscoveryEngineAssistantEnabledToolsToolInfoToolName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDiscoveryEngineAssistantEnabledToolsToolInfoToolDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
