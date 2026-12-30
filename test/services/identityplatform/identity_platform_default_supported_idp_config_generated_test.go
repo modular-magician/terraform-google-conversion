@@ -25,7 +25,10 @@ func TestAccIdentityPlatformDefaultSupportedIdpConfig(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccIdentityPlatformDefaultSupportedIdpConfig_defaultSupportedIdpConfigUpdate",
+			Name: "TestAccIdentityPlatformDefaultSupportedIdpConfig/DefaultSupportedIdpConfig_identityPlatformDefaultSupportedIdpConfigBasicExample",
+		},
+		{
+			Name: "TestAccIdentityPlatformDefaultSupportedIdpConfig/DefaultSupportedIdpConfig_identityPlatformDefaultSupportedIdpConfigAppleExample",
 		},
 	}
 
@@ -42,6 +45,7 @@ func TestAccIdentityPlatformDefaultSupportedIdpConfig(t *testing.T) {
 			test.BidirectionalConversion(
 				t,
 				[]string{
+					"apple_sign_in_config.code_flow_config.private_key",
 					"count",
 					"deletion_protection",
 					"depends_on",

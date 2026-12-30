@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *GkeonpremBareMetalAdminClusterCai2hclConverter) convertResourceData(ass
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -149,6 +148,8 @@ func (c *GkeonpremBareMetalAdminClusterCai2hclConverter) convertResourceData(ass
 	hclData["node_config"] = flattenGkeonpremBareMetalAdminClusterNodeConfig(res["nodeConfig"], d, config)
 	hclData["node_access_config"] = flattenGkeonpremBareMetalAdminClusterNodeAccessConfig(res["nodeAccessConfig"], d, config)
 	hclData["security_config"] = flattenGkeonpremBareMetalAdminClusterSecurityConfig(res["securityConfig"], d, config)
+	hclData["os_environment_config"] = flattenGkeonpremBareMetalAdminClusterOsEnvironmentConfig(res["osEnvironmentConfig"], d, config)
+	hclData["binary_authorization"] = flattenGkeonpremBareMetalAdminClusterBinaryAuthorization(res["binaryAuthorization"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -1159,5 +1160,41 @@ func flattenGkeonpremBareMetalAdminClusterSecurityConfigAuthorizationAdminUsersU
 	if transformed == "" {
 		return "unknown"
 	}
+	return v
+}
+
+func flattenGkeonpremBareMetalAdminClusterOsEnvironmentConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["package_repo_excluded"] =
+		flattenGkeonpremBareMetalAdminClusterOsEnvironmentConfigPackageRepoExcluded(original["packageRepoExcluded"], d, config)
+	return []interface{}{transformed}
+}
+
+func flattenGkeonpremBareMetalAdminClusterOsEnvironmentConfigPackageRepoExcluded(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return false
+	}
+	return v
+}
+
+func flattenGkeonpremBareMetalAdminClusterBinaryAuthorization(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["evaluation_mode"] =
+		flattenGkeonpremBareMetalAdminClusterBinaryAuthorizationEvaluationMode(original["evaluationMode"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenGkeonpremBareMetalAdminClusterBinaryAuthorizationEvaluationMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
