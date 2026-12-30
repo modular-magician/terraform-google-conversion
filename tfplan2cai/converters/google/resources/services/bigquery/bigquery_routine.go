@@ -184,6 +184,12 @@ func GetBigQueryRoutineApiObject(d tpgresource.TerraformResourceData, config *tr
 	} else if v, ok := d.GetOkExists("security_mode"); !tpgresource.IsEmptyValue(reflect.ValueOf(securityModeProp)) && (ok || !reflect.DeepEqual(v, securityModeProp)) {
 		obj["securityMode"] = securityModeProp
 	}
+	strictModeProp, err := expandBigQueryRoutineStrictMode(d.Get("strict_mode"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("strict_mode"); !tpgresource.IsEmptyValue(reflect.ValueOf(strictModeProp)) && (ok || !reflect.DeepEqual(v, strictModeProp)) {
+		obj["strictMode"] = strictModeProp
+	}
 	sparkOptionsProp, err := expandBigQueryRoutineSparkOptions(d.Get("spark_options"), d, config)
 	if err != nil {
 		return nil, err
@@ -208,6 +214,11 @@ func GetBigQueryRoutineApiObject(d tpgresource.TerraformResourceData, config *tr
 	} else if v, ok := d.GetOkExists("external_runtime_options"); !tpgresource.IsEmptyValue(reflect.ValueOf(externalRuntimeOptionsProp)) && (ok || !reflect.DeepEqual(v, externalRuntimeOptionsProp)) {
 		obj["externalRuntimeOptions"] = externalRuntimeOptionsProp
 	}
+
+	return resourceBigQueryRoutineEncoder(d, config, obj)
+}
+
+func resourceBigQueryRoutineEncoder(d tpgresource.TerraformResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
 
 	return obj, nil
 }
@@ -277,6 +288,13 @@ func expandBigQueryRoutineArguments(v interface{}, d tpgresource.TerraformResour
 			return nil, err
 		} else if val := reflect.ValueOf(transformedTableType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 			transformed["tableType"] = transformedTableType
+		}
+
+		transformedIsAggregate, err := expandBigQueryRoutineArgumentsIsAggregate(original["is_aggregate"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedIsAggregate); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["isAggregate"] = transformedIsAggregate
 		}
 
 		req = append(req, transformed)
@@ -378,6 +396,10 @@ func expandBigQueryRoutineArgumentsTableTypeColumnsType(v interface{}, d tpgreso
 	return j, nil
 }
 
+func expandBigQueryRoutineArgumentsIsAggregate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandBigQueryRoutineReturnType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	b := []byte(v.(string))
 	if len(b) == 0 {
@@ -423,6 +445,10 @@ func expandBigQueryRoutineDataGovernanceType(v interface{}, d tpgresource.Terraf
 }
 
 func expandBigQueryRoutineSecurityMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigQueryRoutineStrictMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
