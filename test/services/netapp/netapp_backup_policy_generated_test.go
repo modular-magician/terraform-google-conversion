@@ -28,7 +28,7 @@ func TestAccNetappBackupPolicy(t *testing.T) {
 			Name: "TestAccNetappBackupPolicy_netappBackupPolicyFullExample",
 		},
 		{
-			Name: "TestAccNetappBackupPolicy_NetappBackupPolicyFullExample_update",
+			Name: "TestAccNetappBackupPolicy_netappBackupPolicyFullUpdateExample",
 		},
 	}
 
