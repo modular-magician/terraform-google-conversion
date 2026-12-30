@@ -31,10 +31,10 @@ func TestAccGkeonpremBareMetalAdminCluster(t *testing.T) {
 			Name: "TestAccGkeonpremBareMetalAdminCluster_gkeonpremBareMetalAdminClusterFullExample",
 		},
 		{
-			Name: "TestAccGkeonpremBareMetalAdminCluster_gkeonpremBareMetalAdminClusterBasicExample_update",
+			Name: "TestAccGkeonpremBareMetalAdminCluster_gkeonpremBareMetalAdminClusterBasicUpdateExample",
 		},
 		{
-			Name: "TestAccGkeonpremBareMetalAdminCluster_gkeonpremBareMetalAdminClusterFullExample_update",
+			Name: "TestAccGkeonpremBareMetalAdminCluster_gkeonpremBareMetalAdminClusterFullUpdateExample",
 		},
 	}
 

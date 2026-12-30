@@ -25,10 +25,10 @@ func TestAccEventarcEnrollment(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccEventarcMessageBus/enrollment",
+			Name: "TestAccEventarcMessageBus/Enrollment_basicExample",
 		},
 		{
-			Name: "TestAccEventarcMessageBus/updateEnrollment",
+			Name: "TestAccEventarcMessageBus/Enrollment_updateExample",
 		},
 	}
 

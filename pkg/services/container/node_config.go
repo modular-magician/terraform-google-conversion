@@ -752,6 +752,11 @@ func schemaNodeConfig() *schema.Schema {
 					Description: `Node kubelet configs.`,
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
+							"reserved_system_cpus": {
+								Type:        schema.TypeString,
+								Optional:    true,
+								Description: `The reserved_system_cpus option specifies the CPU list reserved for the host system services. Format: a list of CPU IDs (e.g. "0-3", "0,1") that can be parsed as a cpuset.`,
+							},
 							"cpu_manager_policy": {
 								Type:         schema.TypeString,
 								Optional:     true,
@@ -846,6 +851,17 @@ func schemaNodeConfig() *schema.Schema {
 								Type:        schema.TypeInt,
 								Optional:    true,
 								Description: `Defines the maximum number of container log files that can be present for a container.`,
+							},
+							"container_log_max_workers": {
+								Type:        schema.TypeInt,
+								Optional:    true,
+								Description: `Defines the maximum number of concurrent workers to rotate container log files.`,
+							},
+							"container_log_monitor_interval": {
+								Type:             schema.TypeString,
+								Optional:         true,
+								DiffSuppressFunc: tpgresource.DurationDiffSuppress,
+								Description:      `Specifies the interval at which the container logs are monitored for performing the log rotate operation.`,
 							},
 							"image_gc_low_threshold_percent": {
 								Type:        schema.TypeInt,
@@ -1977,6 +1993,9 @@ func expandKubeletConfig(v interface{}) *container.NodeKubeletConfig {
 	if cpuManagerPolicy, ok := cfg["cpu_manager_policy"]; ok {
 		kConfig.CpuManagerPolicy = cpuManagerPolicy.(string)
 	}
+	if reservedSystemCpus, ok := cfg["reserved_system_cpus"]; ok {
+		kConfig.ReservedSystemCpus = reservedSystemCpus.(string)
+	}
 	if cpuCfsQuota, ok := cfg["cpu_cfs_quota"]; ok {
 		kConfig.CpuCfsQuota = cpuCfsQuota.(bool)
 	}
@@ -1998,6 +2017,12 @@ func expandKubeletConfig(v interface{}) *container.NodeKubeletConfig {
 	}
 	if containerLogMaxFiles, ok := cfg["container_log_max_files"]; ok {
 		kConfig.ContainerLogMaxFiles = int64(containerLogMaxFiles.(int))
+	}
+	if containerLogMaxWorkers, ok := cfg["container_log_max_workers"]; ok {
+		kConfig.ContainerLogMaxWorkers = int64(containerLogMaxWorkers.(int))
+	}
+	if containerLogMonitorInterval, ok := cfg["container_log_monitor_interval"]; ok {
+		kConfig.ContainerLogMonitorInterval = containerLogMonitorInterval.(string)
 	}
 	if imageGcLowThresholdPercent, ok := cfg["image_gc_low_threshold_percent"]; ok {
 		kConfig.ImageGcLowThresholdPercent = int64(imageGcLowThresholdPercent.(int))
@@ -3221,6 +3246,7 @@ func flattenKubeletConfig(v interface{}) []map[string]interface{} {
 	}
 	transformed := map[string]interface{}{
 		"cpu_cfs_quota":                               c["cpuCfsQuota"],
+		"reserved_system_cpus":                        c["reservedSystemCpus"],
 		"cpu_cfs_quota_period":                        c["cpuCfsQuotaPeriod"],
 		"cpu_manager_policy":                          c["cpuManagerPolicy"],
 		"memory_manager":                              flattenMemoryManager(c["memoryManager"]),
@@ -3229,6 +3255,8 @@ func flattenKubeletConfig(v interface{}) []map[string]interface{} {
 		"pod_pids_limit":                              c["podPidsLimit"],
 		"container_log_max_size":                      c["containerLogMaxSize"],
 		"container_log_max_files":                     c["containerLogMaxFiles"],
+		"container_log_max_workers":                   c["containerLogMaxWorkers"],
+		"container_log_monitor_interval":              c["containerLogMonitorInterval"],
 		"image_gc_low_threshold_percent":              c["imageGcLowThresholdPercent"],
 		"image_gc_high_threshold_percent":             c["imageGcHighThresholdPercent"],
 		"image_minimum_gc_age":                        c["imageMinimumGcAge"],
