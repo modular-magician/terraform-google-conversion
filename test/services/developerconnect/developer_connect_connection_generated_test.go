@@ -52,40 +52,49 @@ func TestAccDeveloperConnectConnection(t *testing.T) {
 			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionHttpConnBearerExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGithubUpdate",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGitProxyConfigExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGithubEnterpriseUpdate",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGithubEnterpriseOrganizationExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_GhePrivConnection",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionSecureSourceManagerInstanceExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGitlabUpdate",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGithubUpdateExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_GlePrivConnection",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGithubEnterpriseUpdateExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGitlabEnterpriseUpdate",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGhePrivExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionBitbucketCloudUpdate",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGitlabUpdateExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionBitbucketDataCenterUpdate",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGlePrivExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_BbdcPrivConnection",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionGitlabEnterpriseUpdateExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionHttpBasicConfigUpdate",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionBitbucketCloudUpdateExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionHttpBearerConfigUpdate",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionBitbucketDataCenterUpdateExample",
 		},
 		{
-			Name: "TestAccDeveloperConnectConnection_HttpConfigPrivConnection",
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionBbdcPrivExample",
+		},
+		{
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionHttpBasicConfigUpdateExample",
+		},
+		{
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionHttpBearerConfigUpdateExample",
+		},
+		{
+			Name: "TestAccDeveloperConnectConnection_developerConnectConnectionHttpConfigPrivExample",
 		},
 	}
 
