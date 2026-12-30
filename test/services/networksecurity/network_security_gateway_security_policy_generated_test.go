@@ -31,7 +31,7 @@ func TestAccNetworkSecurityGatewaySecurityPolicy(t *testing.T) {
 			Name: "TestAccNetworkSecurityGatewaySecurityPolicy_networkSecurityGatewaySecurityPolicyTlsInspectionBasicExample",
 		},
 		{
-			Name: "TestAccNetworkSecurityGatewaySecurityPolicy_update",
+			Name: "TestAccNetworkSecurityGatewaySecurityPolicy_networkSecurityGatewaySecurityPolicyUpdateExample",
 		},
 	}
 

@@ -154,6 +154,12 @@ func GetWorkstationsWorkstationConfigApiObject(d tpgresource.TerraformResourceDa
 	} else if v, ok := d.GetOkExists("enable_audit_agent"); !tpgresource.IsEmptyValue(reflect.ValueOf(enableAuditAgentProp)) && (ok || !reflect.DeepEqual(v, enableAuditAgentProp)) {
 		obj["enableAuditAgent"] = enableAuditAgentProp
 	}
+	grantWorkstationAdminRoleOnCreateProp, err := expandWorkstationsWorkstationConfigGrantWorkstationAdminRoleOnCreate(d.Get("grant_workstation_admin_role_on_create"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("grant_workstation_admin_role_on_create"); !tpgresource.IsEmptyValue(reflect.ValueOf(grantWorkstationAdminRoleOnCreateProp)) && (ok || !reflect.DeepEqual(v, grantWorkstationAdminRoleOnCreateProp)) {
+		obj["grantWorkstationAdminRoleOnCreate"] = grantWorkstationAdminRoleOnCreateProp
+	}
 	hostProp, err := expandWorkstationsWorkstationConfigHost(d.Get("host"), d, config)
 	if err != nil {
 		return nil, err
@@ -252,6 +258,10 @@ func expandWorkstationsWorkstationConfigEnableAuditAgent(v interface{}, d tpgres
 	return v, nil
 }
 
+func expandWorkstationsWorkstationConfigGrantWorkstationAdminRoleOnCreate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandWorkstationsWorkstationConfigHost(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -312,6 +322,13 @@ func expandWorkstationsWorkstationConfigHostGceInstance(v interface{}, d tpgreso
 		return nil, err
 	} else if val := reflect.ValueOf(transformedPoolSize); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["poolSize"] = transformedPoolSize
+	}
+
+	transformedPooledInstances, err := expandWorkstationsWorkstationConfigHostGceInstancePooledInstances(original["pooled_instances"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPooledInstances); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pooledInstances"] = transformedPooledInstances
 	}
 
 	transformedBootDiskSizeGb, err := expandWorkstationsWorkstationConfigHostGceInstanceBootDiskSizeGb(original["boot_disk_size_gb"], d, config)
@@ -391,6 +408,13 @@ func expandWorkstationsWorkstationConfigHostGceInstance(v interface{}, d tpgreso
 		transformed["instanceMetadata"] = transformedInstanceMetadata
 	}
 
+	transformedStartupScriptUri, err := expandWorkstationsWorkstationConfigHostGceInstanceStartupScriptUri(original["startup_script_uri"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStartupScriptUri); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["startupScriptUri"] = transformedStartupScriptUri
+	}
+
 	transformedReservationAffinity, err := expandWorkstationsWorkstationConfigHostGceInstanceReservationAffinity(original["reservation_affinity"], d, config)
 	if err != nil {
 		return nil, err
@@ -414,6 +438,10 @@ func expandWorkstationsWorkstationConfigHostGceInstanceServiceAccountScopes(v in
 }
 
 func expandWorkstationsWorkstationConfigHostGceInstancePoolSize(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationConfigHostGceInstancePooledInstances(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -759,6 +787,10 @@ func expandWorkstationsWorkstationConfigHostGceInstanceInstanceMetadata(v interf
 	return m, nil
 }
 
+func expandWorkstationsWorkstationConfigHostGceInstanceStartupScriptUri(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandWorkstationsWorkstationConfigHostGceInstanceReservationAffinity(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -897,6 +929,20 @@ func expandWorkstationsWorkstationConfigPersistentDirectoriesGcePd(v interface{}
 		transformed["sourceSnapshot"] = transformedSourceSnapshot
 	}
 
+	transformedArchiveTimeout, err := expandWorkstationsWorkstationConfigPersistentDirectoriesGcePdArchiveTimeout(original["archive_timeout"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedArchiveTimeout); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["archiveTimeout"] = transformedArchiveTimeout
+	}
+
+	transformedMaxSizeGb, err := expandWorkstationsWorkstationConfigPersistentDirectoriesGcePdMaxSizeGb(original["max_size_gb"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMaxSizeGb); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["maxSizeGb"] = transformedMaxSizeGb
+	}
+
 	return transformed, nil
 }
 
@@ -917,6 +963,14 @@ func expandWorkstationsWorkstationConfigPersistentDirectoriesGcePdReclaimPolicy(
 }
 
 func expandWorkstationsWorkstationConfigPersistentDirectoriesGcePdSourceSnapshot(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationConfigPersistentDirectoriesGcePdArchiveTimeout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationConfigPersistentDirectoriesGcePdMaxSizeGb(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -960,6 +1014,27 @@ func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHd(v interface{}
 		transformed["archiveTimeout"] = transformedArchiveTimeout
 	}
 
+	transformedMaxSizeGb, err := expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdMaxSizeGb(original["max_size_gb"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMaxSizeGb); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["maxSizeGb"] = transformedMaxSizeGb
+	}
+
+	transformedProvisionedIops, err := expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdProvisionedIops(original["provisioned_iops"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProvisionedIops); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["provisionedIops"] = transformedProvisionedIops
+	}
+
+	transformedProvisionedThroughput, err := expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdProvisionedThroughput(original["provisioned_throughput"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProvisionedThroughput); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["provisionedThroughput"] = transformedProvisionedThroughput
+	}
+
 	return transformed, nil
 }
 
@@ -976,6 +1051,18 @@ func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdReclaimPolicy(
 }
 
 func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdArchiveTimeout(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdMaxSizeGb(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdProvisionedIops(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkstationsWorkstationConfigPersistentDirectoriesGceHdProvisionedThroughput(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
