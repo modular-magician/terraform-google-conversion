@@ -28,10 +28,10 @@ func TestAccComputeRegionInstantSnapshot(t *testing.T) {
 			Name: "TestAccComputeRegionInstantSnapshot_regionInstantSnapshotBasicExample",
 		},
 		{
-			Name: "TestAccComputeRegionInstantSnapshot_basicFeatures",
+			Name: "TestAccComputeRegionInstantSnapshot_regionInstantSnapshotBasicFeaturesExample",
 		},
 		{
-			Name: "TestAccComputeRegionInstantSnapshot_labelsUpdate",
+			Name: "TestAccComputeRegionInstantSnapshot_regionInstantSnapshotLabelsUpdateExample",
 		},
 		{
 			Name: "TestAccComputeRegionInstantSnapshot_resourceManagerTags",
