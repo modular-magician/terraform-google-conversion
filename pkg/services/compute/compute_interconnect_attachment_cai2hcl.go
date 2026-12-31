@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *ComputeInterconnectAttachmentCai2hclConverter) convertResourceData(asse
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,7 +132,7 @@ func (c *ComputeInterconnectAttachmentCai2hclConverter) convertResourceData(asse
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"attachment_group": struct{}{}, "cloud_router_ip_address": struct{}{}, "cloud_router_ipv6_address": struct{}{}, "creation_timestamp": struct{}{}, "customer_router_ip_address": struct{}{}, "customer_router_ipv6_address": struct{}{}, "effective_labels": struct{}{}, "google_reference_id": struct{}{}, "label_fingerprint": struct{}{}, "pairing_key": struct{}{}, "partner_asn": struct{}{}, "private_interconnect_info": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"attachment_group": struct{}{}, "cloud_router_ip_address": struct{}{}, "cloud_router_ipv6_address": struct{}{}, "configuration_constraints": struct{}{}, "creation_timestamp": struct{}{}, "customer_router_ip_address": struct{}{}, "customer_router_ipv6_address": struct{}{}, "dataplane_version": struct{}{}, "effective_labels": struct{}{}, "google_reference_id": struct{}{}, "label_fingerprint": struct{}{}, "operational_status": struct{}{}, "pairing_key": struct{}{}, "partner_asn": struct{}{}, "partner_metadata": struct{}{}, "private_interconnect_info": struct{}{}, "remote_service": struct{}{}, "satisfies_pzs": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/regions/{{region}}/interconnectAttachments/{{name}}", outputFields, hclData)
 
 	hclData["admin_enabled"] = flattenComputeInterconnectAttachmentAdminEnabled(res["adminEnabled"], d, config)
