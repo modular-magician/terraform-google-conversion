@@ -232,6 +232,22 @@ func ResourceApphubApplication() *schema.Resource {
 				Optional:    true,
 				Description: `Optional. User-defined name for the Application.`,
 			},
+			"application_properties": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Properties of an underlying cloud resource that can comprise an Application.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"application_type": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Application type.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
 			"create_time": {
 				Type:        schema.TypeString,
 				Computed:    true,

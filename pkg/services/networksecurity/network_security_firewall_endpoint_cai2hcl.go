@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *NetworkSecurityFirewallEndpointCai2hclConverter) convertResourceData(as
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,7 +132,7 @@ func (c *NetworkSecurityFirewallEndpointCai2hclConverter) convertResourceData(as
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"associated_networks": struct{}{}, "create_time": struct{}{}, "effective_labels": struct{}{}, "reconciling": struct{}{}, "self_link": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
+	outputFields := map[string]struct{}{"associated_networks": struct{}{}, "associations": struct{}{}, "create_time": struct{}{}, "effective_labels": struct{}{}, "reconciling": struct{}{}, "satisfies_pzi": struct{}{}, "satisfies_pzs": struct{}{}, "self_link": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "update_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//networksecurity.googleapis.com/{{parent}}/locations/{{location}}/firewallEndpoints/{{name}}", outputFields, hclData)
 
 	hclData["labels"] = flattenNetworkSecurityFirewallEndpointLabels(res["labels"], d, config)
