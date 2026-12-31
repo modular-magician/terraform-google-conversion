@@ -61,6 +61,9 @@ func TestAccComputeRegionUrlMap(t *testing.T) {
 			Name: "TestAccComputeRegionUrlMap_regionUrlMapRouteRuleMirrorPercentExample",
 		},
 		{
+			Name: "TestAccComputeRegionUrlMap_regionUrlMapTestRedirectExample",
+		},
+		{
 			Name: "TestAccComputeRegionUrlMap_headerAction",
 		},
 		{
