@@ -160,6 +160,13 @@ Possible values are: 'AVAILABILITY_TYPE_UNSPECIFIED', 'ZONAL', 'REGIONAL'.' Poss
 							MaxItems:    1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
+									"ca_source": {
+										Type:         schema.TypeString,
+										Optional:     true,
+										ValidateFunc: verify.ValidateEnum([]string{"CA_SOURCE_MANAGED", ""}),
+										Description:  `Certificate Authority (CA) source. Only CA_SOURCE_MANAGED is supported currently, and is the default value. Default value: "CA_SOURCE_MANAGED" Possible values: ["CA_SOURCE_MANAGED"]`,
+										Default:      "CA_SOURCE_MANAGED",
+									},
 									"ssl_mode": {
 										Type:         schema.TypeString,
 										Computed:     true,
@@ -185,6 +192,16 @@ Possible values are: 'AVAILABILITY_TYPE_UNSPECIFIED', 'ZONAL', 'REGIONAL'.' Poss
 							Required:    true,
 							Description: `Whether to enabled Managed Connection Pool.`,
 						},
+						"authproxy_pooler_scaling_type": {
+							Type:         schema.TypeString,
+							Computed:     true,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"POOLER_NONE", "POOLER_MACHINE_SIZED", "POOLER_MANUAL_OVERRIDE", ""}),
+							Description: `The scaling type of the AuthProxy pooler.
+If set to 'POOLER_MACHINE_SIZED', the number of poolers will be automatically determined by the service based on the VM size.
+'POOLER_NONE' can be used to disable AuthProxy pooler.
+'POOLER_MANUAL_OVERRIDE' keeps the pooler count unchanged no matter the machine size; this value can only be set manually by an internal user. Possible values: ["POOLER_NONE", "POOLER_MACHINE_SIZED", "POOLER_MANUAL_OVERRIDE"]`,
+						},
 						"flags": {
 							Type:     schema.TypeMap,
 							Optional: true,
@@ -199,8 +216,31 @@ underscores instead of dashes in the name. For example,
 "connection-pooling-pool-mode" would be "pool_mode".`,
 							Elem: &schema.Schema{Type: schema.TypeString},
 						},
+						"pooler_scaling_type": {
+							Type:         schema.TypeString,
+							Computed:     true,
+							Optional:     true,
+							ValidateFunc: verify.ValidateEnum([]string{"POOLER_NONE", "POOLER_MACHINE_SIZED", "POOLER_MANUAL_OVERRIDE", ""}),
+							Description: `The scaling type of the regular pooler.
+If set to 'POOLER_MACHINE_SIZED', the number of poolers will be automatically determined by the service based on the VM size.
+'POOLER_NONE' is disallowed for regular connection pool when connection pooling is enabled.
+'POOLER_MANUAL_OVERRIDE' keeps the pooler count unchanged no matter the machine size; this value can only be set manually by an internal user. Possible values: ["POOLER_NONE", "POOLER_MACHINE_SIZED", "POOLER_MANUAL_OVERRIDE"]`,
+						},
 					},
 				},
+			},
+			"data_api_access": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"DEFAULT_DATA_API_ENABLED_FOR_GOOGLE_CLOUD_SERVICES", "DISABLED", "ENABLED", ""}),
+				Description: `Controls whether the Data API is enabled for this instance.
+When enabled, this allows authorized users to connect to the instance
+from the public internet using the 'executeSql' API, even for private IP
+instances.
+If this is not specified, the data API is enabled by default for Google
+internal services like AlloyDB Studio. Disable it explicitly to disallow
+Google internal services as well. Default value: "DEFAULT_DATA_API_ENABLED_FOR_GOOGLE_CLOUD_SERVICES" Possible values: ["DEFAULT_DATA_API_ENABLED_FOR_GOOGLE_CLOUD_SERVICES", "DISABLED", "ENABLED"]`,
+				Default: "DEFAULT_DATA_API_ENABLED_FOR_GOOGLE_CLOUD_SERVICES",
 			},
 			"database_flags": {
 				Type:        schema.TypeMap,
@@ -276,7 +316,7 @@ The range name must comply with RFC 1035. Specifically, the name must be 1-63 ch
 							Optional: true,
 							Description: `A list of external networks authorized to access this instance. This
 field is only allowed to be set when 'enable_public_ip' is set to
-true (or when 'public_dns_enabled' is set to true in 'google-beta').`,
+true.`,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"cidr_range": {
@@ -286,6 +326,7 @@ true (or when 'public_dns_enabled' is set to true in 'google-beta').`,
 									},
 								},
 							},
+							RequiredWith: []string{"network_config.0.enable_public_ip"},
 						},
 						"enable_outbound_public_ip": {
 							Type:        schema.TypeBool,
