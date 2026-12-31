@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *MonitoringNotificationChannelCai2hclConverter) convertResourceData(asse
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -143,7 +142,7 @@ func (c *MonitoringNotificationChannelCai2hclConverter) convertResourceData(asse
 		return nil, nil
 	}
 
-	outputFields := map[string]struct{}{"name": struct{}{}, "verification_status": struct{}{}}
+	outputFields := map[string]struct{}{"creation_record": struct{}{}, "mutation_records": struct{}{}, "name": struct{}{}, "verification_status": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//monitoring.googleapis.com/{{name}}", outputFields, hclData)
 
 	hclData["labels"] = flattenMonitoringNotificationChannelLabels(res["labels"], d, config)

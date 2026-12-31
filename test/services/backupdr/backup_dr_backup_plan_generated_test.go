@@ -44,7 +44,7 @@ func TestAccBackupDRBackupPlan(t *testing.T) {
 			Name: "TestAccBackupDRBackupPlan_backupDrBackupPlanForNetappVolumeExample",
 		},
 		{
-			Name: "TestAccBackupDRBackupPlan_fullUpdate",
+			Name: "TestAccBackupDRBackupPlan_backupDrBackupPlanFullUpdateExample",
 		},
 		{
 			Name: "TestAccBackupDRBackupPlan_diskUpdate",

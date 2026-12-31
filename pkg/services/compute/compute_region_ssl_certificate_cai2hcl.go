@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *ComputeRegionSslCertificateCai2hclConverter) convertResourceData(asset 
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,13 +132,14 @@ func (c *ComputeRegionSslCertificateCai2hclConverter) convertResourceData(asset 
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"certificate_id": struct{}{}, "creation_timestamp": struct{}{}, "expire_time": struct{}{}}
+	outputFields := map[string]struct{}{"certificate_id": struct{}{}, "creation_timestamp": struct{}{}, "expire_time": struct{}{}, "subject_alternative_names": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/regions/{{region}}/sslCertificates/{{name}}", outputFields, hclData)
 
 	hclData["certificate"] = flattenComputeRegionSslCertificateCertificate(res["certificate"], d, config)
 	hclData["description"] = flattenComputeRegionSslCertificateDescription(res["description"], d, config)
 	hclData["name"] = flattenComputeRegionSslCertificateName(res["name"], d, config)
 	hclData["private_key"] = flattenComputeRegionSslCertificatePrivateKey(res["privateKey"], d, config)
+	hclData["self_managed"] = flattenComputeRegionSslCertificateSelfManaged(res["selfManaged"], d, config)
 	hclData["region"] = flattenComputeRegionSslCertificateRegion(res["region"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
@@ -153,13 +153,6 @@ func (c *ComputeRegionSslCertificateCai2hclConverter) convertResourceData(asset 
 }
 
 func flattenComputeRegionSslCertificateCertificate(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
-	if v == nil {
-		return "unknown"
-	}
-	transformed := v.(string)
-	if transformed == "" {
-		return "unknown"
-	}
 	return v
 }
 
@@ -178,6 +171,43 @@ func flattenComputeRegionSslCertificateName(v interface{}, d *schema.ResourceDat
 }
 
 func flattenComputeRegionSslCertificatePrivateKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenComputeRegionSslCertificateSelfManaged(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["certificate"] =
+		flattenComputeRegionSslCertificateSelfManagedCertificate(original["certificate"], d, config)
+	transformed["private_key"] =
+		flattenComputeRegionSslCertificateSelfManagedPrivateKey(original["privateKey"], d, config)
+	if tgcresource.AllValuesAreNil(transformed) {
+		return nil
+	}
+	return []interface{}{transformed}
+}
+
+func flattenComputeRegionSslCertificateSelfManagedCertificate(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return "unknown"
+	}
+	transformed := v.(string)
+	if transformed == "" {
+		return "unknown"
+	}
+	return v
+}
+
+func flattenComputeRegionSslCertificateSelfManagedPrivateKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return "unknown"
 	}
