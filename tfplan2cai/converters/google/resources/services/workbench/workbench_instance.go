@@ -115,6 +115,7 @@ var WorkbenchInstanceProvidedMetadata = []string{
 	"notebooks-api-version",
 	"notebooks-examples-location",
 	"notebooks-location",
+	"nvidia-driver-gcs-path",
 	"proxy-backend-id",
 	"proxy-byoid-url",
 	"proxy-mode",
@@ -497,11 +498,25 @@ func expandWorkbenchInstanceGceSetup(v interface{}, d tpgresource.TerraformResou
 		transformed["metadata"] = transformedMetadata
 	}
 
+	transformedSystemMetadata, err := expandWorkbenchInstanceGceSetupSystemMetadata(original["system_metadata"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSystemMetadata); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["systemMetadata"] = transformedSystemMetadata
+	}
+
 	transformedEnableIpForwarding, err := expandWorkbenchInstanceGceSetupEnableIpForwarding(original["enable_ip_forwarding"], d, config)
 	if err != nil {
 		return nil, err
 	} else if val := reflect.ValueOf(transformedEnableIpForwarding); val.IsValid() && !tpgresource.IsEmptyValue(val) {
 		transformed["enableIpForwarding"] = transformedEnableIpForwarding
+	}
+
+	transformedGpuDriverConfig, err := expandWorkbenchInstanceGceSetupGpuDriverConfig(original["gpu_driver_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedGpuDriverConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["gpuDriverConfig"] = transformedGpuDriverConfig
 	}
 
 	transformedConfidentialInstanceConfig, err := expandWorkbenchInstanceGceSetupConfidentialInstanceConfig(original["confidential_instance_config"], d, config)
@@ -702,6 +717,20 @@ func expandWorkbenchInstanceGceSetupVmImage(v interface{}, d tpgresource.Terrafo
 		transformed["family"] = transformedFamily
 	}
 
+	transformedImageDescription, err := expandWorkbenchInstanceGceSetupVmImageImageDescription(original["image_description"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedImageDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["imageDescription"] = transformedImageDescription
+	}
+
+	transformedImageId, err := expandWorkbenchInstanceGceSetupVmImageImageId(original["image_id"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedImageId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["imageId"] = transformedImageId
+	}
+
 	return transformed, nil
 }
 
@@ -714,6 +743,14 @@ func expandWorkbenchInstanceGceSetupVmImageName(v interface{}, d tpgresource.Ter
 }
 
 func expandWorkbenchInstanceGceSetupVmImageFamily(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkbenchInstanceGceSetupVmImageImageDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkbenchInstanceGceSetupVmImageImageId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -927,6 +964,13 @@ func expandWorkbenchInstanceGceSetupNetworkInterfaces(v interface{}, d tpgresour
 			transformed["accessConfigs"] = transformedAccessConfigs
 		}
 
+		transformedInternalIp, err := expandWorkbenchInstanceGceSetupNetworkInterfacesInternalIp(original["internal_ip"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedInternalIp); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["internalIp"] = transformedInternalIp
+		}
+
 		req = append(req, transformed)
 	}
 	return req, nil
@@ -973,6 +1017,10 @@ func expandWorkbenchInstanceGceSetupNetworkInterfacesAccessConfigsExternalIp(v i
 	return v, nil
 }
 
+func expandWorkbenchInstanceGceSetupNetworkInterfacesInternalIp(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandWorkbenchInstanceGceSetupDisablePublicIp(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -992,7 +1040,60 @@ func expandWorkbenchInstanceGceSetupMetadata(v interface{}, d tpgresource.Terraf
 	return m, nil
 }
 
+func expandWorkbenchInstanceGceSetupSystemMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
+}
+
 func expandWorkbenchInstanceGceSetupEnableIpForwarding(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkbenchInstanceGceSetupGpuDriverConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEnableGpuDriver, err := expandWorkbenchInstanceGceSetupGpuDriverConfigEnableGpuDriver(original["enable_gpu_driver"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnableGpuDriver); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enableGpuDriver"] = transformedEnableGpuDriver
+	}
+
+	transformedCustomGpuDriverPath, err := expandWorkbenchInstanceGceSetupGpuDriverConfigCustomGpuDriverPath(original["custom_gpu_driver_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCustomGpuDriverPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["customGpuDriverPath"] = transformedCustomGpuDriverPath
+	}
+
+	return transformed, nil
+}
+
+func expandWorkbenchInstanceGceSetupGpuDriverConfigEnableGpuDriver(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandWorkbenchInstanceGceSetupGpuDriverConfigCustomGpuDriverPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

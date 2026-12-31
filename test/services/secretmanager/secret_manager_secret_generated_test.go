@@ -37,37 +37,37 @@ func TestAccSecretManagerSecret(t *testing.T) {
 			Name: "TestAccSecretManagerSecret_secretWithAutomaticCmekExample",
 		},
 		{
-			Name: "TestAccSecretManagerSecret_import",
+			Name: "TestAccSecretManagerSecret_secretBasicImportExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretAnnotationsUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretVersionAliasesUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretUserManagedCmekUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretAutomaticCmekUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretRotationPeriodUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretTtlUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretVersionDestroyTtlUpdateExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretUpdateBetweenTtlAndExpireTimeExample",
+		},
+		{
+			Name: "TestAccSecretManagerSecret_secretDeletionProtectionExample",
 		},
 		{
 			Name: "TestAccSecretManagerSecret_cmek",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_annotationsUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_versionAliasesUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_userManagedCmekUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_automaticCmekUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_rotationPeriodUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_ttlUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_versionDestroyTtlUpdate",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_updateBetweenTtlAndExpireTime",
-		},
-		{
-			Name: "TestAccSecretManagerSecret_DeletionProtection",
 		},
 		{
 			Name: "TestAccSecretManagerSecret_tags",
