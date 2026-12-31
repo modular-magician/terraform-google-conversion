@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *FilestoreInstanceCai2hclConverter) convertResourceData(asset caiasset.A
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,7 +132,7 @@ func (c *FilestoreInstanceCai2hclConverter) convertResourceData(asset caiasset.A
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "effective_labels": struct{}{}, "effective_replication": struct{}{}, "etag": struct{}{}, "terraform_labels": struct{}{}}
+	outputFields := map[string]struct{}{"capacity_step_size_gb": struct{}{}, "create_time": struct{}{}, "custom_performance_supported": struct{}{}, "effective_labels": struct{}{}, "effective_replication": struct{}{}, "etag": struct{}{}, "max_capacity_gb": struct{}{}, "min_capacity_gb": struct{}{}, "performance_limits": struct{}{}, "satisfies_pzi": struct{}{}, "satisfies_pzs": struct{}{}, "state": struct{}{}, "status_message": struct{}{}, "suspension_reasons": struct{}{}, "terraform_labels": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//file.googleapis.com/projects/{{project}}/locations/{{location}}/instances/{{name}}", outputFields, hclData)
 
 	hclData["description"] = flattenFilestoreInstanceDescription(res["description"], d, config)
@@ -405,6 +404,8 @@ func flattenFilestoreInstanceNetworksPscConfig(v interface{}, d *schema.Resource
 	transformed := make(map[string]interface{})
 	transformed["endpoint_project"] =
 		flattenFilestoreInstanceNetworksPscConfigEndpointProject(original["endpointProject"], d, config)
+	transformed["requested_ip_address"] =
+		flattenFilestoreInstanceNetworksPscConfigRequestedIpAddress(original["requestedIpAddress"], d, config)
 	if tgcresource.AllValuesAreNil(transformed) {
 		return nil
 	}
@@ -412,6 +413,16 @@ func flattenFilestoreInstanceNetworksPscConfig(v interface{}, d *schema.Resource
 }
 
 func flattenFilestoreInstanceNetworksPscConfigEndpointProject(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	if strVal, ok := v.(string); ok && strVal == "" {
+		return nil
+	}
+	return v
+}
+
+func flattenFilestoreInstanceNetworksPscConfigRequestedIpAddress(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return nil
 	}
