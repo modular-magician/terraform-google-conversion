@@ -40,13 +40,13 @@ func TestAccLoggingMetric(t *testing.T) {
 			Name: "TestAccLoggingMetric_loggingMetricDisabledExample",
 		},
 		{
-			Name: "TestAccLoggingMetric_update",
+			Name: "TestAccLoggingMetric_loggingMetricUpdateExample",
 		},
 		{
-			Name: "TestAccLoggingMetric_explicitBucket",
+			Name: "TestAccLoggingMetric_loggingMetricExplicitBucketExample",
 		},
 		{
-			Name: "TestAccLoggingMetric_loggingBucket",
+			Name: "TestAccLoggingMetric_loggingMetricLoggingBucketUpdateExample",
 		},
 		{
 			Name: "TestAccLoggingMetric_descriptionUpdated",
