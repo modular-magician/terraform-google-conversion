@@ -28,6 +28,15 @@ func TestAccSpannerDatabase(t *testing.T) {
 			Name: "TestAccSpannerDatabase_spannerDatabaseBasicExample",
 		},
 		{
+			Name: "TestAccSpannerDatabase_spannerDatabaseEnableDropProtectionExample",
+		},
+		{
+			Name: "TestAccSpannerDatabase_spannerDatabaseCmekExample",
+		},
+		{
+			Name: "TestAccSpannerDatabase_spannerDatabaseMrcmekExample",
+		},
+		{
 			Name: "TestAccSpannerDatabase_basic",
 		},
 		{
@@ -40,16 +49,7 @@ func TestAccSpannerDatabase(t *testing.T) {
 			Name: "TestAccSpannerDatabase_defaultTimeZone",
 		},
 		{
-			Name: "TestAccSpannerDatabase_enableDropProtection",
-		},
-		{
 			Name: "TestAccSpannerDatabase_deletionProtection",
-		},
-		{
-			Name: "TestAccSpannerDatabase_cmek",
-		},
-		{
-			Name: "TestAccSpannerDatabase_mrcmek",
 		},
 	}
 
@@ -73,6 +73,7 @@ func TestAccSpannerDatabase(t *testing.T) {
 					"depends_on",
 					"dynamic",
 					"enable_drop_protection",
+					"encryption_config.kms_key_names",
 					"for_each",
 					"lifecycle",
 					"provider",
