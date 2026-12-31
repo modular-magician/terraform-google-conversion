@@ -35,7 +35,7 @@ func TestAccManagedKafkaCluster(t *testing.T) {
 			Skip: "Test data unavailable in CAI yet",
 		},
 		{
-			Name: "TestAccManagedKafkaCluster_update",
+			Name: "TestAccManagedKafkaCluster_managedkafkaClusterUpdateExample",
 		},
 	}
 
@@ -63,6 +63,7 @@ func TestAccManagedKafkaCluster(t *testing.T) {
 					"location",
 					"provider",
 					"timeouts",
+					"update_options",
 				},
 				"google_managed_kafka_cluster",
 			)
