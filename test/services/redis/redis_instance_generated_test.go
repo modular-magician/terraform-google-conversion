@@ -40,6 +40,9 @@ func TestAccRedisInstance(t *testing.T) {
 			Name: "TestAccRedisInstance_redisInstanceMrrExample",
 		},
 		{
+			Name: "TestAccRedisInstance_redisInstanceAuthEnabledExample",
+		},
+		{
 			Name: "TestAccRedisInstance_update",
 		},
 		{
@@ -50,9 +53,6 @@ func TestAccRedisInstance(t *testing.T) {
 		},
 		{
 			Name: "TestAccRedisInstance_regionFromLocation",
-		},
-		{
-			Name: "TestAccRedisInstance_redisInstanceAuthEnabled",
 		},
 		{
 			Name: "TestAccRedisInstance_downgradeRedisVersion",
