@@ -219,6 +219,12 @@ length is greater than 512.`,
 					},
 				},
 			},
+			"maintenance_version": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Description: `This field can be used to trigger self service update to indicate the desired maintenance version. The input to this field can be determined by the available_maintenance_versions field.
+*Note*: This field can only be specified when updating an existing instance to a newer version. Downgrades are currently not supported!`,
+			},
 			"memcache_parameters": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -275,6 +281,14 @@ provided, all zones will be used.`,
 				},
 				Set: schema.HashString,
 			},
+			"available_maintenance_versions": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The available maintenance versions that can be applied to the instance.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
+			},
 			"create_time": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -290,6 +304,19 @@ provided, all zones will be used.`,
 				Computed:    true,
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+			"effective_maintenance_version": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The effective maintenance version of the instance.`,
+			},
+			"instance_messages": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `List of messages that describe the current state of the Memcached instance.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
 			},
 			"maintenance_schedule": {
 				Type:        schema.TypeList,
@@ -312,12 +339,33 @@ provided, all zones will be used.`,
 					Schema: map[string]*schema.Schema{},
 				},
 			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"state": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The state of this Memcached instance.
+Possible values are: 'STATE_UNSPECIFIED', 'CREATING', 'READY', 'UPDATING', 'DELETING', 'PERFORMING_MAINTENANCE', 'MEMCACHE_VERSION_UPGRADING'.`,
+			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
 				Computed: true,
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Last update timestamp in RFC3339 text format.`,
 			},
 			"deletion_protection": {
 				Type:     schema.TypeBool,

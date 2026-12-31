@@ -34,7 +34,7 @@ func TestAccColabRuntime(t *testing.T) {
 			Name: "TestAccColabRuntime_colabRuntimeFullExample",
 		},
 		{
-			Name: "TestAccColabRuntime_update",
+			Name: "TestAccColabRuntime_colabRuntimeUpdateExample",
 		},
 	}
 
@@ -57,7 +57,6 @@ func TestAccColabRuntime(t *testing.T) {
 					"depends_on",
 					"desired_state",
 					"dynamic",
-					"expiration_time",
 					"for_each",
 					"lifecycle",
 					"location",

@@ -34,7 +34,7 @@ func TestAccDataplexTask(t *testing.T) {
 			Name: "TestAccDataplexTask_dataplexTaskNotebookExample",
 		},
 		{
-			Name: "TestAccDataplexTaskDataplexTask_update",
+			Name: "TestAccDataplexTask_dataplexTaskUpdateExample",
 		},
 	}
 

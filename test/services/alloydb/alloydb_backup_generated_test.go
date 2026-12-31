@@ -31,13 +31,13 @@ func TestAccAlloydbBackup(t *testing.T) {
 			Name: "TestAccAlloydbBackup_alloydbBackupFullTestExample",
 		},
 		{
-			Name: "TestAccAlloydbBackup_update",
+			Name: "TestAccAlloydbBackup_alloydbBackupMandatoryFieldsExample",
 		},
 		{
-			Name: "TestAccAlloydbBackup_createBackupWithMandatoryFields",
+			Name: "TestAccAlloydbBackup_alloydbBackupUpdateExample",
 		},
 		{
-			Name: "TestAccAlloydbBackup_usingCMEK",
+			Name: "TestAccAlloydbBackup_alloydbBackupUsingCmekExample",
 		},
 	}
 
@@ -63,9 +63,7 @@ func TestAccAlloydbBackup(t *testing.T) {
 					"lifecycle",
 					"location",
 					"provider",
-					"reconciling",
 					"timeouts",
-					"update_time",
 				},
 				"google_alloydb_backup",
 			)

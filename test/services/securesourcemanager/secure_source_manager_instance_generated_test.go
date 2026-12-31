@@ -59,7 +59,6 @@ func TestAccSecureSourceManagerInstance(t *testing.T) {
 					"location",
 					"provider",
 					"timeouts",
-					"update_time",
 				},
 				"google_secure_source_manager_instance",
 			)

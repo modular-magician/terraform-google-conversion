@@ -74,10 +74,10 @@ func TestAccDataplexDatascan(t *testing.T) {
 			Skip: "Test data unavailable in CAIS and requires long sleep times",
 		},
 		{
-			Name: "TestAccDataplexDatascanDataplexDatascanFullQuality_update",
+			Name: "TestAccDataplexDatascan_dataplexDatascanFullQualityUpdateExample",
 		},
 		{
-			Name: "TestAccDataplexDatascan_dataplexDatascanFullProfile_update",
+			Name: "TestAccDataplexDatascan_dataplexDatascanFullProfileUpdateExample",
 		},
 	}
 
@@ -96,6 +96,7 @@ func TestAccDataplexDatascan(t *testing.T) {
 				[]string{
 					"count",
 					"data_documentation_spec.catalog_publishing_enabled",
+					"data_documentation_spec.custom_instructions",
 					"data_documentation_spec.generation_scopes",
 					"data_documentation_spec.sql_dialect",
 					"data_quality_spec.enable_catalog_based_rules",
@@ -105,7 +106,6 @@ func TestAccDataplexDatascan(t *testing.T) {
 					"depends_on",
 					"dynamic",
 					"execution_identity",
-					"execution_status.latest_job_end_time",
 					"for_each",
 					"lifecycle",
 					"location",
