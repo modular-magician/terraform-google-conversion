@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *KMSKeyRingCai2hclConverter) convertResourceData(asset caiasset.Asset, o
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -138,7 +137,7 @@ func (c *KMSKeyRingCai2hclConverter) convertResourceData(asset caiasset.Asset, o
 		return nil, err
 	}
 
-	outputFields := map[string]struct{}{}
+	outputFields := map[string]struct{}{"create_time": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//cloudkms.googleapis.com/projects/{{project}}/locations/{{location}}/keyRings/{{name}}", outputFields, hclData)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)

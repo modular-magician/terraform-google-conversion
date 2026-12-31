@@ -90,6 +90,12 @@ A full list of valid locations can be found by running 'gcloud kms locations lis
 				ForceNew:    true,
 				Description: `The resource name for the KeyRing.`,
 			},
+			"create_time": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The time at which this KeyRing was created.
+A timestamp in RFC3339 UTC "Zulu" format, with nanosecond resolution and up to nine fractional digits. Examples: "2014-10-02T15:01:23Z" and "2014-10-02T15:01:23.045123456Z".`,
+			},
 			"project": {
 				Type:     schema.TypeString,
 				Optional: true,
