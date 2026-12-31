@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *CertificateManagerTrustConfigCai2hclConverter) convertResourceData(asse
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -140,6 +139,7 @@ func (c *CertificateManagerTrustConfigCai2hclConverter) convertResourceData(asse
 	hclData["description"] = flattenCertificateManagerTrustConfigDescription(res["description"], d, config)
 	hclData["trust_stores"] = flattenCertificateManagerTrustConfigTrustStores(res["trustStores"], d, config)
 	hclData["allowlisted_certificates"] = flattenCertificateManagerTrustConfigAllowlistedCertificates(res["allowlistedCertificates"], d, config)
+	hclData["tags"] = flattenCertificateManagerTrustConfigTags(res["tags"], d, config)
 
 	ctyVal, err := utils.MapToCtyValWithSchema(hclData, c.schema)
 	if err != nil {
@@ -270,5 +270,9 @@ func flattenCertificateManagerTrustConfigAllowlistedCertificatesPemCertificate(v
 	if transformed == "" {
 		return "unknown"
 	}
+	return v
+}
+
+func flattenCertificateManagerTrustConfigTags(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }

@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *ComputeInterconnectCai2hclConverter) convertResourceData(asset caiasset
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -133,7 +132,7 @@ func (c *ComputeInterconnectCai2hclConverter) convertResourceData(asset caiasset
 	}
 	hclData := make(map[string]interface{})
 
-	outputFields := map[string]struct{}{"available_features": struct{}{}, "circuit_infos": struct{}{}, "creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "effective_location": struct{}{}, "expected_outages": struct{}{}, "google_ip_address": struct{}{}, "google_reference_id": struct{}{}, "interconnect_attachments": struct{}{}, "interconnect_groups": struct{}{}, "label_fingerprint": struct{}{}, "operational_status": struct{}{}, "peer_ip_address": struct{}{}, "provisioned_link_count": struct{}{}, "satisfies_pzs": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "wire_groups": struct{}{}}
+	outputFields := map[string]struct{}{"available_features": struct{}{}, "circuit_infos": struct{}{}, "creation_timestamp": struct{}{}, "effective_labels": struct{}{}, "effective_location": struct{}{}, "expected_outages": struct{}{}, "google_ip_address": struct{}{}, "google_reference_id": struct{}{}, "interconnect_attachments": struct{}{}, "interconnect_groups": struct{}{}, "label_fingerprint": struct{}{}, "operational_status": struct{}{}, "peer_ip_address": struct{}{}, "provisioned_link_count": struct{}{}, "satisfies_pzs": struct{}{}, "self_link_with_id": struct{}{}, "state": struct{}{}, "terraform_labels": struct{}{}, "wire_groups": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/global/interconnects/{{name}}", outputFields, hclData)
 
 	hclData["description"] = flattenComputeInterconnectDescription(res["description"], d, config)
