@@ -34,7 +34,7 @@ func TestAccDataplexTask(t *testing.T) {
 			Name: "TestAccDataplexTask_dataplexTaskNotebookExample",
 		},
 		{
-			Name: "TestAccDataplexTaskDataplexTask_update",
+			Name: "TestAccDataplexTask_dataplexTaskUpdateExample",
 		},
 	}
 
@@ -55,6 +55,7 @@ func TestAccDataplexTask(t *testing.T) {
 					"deletion_protection",
 					"depends_on",
 					"dynamic",
+					"execution_status",
 					"for_each",
 					"lake",
 					"lifecycle",
