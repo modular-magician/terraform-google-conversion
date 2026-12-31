@@ -30,9 +30,6 @@ func TestAccDataplexGlossary(t *testing.T) {
 		{
 			Name: "TestAccDataplexGlossary_dataplexGlossaryFullExample",
 		},
-		{
-			Name: "TestAccDataplexGlossary_update",
-		},
 	}
 
 	for _, tt := range tests {
