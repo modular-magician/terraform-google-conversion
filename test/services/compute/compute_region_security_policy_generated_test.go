@@ -25,14 +25,6 @@ func TestAccComputeRegionSecurityPolicy(t *testing.T) {
 
 	tests := []test.TestCase{
 		{
-			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesRateLimitOptions",
-			Skip: "data issue with this test",
-		},
-		{
-			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyUserDefinedFieldsUpdate",
-			Skip: "data issue with this test",
-		},
-		{
 			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyBasicExample",
 		},
 		{
@@ -51,25 +43,36 @@ func TestAccComputeRegionSecurityPolicy(t *testing.T) {
 			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyRequestBodyExpressionExample",
 		},
 		{
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithExprOptionsExample",
+		},
+		{
 			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyBasicUpdateExample",
 		},
 		{
-			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesBasicUpdate",
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyUserDefinedFieldsUpdateExample",
+			Skip: "data issue with this test",
 		},
 		{
-			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesPreconfiguredWafConfig",
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesBasicUpdateExample",
 		},
 		{
-			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesMultipleEnforceOnKeyConfigs",
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesPreconfiguredWafConfigExample",
 		},
 		{
-			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyRuleOrderingWithMultipleRules",
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesRateLimitOptionsExample",
+			Skip: "data issue with this test",
 		},
 		{
-			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesNetworkMatch",
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithRulesMultipleEnforceOnKeyConfigsExample",
 		},
 		{
-			Name: "TestAccComputeRegionSecurityPolicy_withAdvancedOptions",
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyRuleOrderingWithMultipleRulesExample",
+		},
+		{
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyWithAdvancedOptionsExample",
+		},
+		{
+			Name: "TestAccComputeRegionSecurityPolicy_regionSecurityPolicyLabelsExample",
 		},
 		{
 			Name: "TestAccComputeRegionSecurityPolicy_ruleActionUpdate",

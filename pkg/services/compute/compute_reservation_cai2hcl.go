@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *ComputeReservationCai2hclConverter) convertResourceData(asset caiasset.
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -148,7 +147,7 @@ func (c *ComputeReservationCai2hclConverter) convertResourceData(asset caiasset.
 		return nil, nil
 	}
 
-	outputFields := map[string]struct{}{"commitment": struct{}{}, "creation_timestamp": struct{}{}, "deployment_type": struct{}{}, "id": struct{}{}, "kind": struct{}{}, "linked_commitments": struct{}{}, "resource_status": struct{}{}, "satisfies_pzs": struct{}{}, "status": struct{}{}}
+	outputFields := map[string]struct{}{"advanced_deployment_control": struct{}{}, "aggregate_reservation": struct{}{}, "commitment": struct{}{}, "confidential_compute_type": struct{}{}, "creation_timestamp": struct{}{}, "deployment_type": struct{}{}, "kind": struct{}{}, "linked_commitments": struct{}{}, "protection_tier": struct{}{}, "resource_metadata": struct{}{}, "resource_status": struct{}{}, "satisfies_pzs": struct{}{}, "status": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//compute.googleapis.com/projects/{{project}}/zones/{{zone}}/reservations/{{name}}", outputFields, hclData)
 
 	hclData["description"] = flattenComputeReservationDescription(res["description"], d, config)
@@ -161,6 +160,8 @@ func (c *ComputeReservationCai2hclConverter) convertResourceData(asset caiasset.
 	hclData["reservation_sharing_policy"] = flattenComputeReservationReservationSharingPolicy(res["reservationSharingPolicy"], d, config)
 	hclData["early_access_maintenance"] = flattenComputeReservationEarlyAccessMaintenance(res["earlyAccessMaintenance"], d, config)
 	hclData["enable_emergent_maintenance"] = flattenComputeReservationEnableEmergentMaintenance(res["enableEmergentMaintenance"], d, config)
+	hclData["scheduling_type"] = flattenComputeReservationSchedulingType(res["schedulingType"], d, config)
+	hclData["resource_policies"] = flattenComputeReservationResourcePolicies(res["resourcePolicies"], d, config)
 	hclData["params"] = flattenComputeReservationParams(res["params"], d, config)
 	hclData["zone"] = flattenComputeReservationZone(res["zone"], d, config)
 
@@ -493,6 +494,14 @@ func flattenComputeReservationEarlyAccessMaintenance(v interface{}, d *schema.Re
 }
 
 func flattenComputeReservationEnableEmergentMaintenance(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeReservationSchedulingType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeReservationResourcePolicies(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
