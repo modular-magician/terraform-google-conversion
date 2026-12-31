@@ -28,40 +28,43 @@ func TestAccCloudbuildv2Connection(t *testing.T) {
 			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GheCompleteConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGheApiKeyExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GheConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGheCompleteExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GhePrivConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGheUpdateExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GhePrivUpdateConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGhePrivExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GithubConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGhePrivUpdateExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GitlabConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGithubPatUpdateExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GleConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGitlabExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GlePrivConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGleUpdateExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_GlePrivUpdateConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGlePrivExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_BbdcPrivConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionGlePrivUpdateExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_BbdcPrivUpdateConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionBbdcPrivExample",
 		},
 		{
-			Name: "TestAccCloudbuildv2Connection_BbcConnection",
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionBbdcPrivUpdateExample",
+		},
+		{
+			Name: "TestAccCloudbuildv2Connection_cloudbuildv2ConnectionBbcExample",
 		},
 	}
 
