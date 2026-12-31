@@ -40,6 +40,8 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
+const ComputeTargetInstanceApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -117,15 +119,17 @@ Currently only NO_NAT (default value) is supported. Default value: "NO_NAT" Poss
 				Default: "NO_NAT",
 			},
 			"network": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				ForceNew:    true,
-				Description: `The URL of the network this target instance uses to forward traffic. If not specified, the traffic will be forwarded to the network that the default network interface belongs to.`,
+				Type:             schema.TypeString,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
+				Description:      `The URL of the network this target instance uses to forward traffic. If not specified, the traffic will be forwarded to the network that the default network interface belongs to.`,
 			},
 			"security_policy": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: `The resource URL for the security policy associated with this target instance.`,
+				Type:             schema.TypeString,
+				Optional:         true,
+				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
+				Description:      `The resource URL for the security policy associated with this target instance.`,
 			},
 			"zone": {
 				Type:             schema.TypeString,

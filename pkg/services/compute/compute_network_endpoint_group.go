@@ -50,6 +50,8 @@ func compareOptionalSubnet(_, old, new string, _ *schema.ResourceData) bool {
 	return tpgresource.CompareSelfLinkOrResourceName("", old, new, nil)
 }
 
+const ComputeNetworkEndpointGroupApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -106,6 +108,17 @@ character, which cannot be a dash.`,
 				Description: `The network to which all network endpoints in the NEG belong.
 Uses "default" project network if unspecified.`,
 			},
+			"annotations": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				ForceNew: true,
+				Description: `Metadata defined as annotations on the network endpoint group.
+
+
+**Note**: This field is non-authoritative, and will only manage the annotations present in your configuration.
+Please refer to the field 'effective_annotations' for all of the annotations present on the resource.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
 			"default_port": {
 				Type:     schema.TypeInt,
 				Optional: true,
@@ -150,6 +163,18 @@ Possible values include: GCE_VM_IP, GCE_VM_IP_PORT, NON_GCP_PRIVATE_IP_PORT, INT
 				ForceNew:         true,
 				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
 				Description:      `Zone where the network endpoint group is located.`,
+			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
+			},
+			"effective_annotations": {
+				Type:        schema.TypeMap,
+				Computed:    true,
+				ForceNew:    true,
+				Description: `All of annotations (key/value pairs) present on the resource in GCP, including the annotations configured through Terraform, other clients and services.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
 			"generated_id": {
 				Type:        schema.TypeInt,

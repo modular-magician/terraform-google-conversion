@@ -50,6 +50,8 @@ import (
 	"google.golang.org/api/googleapi"
 )
 
+const ComputeUrlMapApiVersion = ""
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -2347,6 +2349,13 @@ func expandComputeUrlMapPathMatcherRouteRules(v interface{}, d tpgresource.Terra
 			transformed["priority"] = transformedPriority
 		}
 
+		transformedDescription, err := expandComputeUrlMapPathMatcherRouteRulesDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
 		transformedService, err := expandComputeUrlMapPathMatcherRouteRulesService(original["service"], d, config)
 		if err != nil {
 			return nil, err
@@ -2409,6 +2418,10 @@ func expandComputeUrlMapPathMatcherRouteRules(v interface{}, d tpgresource.Terra
 }
 
 func expandComputeUrlMapPathMatcherRouteRulesPriority(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeUrlMapPathMatcherRouteRulesDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

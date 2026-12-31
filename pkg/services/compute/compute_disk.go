@@ -379,6 +379,8 @@ func ExpandStoragePoolUrl(v interface{}, d tpgresource.TerraformResourceData, co
 	return replacedStr, nil
 }
 
+const ComputeDiskApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -576,6 +578,16 @@ These images can be referred by family name here.`,
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
+			"license_codes": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Integer license codes indicating which licenses are attached to this disk.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
+			},
 			"licenses": {
 				Type:        schema.TypeList,
 				Computed:    true,
@@ -749,6 +761,55 @@ For example, the following are valid values:
 * 'projects/project/zones/zone/instantSnapshots/instantSnapshot'
 * 'zones/zone/instantSnapshots/instantSnapshot'`,
 			},
+			"source_machine_image": {
+				Type:             schema.TypeString,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: tpgresource.CompareSelfLinkOrResourceName,
+				Description: `The source machine image used to create this disk. If the source machine image is
+encrypted with a customer-managed encryption key, you must also specify the
+'source_machine_image_encryption_key' block. When creating a disk from a machine image,
+you must also specify the 'source_machine_image_disk_device_name' field.
+You can provide this as a partial or full URL to the resource. For example, the following
+are valid values:
+
+* 'https://www.googleapis.com/compute/v1/projects/{project}/global/machineImages/{machineImage}'
+* 'projects/{project}/global/machineImages/{machineImage}'
+* 'global/machineImages/{machineImage}'`,
+			},
+			"source_machine_image_disk_device_name": {
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
+				Description: `The device name of the disk in the source machine image to restore from. If
+'source_machine_image' is set, this field is required. Otherwise, setting this
+field is not allowed.`,
+			},
+			"source_machine_image_encryption_key": {
+				Type:     schema.TypeList,
+				Optional: true,
+				ForceNew: true,
+				Description: `The customer-managed encryption key (CMEK) of the source machine image. Required if
+the source machine image is protected by a customer-managed encryption key.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"kms_key_name": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `The name of the encryption key that is stored in Google Cloud KMS.`,
+						},
+						"kms_key_service_account": {
+							Type:     schema.TypeString,
+							Optional: true,
+							ForceNew: true,
+							Description: `The service account used for the encryption request for the given KMS key.
+If absent, the Compute Engine Service Agent service account is used.`,
+						},
+					},
+				},
+			},
 			"source_snapshot_encryption_key": {
 				Type:     schema.TypeList,
 				Optional: true,
@@ -883,6 +944,16 @@ the exact instant snapshot that was used to create this persistent disk.
 For example, if you created the persistent disk from an instant snapshot that was later
 deleted and recreated under the same name, the source instant snapshot ID would identify
 the exact version of the instant snapshot that was used.`,
+			},
+			"source_machine_image_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The ID value of the machine image used to create this disk. This value
+identifies the exact machine image that was used to create this persistent
+disk. For example, if you created the persistent disk from a machine image
+that was later deleted and recreated under the same name, the source
+machine image ID would identify the exact version of the machine image that was
+used.`,
 			},
 			"source_snapshot_id": {
 				Type:     schema.TypeString,

@@ -36,6 +36,9 @@ func TestAccComputeTargetInstance(t *testing.T) {
 		{
 			Name: "TestAccComputeTargetInstance_withSecurityPolicy",
 		},
+		{
+			Name: "TestAccComputeTargetInstance_networkVersionDiff",
+		},
 	}
 
 	for _, tt := range tests {

@@ -40,6 +40,8 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 )
 
+const ComputeUrlMapApiVersion = "2026-11-01"
+
 var (
 	_ = bytes.Clone
 	_ = context.WithCancel
@@ -3289,6 +3291,12 @@ If load balancer cannot reach the backendBucket, a simple Not Found Error will b
 												},
 											},
 										},
+									},
+									"description": {
+										Type:     schema.TypeString,
+										Optional: true,
+										Description: `The short description conveying the intent of this routeRule.
+The description can have a maximum length of 1024 characters.`,
 									},
 									"header_action": {
 										Type:     schema.TypeList,
