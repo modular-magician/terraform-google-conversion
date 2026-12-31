@@ -38,10 +38,49 @@ func TestAccAlloydbInstance(t *testing.T) {
 			Name: "TestAccAlloydbInstance_alloydbInstancePscTestExample",
 		},
 		{
-			Name: "TestAccAlloydbInstance_update",
+			Name: "TestAccAlloydbInstance_alloydbInstanceConnectivityTestExample",
 		},
 		{
-			Name: "TestAccAlloydbInstance_createInstanceWithMandatoryFields",
+			Name: "TestAccAlloydbInstance_alloydbInstanceUpdateExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbInstanceMandatoryFieldsExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbInstancePrimaryAndReadPoolExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbInstanceNetworkConfigAllocatedIpRangeExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbInstancePscConfigUpdateExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbInstancePscInterfaceConfigsExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbInstancePscInterfaceConfigsUpdateExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbInstanceReadPoolAllocatedIpRangeOverrideExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbSecondaryInstanceUpdateMachineConfigExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbSecondaryInstanceReadPoolExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbSecondaryInstanceNetworkConfigAllocatedIpRangeExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbSecondaryInstanceUpdateDatabaseFlagExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbSecondaryInstanceUpdateQueryInsightConfigExample",
+		},
+		{
+			Name: "TestAccAlloydbInstance_alloydbSecondaryInstanceMaximumFieldsExample",
 		},
 		{
 			Name: "TestAccAlloydbInstance_stopstart",
@@ -50,13 +89,7 @@ func TestAccAlloydbInstance(t *testing.T) {
 			Name: "TestAccAlloydbInstance_createInstanceWithMaximumFields",
 		},
 		{
-			Name: "TestAccAlloydbInstance_createPrimaryAndReadPoolInstance",
-		},
-		{
 			Name: "TestAccAlloydbInstance_updateDatabaseFlagInPrimaryInstance",
-		},
-		{
-			Name: "TestAccAlloydbInstance_createInstanceWithNetworkConfigAndAllocatedIPRange",
 		},
 		{
 			Name: "TestAccAlloydbInstance_clientConnectionConfig",
@@ -65,19 +98,7 @@ func TestAccAlloydbInstance(t *testing.T) {
 			Name: "TestAccAlloydbInstance_networkConfig",
 		},
 		{
-			Name: "TestAccAlloydbInstance_updatePscInstanceConfig",
-		},
-		{
-			Name: "TestAccAlloydbInstance_createInstanceWithPscInterfaceConfigs",
-		},
-		{
-			Name: "TestAccAlloydbInstance_updateInstanceWithPscInterfaceConfigs",
-		},
-		{
 			Name: "TestAccAlloydbInstance_updatePscAutoConnections",
-		},
-		{
-			Name: "TestAccAlloydbInstance_createPrimaryAndReadPoolInstanceWithAllocatedIpRangeOverride",
 		},
 		{
 			Name: "TestAccAlloydbInstance_readPoolAutoScalingConfig",
@@ -87,24 +108,6 @@ func TestAccAlloydbInstance(t *testing.T) {
 		},
 		{
 			Name: "TestAccAlloydbInstance_networkConfigNoPublicIpNoDiff",
-		},
-		{
-			Name: "TestAccAlloydbInstance_expressPublicDns",
-		},
-		{
-			Name: "TestAccAlloydbInstance_secondaryInstanceUpdateMachineConfig",
-		},
-		{
-			Name: "TestAccAlloydbInstance_secondaryInstanceWithReadPoolInstance",
-		},
-		{
-			Name: "TestAccAlloydbInstance_secondaryInstanceUpdateDatabaseFlag",
-		},
-		{
-			Name: "TestAccAlloydbInstance_secondaryInstanceUpdateQueryInsightConfig",
-		},
-		{
-			Name: "TestAccAlloydbInstance_secondaryInstanceMaximumFields",
 		},
 	}
 
