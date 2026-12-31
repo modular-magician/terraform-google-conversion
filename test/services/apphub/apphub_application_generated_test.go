@@ -34,7 +34,7 @@ func TestAccApphubApplication(t *testing.T) {
 			Name: "TestAccApphubApplication_apphubApplicationFullExample",
 		},
 		{
-			Name: "TestAccApphubApplication_applicationUpdateFull",
+			Name: "TestAccApphubApplication_apphubApplicationUpdateFullExample",
 		},
 		{
 			Name: "TestAccApphubApplication_invalidConfigFails",
