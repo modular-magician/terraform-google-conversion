@@ -143,6 +143,11 @@ Format: 'organizations/{organization_id}' or 'projects/{project_id}'.`,
 				Computed:    true,
 				Description: `Time the security profile group was created in UTC.`,
 			},
+			"data_path_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Identifier used by the data path. Unique within '{container, location}'.`,
+			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
 				Computed:    true,

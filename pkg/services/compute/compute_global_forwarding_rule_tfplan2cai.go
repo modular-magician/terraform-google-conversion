@@ -117,6 +117,18 @@ func GetComputeGlobalForwardingRuleCaiAssets(d tpgresource.TerraformResourceData
 
 func GetComputeGlobalForwardingRuleCaiObject(d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
 	obj := make(map[string]interface{})
+	allPortsProp, err := expandComputeGlobalForwardingRuleAllPorts(d.Get("all_ports"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("all_ports"); !tpgresource.IsEmptyValue(reflect.ValueOf(allPortsProp)) && (ok || !reflect.DeepEqual(v, allPortsProp)) {
+		obj["allPorts"] = allPortsProp
+	}
+	portsProp, err := expandComputeGlobalForwardingRulePorts(d.Get("ports"), d, config)
+	if err != nil {
+		return nil, err
+	} else if v, ok := d.GetOkExists("ports"); !tpgresource.IsEmptyValue(reflect.ValueOf(portsProp)) && (ok || !reflect.DeepEqual(v, portsProp)) {
+		obj["ports"] = portsProp
+	}
 	backendServiceProp, err := expandComputeGlobalForwardingRuleBackendService(d.Get("backend_service"), d, config)
 	if err != nil {
 		return nil, err
@@ -245,6 +257,14 @@ func GetComputeGlobalForwardingRuleCaiObject(d tpgresource.TerraformResourceData
 	}
 
 	return obj, nil
+}
+
+func expandComputeGlobalForwardingRuleAllPorts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeGlobalForwardingRulePorts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v.(*schema.Set).List(), nil
 }
 
 func expandComputeGlobalForwardingRuleBackendService(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
