@@ -37,7 +37,7 @@ func TestAccComputeInterconnectAttachment(t *testing.T) {
 			Name: "TestAccComputeInterconnectAttachment_computeInterconnectAttachmentCustomRangesExample",
 		},
 		{
-			Name: "TestAccComputeInterconnectAttachment_l2DedicatedExample",
+			Name: "TestAccComputeInterconnectAttachment_interconnectAttachmentL2DedicatedExample",
 		},
 		{
 			Name: "TestAccComputeInterconnectAttachment_resourceManagerTags",
