@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/caiasset"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tgcresource"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/tpgresource"
-	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	transport_tpg "github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/transport"
 	"github.com/GoogleCloudPlatform/terraform-google-conversion/v7/pkg/verify"
 
@@ -106,7 +105,7 @@ func (c *SecretManagerSecretVersionCai2hclConverter) convertResourceData(asset c
 
 	var err error
 	res := asset.Resource.Data
-	config := transport.NewConfig()
+	config := transport_tpg.NewConfig()
 
 	// This is a fake resource used to get fake d
 	// d.Get will return empty map, instead of nil
@@ -143,7 +142,7 @@ func (c *SecretManagerSecretVersionCai2hclConverter) convertResourceData(asset c
 		return nil, nil
 	}
 
-	outputFields := map[string]struct{}{"create_time": struct{}{}, "destroy_time": struct{}{}, "name": struct{}{}, "version": struct{}{}}
+	outputFields := map[string]struct{}{"client_specified_payload_checksum": struct{}{}, "create_time": struct{}{}, "destroy_time": struct{}{}, "name": struct{}{}, "replication_status": struct{}{}, "scheduled_destroy_time": struct{}{}, "version": struct{}{}}
 	utils.ParseUrlParamValuesFromAssetName(asset.Name, "//secretmanager.googleapis.com/{{secret}}/versions/{{version}}", outputFields, hclData)
 
 	hclData["enabled"] = flattenSecretManagerSecretVersionEnabled(res["state"], d, config)

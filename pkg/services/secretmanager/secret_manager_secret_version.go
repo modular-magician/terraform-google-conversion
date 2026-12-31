@@ -106,6 +106,12 @@ func ResourceSecretManagerSecretVersion() *schema.Resource {
 				Description: `The ID of the project in which the resource belongs. If it is not provided,
 the provider project is used`,
 			},
+			"client_specified_payload_checksum": {
+				Type:     schema.TypeBool,
+				Computed: true,
+				Description: `True if payload checksum specified in SecretPayload object has been
+received by SecretManagerService on SecretManagerService.AddSecretVersion.`,
+			},
 			"create_time": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -121,6 +127,23 @@ the provider project is used`,
 				Computed: true,
 				Description: `The resource name of the SecretVersion. Format:
 'projects/{{project}}/secrets/{{secret_id}}/versions/{{version}}'`,
+			},
+			"replication_status": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The replication status of the SecretVersion.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{},
+				},
+			},
+			"scheduled_destroy_time": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `Scheduled destroy time for secret version.
+This is a part of the Delayed secret version destroy feature. For a
+Secret with a valid version destroy TTL, when a secret version is
+destroyed, version is moved to disabled state and it is scheduled for
+destruction. Version is destroyed only after the scheduled_destroy_time.`,
 			},
 			"version": {
 				Type:        schema.TypeString,
